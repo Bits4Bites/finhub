@@ -100,9 +100,9 @@ async def spotlight_portfolio(
             holdings, with at least one positive-share position.
 
     Returns:
-        HTTP 200 with the verified portfolio snapshot, severity-ranked risks,
-        recommended actions, rebalance flag, data gaps, warnings, and cited
-        sources. Redirect proxy mode instead returns HTTP 307, while forward
+        The verified portfolio snapshot, severity-ranked risks, recommended
+        actions, rebalance flag, data gaps, warnings, and cited sources in
+        ``data``. Redirect proxy mode instead returns HTTP 307, while forward
         mode relays the upstream response and status.
 
     Raises:

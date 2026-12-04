@@ -83,7 +83,30 @@ openapi_tags_metadata = [
 app = FastAPI(
     openapi_tags=openapi_tags_metadata,
     title=APP_NAME,
-    description=APP_DESCRIPTION,
+    description=f"""{APP_DESCRIPTION}
+
+## Ticker and symbol inputs
+
+Stock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or
+`EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults
+to a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix
+for non-US stocks. Use Yahoo Finance symbols for the raw provider debug endpoint.
+
+## Response format
+
+API results are normally returned with HTTP 200 in a JSON envelope containing
+`status` and `message`. Clients must inspect both fields for the detailed
+application result; HTTP 200 alone does not indicate application success.
+When an endpoint returns a result payload, it is wrapped in `data`. Optional
+endpoint-specific metadata, including background-task state, appears in `extra`.
+Endpoints that exclude null values omit unavailable fields.
+
+Async operations can return HTTP 202 while running. Authentication, validation,
+dependency, and server failures can return non-200 HTTP responses, as documented
+for each operation. Framework request-validation errors may use a `detail` body.
+Redirect-mode proxies return HTTP 307. `GET /market/index/{{index_id}}` returns
+raw index JSON without the response envelope.
+""",
     version=version.VERSION,
     contact={
         "name": "Thanh Nguyen",
@@ -247,8 +270,7 @@ async def root() -> RootResponse:
     """Return the public FinHub welcome response.
 
     Returns:
-        HTTP 200 with exactly ``status=200`` and
-        ``message="Welcome to the FinHub API!"``.
+        The welcome text ``"Welcome to the FinHub API!"`` in ``message``.
 
     Notes:
         This endpoint is always open, including when API-key authentication is
@@ -262,7 +284,7 @@ async def health() -> HealthResponse:
     """Report that the API process is reachable.
 
     Returns:
-        HTTP 200 with exactly ``{"status": 200, "message": "ok"}``.
+        The liveness indicator ``"ok"`` in ``message``.
 
     Notes:
         This liveness endpoint is public and does not check downstream market,
@@ -276,8 +298,8 @@ async def info() -> AppInfoResponse:
     """Return application identity, version, and observation time.
 
     Returns:
-        HTTP 200 with application name, description, version, and the
-        server-local wall-clock time at response creation.
+        Application name, description, version, and the server-local
+        wall-clock time at response creation in ``data``.
 
     Notes:
         ``server_time`` uses fixed-width ``YYYY-MM-DD HH:MM:SS`` with second

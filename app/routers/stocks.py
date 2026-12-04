@@ -13,19 +13,24 @@ router = APIRouter(prefix="/stocks", tags=["stocks"])
 @router.get("/quotes", response_model=schemas.StockQuotesResponse, response_model_exclude_none=True)
 def get_stock_quotes(
     symbols: str = Query(
-        description="A comma-separated list of stock symbols to fetch quotes for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+        description=(
+            "Comma-separated stock symbols in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE "
+            "format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
+        )
     ),
 ) -> schemas.StockQuotesResponse:
     """Return current quotes for a caller-supplied symbol list.
 
     Args:
-        symbols: Comma-separated Yahoo or ``EXCHANGE:CODE`` symbols. Entries
-            are trimmed, uppercased, and deduplicated in first-seen order.
+        symbols: Comma-separated Yahoo Finance (``CBA.AX``) or
+            ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as
+            ``AAPL`` default to US stocks. Entries are trimmed, uppercased,
+            and deduplicated in first-seen order.
 
     Returns:
-        An HTTP 200 response envelope with application status 200 and quotes
-        keyed by normalized symbol. Symbols omitted by the data provider are
-        absent from ``data``; no matches produce an empty object.
+        Quotes in ``data``, keyed by each trimmed, uppercased input symbol.
+        Symbols omitted by the data provider are absent; no matches produce
+        an empty object.
 
     Raises:
         HTTPException: HTTP 422 when the list is blank or contains an empty
@@ -56,21 +61,24 @@ def get_stock_quotes(
 @router.get("/{symbol}/overview", response_model=schemas.SymbolOverviewResponse, response_model_exclude_none=True)
 def get_symbol_overview(
     symbol: str = Path(
-        description="The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+        description=(
+            "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format "
+            "(e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
+        )
     ),
 ) -> schemas.SymbolOverviewResponse:
     """Return a summary of a supported financial security.
 
     Args:
-        symbol: Yahoo Finance or ``EXCHANGE:CODE`` format.
+        symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``
+            (``NASDAQ:AAPL``) symbol. A bare code such as ``AAPL`` defaults
+            to a US stock.
 
     Returns:
-        An HTTP 200 response envelope. A found security uses application
-        status 200 and includes its overview; an unsupported or missing
-        security uses application status 404 and omits ``data``.
+        The security overview in ``data`` when found; otherwise status 404
+        with no ``data`` for an unsupported or missing security.
 
     Notes:
-        The application-level 404 does not change the HTTP status from 200.
         Provider, conversion, and response-validation failures surface as
         HTTP 500 error responses.
     """
@@ -87,22 +95,24 @@ def get_symbol_overview(
 @router.get("/{symbol}/info", response_model=schemas.SymbolInfoResponse, response_model_exclude_none=True)
 def get_symbol_info(
     symbol: str = Path(
-        description="The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+        description=(
+            "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format "
+            "(e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
+        )
     ),
 ) -> schemas.SymbolInfoResponse:
     """Return detailed information for a supported financial security.
 
     Args:
-        symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and
-            uppercased before lookup.
+        symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``
+            (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to
+            US stocks. Input is trimmed and uppercased before lookup.
 
     Returns:
-        An HTTP 200 response envelope. A found security uses application
-        status 200 and includes detailed information; an unsupported or
-        missing security uses application status 404 and omits ``data``.
+        Detailed security information in ``data`` when found; otherwise
+        status 404 with no ``data`` for an unsupported or missing security.
 
     Notes:
-        The application-level 404 does not change the HTTP status from 200.
         Provider, conversion, and response-validation failures surface as
         HTTP 500 error responses.
     """
@@ -115,22 +125,25 @@ def get_symbol_info(
 @router.get("/{symbol}/history", response_model=schemas.StockHistoryResponse, response_model_exclude_none=True)
 def get_symbol_history(
     symbol: str = Path(
-        description="The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+        description=(
+            "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format "
+            "(e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
+        )
     ),
     days: int = Query(100, description="The number of days of historical data to retrieve."),
 ) -> schemas.StockHistoryResponse:
     """Return recent daily price history for a financial security.
 
     Args:
-        symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and
-            uppercased before lookup.
+        symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``
+            (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to
+            US stocks. Input is trimmed and uppercased before lookup.
         days: Requested history length. The default is 100; zero and negative
             values also use 100.
 
     Returns:
-        An HTTP 200 response envelope with application status 200. Available
-        observations remain in provider order, an available but empty history
-        is returned as an empty list, and an unsupported symbol omits
+        Daily observations in ``data``, retaining provider order. Available
+        but empty history is an empty list; an unsupported symbol omits
         ``data``.
 
     Notes:
@@ -148,30 +161,32 @@ def get_symbol_history(
 )
 def get_symbol_quote_at_date(
     symbol: str = Path(
-        description="The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+        description=(
+            "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format "
+            "(e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
+        )
     ),
     date_str: str = Path(description="The date to fetch the quote for (format: YYYY-MM-DD)."),
 ) -> schemas.StockQuoteAtDateResponse:
     """Return the latest daily quote on or before a requested date.
 
     Args:
-        symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and
-            uppercased before lookup.
+        symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``
+            (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to
+            US stocks. Input is trimmed and uppercased before lookup.
         date_str: Valid calendar date in fixed-width ``YYYY-MM-DD`` form.
 
     Returns:
-        An HTTP 200 response envelope. A found quote uses application status
-        200; no eligible quote or unsupported symbol uses application status
-        404 and omits ``data``.
+        The quote in ``data`` when found; otherwise status 404 with no
+        ``data`` for an unsupported symbol or no eligible quote.
 
     Raises:
         HTTPException: HTTP 422 when ``date_str`` is malformed, not a calendar
             date, or not zero-padded to the documented width.
 
     Notes:
-        The application-level 404 does not change the HTTP status from 200. A
-        non-trading date may return the most recent quote within the preceding
-        14 calendar days. Provider, conversion, and response-validation
+        A non-trading date may return the most recent quote within the
+        preceding 14 calendar days. Provider, conversion, and response-validation
         failures surface as HTTP 500 error responses.
     """
     try:
@@ -224,9 +239,8 @@ def get_index_companies(
             SP500, SP600, VN30, and VN100.
 
     Returns:
-        An HTTP 200 response envelope with application status 200. Available
-        companies retain their published order. A supported index with no
-        constituents and an unknown index both return an empty list.
+        Companies in ``data``, retaining their published order. A supported
+        index with no constituents and an unknown index both return an empty list.
 
     Notes:
         The identifier is trimmed and normalized to uppercase. Unknown indexes

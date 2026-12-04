@@ -66,10 +66,9 @@ async def get_upcoming_earnings_event(
             ``SP600``. An unsupported or cross-market index returns an empty list.
 
     Returns:
-        A proxy response when proxying is enabled. Otherwise, a successful
-        envelope has status 200 and the service-ordered event list, which may be
-        empty. An unsupported country returns HTTP 200 with envelope status 501
-        and no data.
+        The service-ordered event list in ``data``, which may be empty, or a
+        proxy response when configured. An unsupported country returns
+        status 501 with no ``data``.
 
     Notes:
         ``country`` is required by request validation, so omission returns HTTP
@@ -177,7 +176,7 @@ async def start_upcoming_earnings_async(
         Task state and results expire after one hour. Retrieval failures produce
         a terminal ``FAILED`` task whose poll response is HTTP 500. Missing or
         unsupported countries instead produce a ``COMPLETED`` task whose poll
-        response is HTTP 200 with envelope status 501.
+        result has status 501 and no ``data``.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -226,9 +225,9 @@ async def poll_upcoming_earnings_async(
 
     Returns:
         A proxy response when proxying is enabled. A running task returns HTTP
-        202; a failed task returns HTTP 500; and a completed task returns HTTP
-        200 with its original envelope status and data. Consequently, an
-        unsupported-country completion has HTTP 200 and envelope status 501.
+        202; a failed task returns HTTP 500; and a completed task returns its
+        original status, message, and event list in ``data``. An unsupported
+        country completes with status 501 and no ``data``.
 
     Notes:
         Unknown, expired, or wrong-type task identifiers return HTTP 404. A

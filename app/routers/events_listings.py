@@ -68,10 +68,9 @@ async def get_new_listings(
             ``Australia``, ``US``, ``USA``, ``U.S.``, and ``United States``.
 
     Returns:
-        A proxy response when proxying is enabled. Otherwise, a successful
-        envelope has status 200 and listings ordered by listing date and then
-        symbol. An omitted or unsupported country returns HTTP 200 with envelope
-        status 501 and no data.
+        Listings in ``data``, ordered by listing date and then symbol, or a
+        proxy response when configured. An omitted or unsupported country
+        returns status 501 with no ``data``.
 
     Notes:
         Nullable listing fields are omitted. Each event reports whether AI
@@ -233,8 +232,8 @@ async def poll_new_listings_async(
 
     Returns:
         A proxy response when proxying is enabled. A running task returns HTTP
-        202; a failed task returns HTTP 500; and a completed task returns HTTP
-        200 with its ordered listing data and per-listing analysis outcomes.
+        202; a failed task returns HTTP 500; and a completed task returns its
+        ordered listings and per-listing analysis outcomes in ``data``.
 
     Notes:
         Unknown, expired, or wrong-type task identifiers return HTTP 404. A

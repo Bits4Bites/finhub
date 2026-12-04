@@ -2,18 +2,35 @@
 
 Base URL: `http://localhost:8000`
 
-Most responses follow a standard envelope format:
+## Ticker and symbol inputs
+
+Ticker and symbol lookup inputs accept **Yahoo Finance** format (e.g. `CBA.AX`) or
+**`EXCHANGE:CODE`** format (e.g. `NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults to a
+**US stock symbol**. Use an exchange prefix or Yahoo Finance market suffix for non-US stocks.
+Use Yahoo Finance symbols for the raw provider debug endpoint (`/stocks/{symbol}/info_debug`).
+
+## Response format
+
+API results are normally returned with **HTTP 200** in a JSON envelope containing `status` and
+`message`. Clients must examine **both fields** for the detailed application result; HTTP 200 alone
+does not indicate application success. When an endpoint returns a result payload, it is wrapped in
+the envelope's optional `data` field:
 
 ```json
 {
   "status": 200,
   "message": "ok",
-  "data": ...
+  "data": {}
 }
 ```
 
-`GET /market/index/{index_id}` returns the cached static JSON file directly. Redirect-mode proxy responses are
-HTTP `307` responses rather than standard envelopes.
+`extra` contains optional endpoint-specific metadata, including background-task state. Endpoints that
+exclude null values omit unavailable fields; an empty object or list is still a valid `data` payload.
+
+Asynchronous operations can return HTTP `202` while running. Authentication, validation, dependency,
+and server failures can return non-200 HTTP responses, as documented for each operation. Framework
+request-validation errors may use a `detail` body. `GET /market/index/{index_id}` returns the cached
+static JSON file directly, without the envelope. Redirect-mode proxy responses use HTTP `307`.
 
 When executing locally, each `start_*_async` endpoint returns an opaque process-local task ID. Callers must not infer
 meaning or stability from its format. Retrying an equivalent start while its record exists may reuse the same running
@@ -123,7 +140,7 @@ Get stock quotes for multiple symbols.
 
 | Parameter | Type  | Required | Description                                                                                                               |
 |-----------|-------|----------|---------------------------------------------------------------------------------------------------------------------------|
-| `symbols` | query | Yes      | Comma-separated list of stock symbols. Accepts Yahoo Finance format (`CBA.AX`) or `EXCHANGE:CODE` format (`NASDAQ:AAPL`). |
+| `symbols` | query | Yes      | Comma-separated Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbols. Bare codes such as `AAPL` default to US stocks. |
 
 **Example:**
 
@@ -139,7 +156,7 @@ Get overview information for a ticker symbol.
 
 | Parameter | Type | Required | Description                                                              |
 |-----------|------|----------|--------------------------------------------------------------------------|
-| `symbol`  | path | Yes      | Stock symbol in YF format (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`). |
+| `symbol`  | path | Yes      | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol. A bare code such as `AAPL` defaults to a US stock. |
 
 **Example:**
 
@@ -155,7 +172,7 @@ Get detailed information for a ticker symbol.
 
 | Parameter | Type | Required | Description                                                              |
 |-----------|------|----------|--------------------------------------------------------------------------|
-| `symbol`  | path | Yes      | Stock symbol in YF format (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`). |
+| `symbol`  | path | Yes      | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol. A bare code such as `AAPL` defaults to a US stock. |
 
 **Example:**
 
@@ -171,7 +188,7 @@ Get historical daily price data for a ticker symbol.
 
 | Parameter | Type  | Required | Default | Description                                                              |
 |-----------|-------|----------|---------|--------------------------------------------------------------------------|
-| `symbol`  | path  | Yes      |         | Stock symbol in YF format (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`). |
+| `symbol`  | path  | Yes      |         | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol. A bare code such as `AAPL` defaults to a US stock. |
 | `days`    | query | No       | `100`   | Number of days of historical data to retrieve.                           |
 
 **Example:**
@@ -188,12 +205,12 @@ Get stock quote at a specific date.
 
 | Parameter  | Type | Required | Description                                   |
 |------------|------|----------|-----------------------------------------------|
-| `symbol`   | path | Yes      | Stock symbol in YF format or `EXCHANGE:CODE`. |
+| `symbol`   | path | Yes      | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol. A bare code such as `AAPL` defaults to a US stock. |
 | `date_str` | path | Yes      | Date in `YYYY-MM-DD` format.                  |
 
 > If the date falls on a non-trading day, the API may return the most recent quote on or before that date within the
-> preceding 14 calendar days. If no eligible quote exists in that inclusive window, the HTTP response remains `200`
-> with application status `404` and no `data`.
+> preceding 14 calendar days. If no eligible quote exists in that inclusive window, the result has status `404`
+> and no `data`.
 
 **Example:**
 
@@ -292,7 +309,7 @@ Polling returns:
 | `404`       | —           | The task ID is unknown or its cache entry expired.  |
 
 The current endpoint starts a task even when `country` is omitted or unsupported. That task completes without event
-data; polling returns HTTP `200` with envelope `status=501` and an unsupported-country message.
+data; polling returns `status=501` and an unsupported-country message.
 
 ---
 
@@ -358,7 +375,7 @@ Polling returns:
 | `404`       | —           | The task ID is unknown or its cache entry expired. |
 
 The current endpoint starts a task even when `country` is omitted or unsupported. That task completes without event
-data; polling returns HTTP `200` with envelope `status=501` and an unsupported-country message.
+data; polling returns `status=501` and an unsupported-country message.
 
 ---
 
@@ -377,7 +394,7 @@ for up to five eligible listings.
 curl 'http://localhost:8000/events/new_listings?country=AU'
 ```
 
-Omitting `country` or supplying an unsupported country returns HTTP `200` with envelope `status=501`, an
+Omitting `country` or supplying an unsupported country returns `status=501`, an
 unsupported-country message, and no `data`.
 
 For a successful request, `data` is an array of `ListingEvent` objects:
@@ -554,7 +571,7 @@ assessment. Estimates are gross and pre-tax.
 
 | JSON field                                           | Required | Description                                                        |
 |------------------------------------------------------|----------|--------------------------------------------------------------------|
-| `symbol`                                             | Yes      | Symbol in YF (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) format. |
+| `symbol`                                             | Yes      | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol. A bare code such as `AAPL` defaults to a US stock. |
 | `ex_date`                                            | Yes      | Ex-dividend date in `YYYY-MM-DD` format.                           |
 | `dividend_amount`                                    | Yes      | Positive finite gross dividend per share.                          |
 | `transaction_costs.dividend_capture_per_share`       | No       | Non-negative round-trip per-share cost; defaults to zero.          |
@@ -580,7 +597,7 @@ fails, HTTP `502` still includes the deterministic baseline with `analysis_statu
 Invalid market or event inputs return HTTP `400`; insufficient historical data returns HTTP `422`; and AI execution
 or structured-output failures return HTTP `502`.
 
-Repairable assessment arithmetic mismatches return HTTP `200` with `analysis_status=CompleteWithWarnings`.
+Repairable assessment arithmetic mismatches produce `analysis_status=CompleteWithWarnings`.
 `validation_warnings` identifies each application correction, and the affected strategy repeats the warning in
 `data_gaps`.
 
@@ -625,7 +642,7 @@ holding-aware `BUY`, `HOLD`, or `SELL` recommendation.
 
 | Field             | Type                         | Required | Description                                                                                                                    |
 |-------------------|------------------------------|----------|--------------------------------------------------------------------------------------------------------------------------------|
-| `symbol`          | `string`                     | Yes      | Security symbol in Yahoo Finance or `EXCHANGE:CODE` format; normalized to uppercase, maximum 32 characters, and no whitespace. |
+| `symbol`          | `string`                     | Yes      | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol; bare codes such as `AAPL` default to US stocks. Normalized to uppercase, maximum 32 characters, and no whitespace. |
 | `current_holding` | `TickerHoldingInput \| null` | No       | Optional holding context used only by the recommendation stage.                                                                |
 
 `TickerHoldingInput` contains:
@@ -724,7 +741,7 @@ Each `PortfolioHolding` object:
 
 | Field               | Type   | Description                                                                           |
 |---------------------|--------|---------------------------------------------------------------------------------------|
-| `ticker`            | string | Required stock symbol, limited to 32 characters.                                      |
+| `ticker`            | string | Required Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol; bare codes such as `AAPL` default to US stocks. Maximum 32 characters. |
 | `num_shares`        | float  | Non-negative finite share count; positive construction holdings must be whole shares. |
 | `avg_price`         | float  | Non-negative finite average purchase price; defaults to zero.                         |
 | `market_price`      | float  | Optional positive current market price per share.                                     |
@@ -865,7 +882,7 @@ Each `PortfolioHolding` object:
 
 | Field               | Required | Description                                                                                          |
 |---------------------|----------|------------------------------------------------------------------------------------------------------|
-| `ticker`            | Yes      | Stock symbol in Yahoo Finance or `EXCHANGE:CODE` format, limited to 32 characters.                   |
+| `ticker`            | Yes      | Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol; bare codes such as `AAPL` default to US stocks. Maximum 32 characters. |
 | `num_shares`        | No       | Non-negative finite share count; defaults to zero.                                                   |
 | `avg_price`         | No       | Non-negative finite average purchase price; defaults to zero.                                        |
 | `market_price`      | No       | Positive client price used only when authoritative market data has no usable price.                  |
@@ -984,7 +1001,7 @@ Each `PortfolioHolding` object:
 
 | Field               | Type             | Description                                                               |
 |---------------------|------------------|---------------------------------------------------------------------------|
-| `ticker`            | `string`         | Required Yahoo Finance or `EXCHANGE:CODE` symbol; maximum 32 characters.  |
+| `ticker`            | `string`         | Required Yahoo Finance (`CBA.AX`) or `EXCHANGE:CODE` (`NASDAQ:AAPL`) symbol; bare codes such as `AAPL` default to US stocks. Maximum 32 characters. |
 | `num_shares`        | `number`         | Non-negative whole-share count; defaults to zero.                         |
 | `avg_price`         | `number`         | Non-negative finite average purchase price; defaults to zero.             |
 | `market_price`      | `number \| null` | Optional positive fallback price when current market data is unavailable. |

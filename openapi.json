@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FinHub API",
-    "description": "A developer-first financial API hub for stock market data.",
+    "description": "A developer-first financial API hub for stock market data.\n\n## Ticker and symbol inputs\n\nStock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or\n`EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults\nto a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix\nfor non-US stocks. Use Yahoo Finance symbols for the raw provider debug endpoint.\n\n## Response format\n\nAPI results are normally returned with HTTP 200 in a JSON envelope containing\n`status` and `message`. Clients must inspect both fields for the detailed\napplication result; HTTP 200 alone does not indicate application success.\nWhen an endpoint returns a result payload, it is wrapped in `data`. Optional\nendpoint-specific metadata, including background-task state, appears in `extra`.\nEndpoints that exclude null values omit unavailable fields.\n\nAsync operations can return HTTP 202 while running. Authentication, validation,\ndependency, and server failures can return non-200 HTTP responses, as documented\nfor each operation. Framework request-validation errors may use a `detail` body.\nRedirect-mode proxies return HTTP 307. `GET /market/index/{index_id}` returns\nraw index JSON without the response envelope.\n",
     "contact": {
       "name": "Thanh Nguyen",
       "url": "https://github.com/btnguyen2k/",
@@ -21,7 +21,7 @@
           "ai"
         ],
         "summary": "Get Vendors",
-        "description": "List the AI vendors, service tiers, and models enabled for API tasks.\n\nReturns:\n    A successful response whose data is keyed by upper-case vendor name.\n    Each vendor contains upper-case tier names and the configured model\n    identifiers for that tier. An empty configuration returns empty data.\n\nNotes:\n    The endpoint accepts no path, query, or body inputs. It exposes model\n    availability only, never provider credentials or endpoints. Model order\n    is not guaranteed. When API-key authentication is enabled, the\n    application can reject the request with HTTP 401 before this function\n    is called.",
+        "description": "List the AI vendors, service tiers, and models enabled for API tasks.\n\nReturns:\n    The vendor catalog in ``data``, keyed by upper-case vendor name.\n    Each vendor contains upper-case tier names and the configured model\n    identifiers for that tier. An empty configuration returns empty data.\n\nNotes:\n    The endpoint accepts no path, query, or body inputs. It exposes model\n    availability only, never provider credentials or endpoints. Model order\n    is not guaranteed. When API-key authentication is enabled, the\n    application can reject the request with HTTP 401 before this function\n    is called.",
         "operationId": "get_vendors_ai_vendors_get",
         "responses": {
           "200": {
@@ -72,7 +72,7 @@
           "ai"
         ],
         "summary": "Analyze Dividend Event",
-        "description": "Analyze one dividend event and return the assessment immediately.\n\nArgs:\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Validated symbol, ex-date, dividend amount, costs, and holding window.\n    response: HTTP response whose status is aligned with the analysis outcome.\n\nReturns:\n    A proxy response when configured; otherwise a dividend-analysis envelope.\n    Complete analyses use status 200, while a validated failed analysis preserves\n    its baseline data and uses status 502.\n\nRaises:\n    HTTPException: With status 400 for invalid or unsupported input, 422 when\n        market data cannot support a baseline, or 502 for AI-provider,\n        rate-limit, or structured-analysis failures.\n\nNotes:\n    Request-schema violations are reported as HTTP 422 before the handler runs.\n    The symbol is uppercased before analysis.",
+        "description": "Analyze one dividend event and return the assessment immediately.\n\nArgs:\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Validated symbol, ex-date, dividend amount, costs, and holding window.\n    response: HTTP response whose status is aligned with the analysis outcome.\n\nReturns:\n    Dividend analysis in ``data``, or a proxy response when configured.\n    A validated failed analysis preserves its baseline data and uses HTTP 502.\n\nRaises:\n    HTTPException: With status 400 for invalid or unsupported input, 422 when\n        market data cannot support a baseline, or 502 for AI-provider,\n        rate-limit, or structured-analysis failures.\n\nNotes:\n    Request-schema violations are reported as HTTP 422 before the handler runs.\n    The symbol is uppercased before analysis.",
         "operationId": "analyze_dividend_event_ai_analyze_dividend_event_post",
         "requestBody": {
           "content": {
@@ -489,7 +489,7 @@
           "ai"
         ],
         "summary": "Build Portfolio",
-        "description": "Construct a research-backed target portfolio for the caller.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    req: Validated country, investor theme, and optional starting\n        allocation. Zero-share positions are ignored; a request with no\n        positive-share positions is constructed from scratch.\n\nReturns:\n    HTTP 200 with a ``Scratch`` or ``Seeded`` portfolio construction. The\n    action plan can be null when no usable funding is available. Redirect\n    proxy mode instead returns HTTP 307, while forward mode relays the\n    upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when portfolio or budget input is rejected,\n        or HTTP 502 when market verification, AI processing, structured\n        output, target-price verification, or final result validation\n        fails.\n\nNotes:\n    Positive seed holdings are verified against market data before they are\n    used. Scratch construction does not verify zero-share seed entries;\n    funded action plans verify target prices. Request-schema errors return\n    HTTP 422 before local construction, unexpected local errors return HTTP\n    500, and application authentication can return HTTP 401. A configured\n    proxy short-circuits local construction after request validation.",
+        "description": "Construct a research-backed target portfolio for the caller.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    req: Validated country, investor theme, and optional starting\n        allocation. Zero-share positions are ignored; a request with no\n        positive-share positions is constructed from scratch.\n\nReturns:\n    A ``Scratch`` or ``Seeded`` portfolio construction in ``data``. The\n    action plan can be null when no usable funding is available. Redirect\n    proxy mode instead returns HTTP 307, while forward mode relays the\n    upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when portfolio or budget input is rejected,\n        or HTTP 502 when market verification, AI processing, structured\n        output, target-price verification, or final result validation\n        fails.\n\nNotes:\n    Positive seed holdings are verified against market data before they are\n    used. Scratch construction does not verify zero-share seed entries;\n    funded action plans verify target prices. Request-schema errors return\n    HTTP 422 before local construction, unexpected local errors return HTTP\n    500, and application authentication can return HTTP 401. A configured\n    proxy short-circuits local construction after request validation.",
         "operationId": "build_portfolio_ai_build_portfolio_post",
         "requestBody": {
           "content": {
@@ -863,7 +863,7 @@
           "ai"
         ],
         "summary": "Analyze Portfolio",
-        "description": "Construct a sparse portfolio or review an established portfolio.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated country, investor theme, submitted allocation, and\n        review action-plan preference.\n\nReturns:\n    HTTP 200 with either a discriminated ``PortfolioConstruction`` or\n    ``PortfolioReview`` result. Redirect proxy mode instead returns HTTP\n    307, while forward mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when the selected branch rejects portfolio,\n        strategy, or budget input; or HTTP 502 when market verification, AI\n        processing, structured output, price verification, or final result\n        validation fails.\n\nNotes:\n    Dispatch uses every submitted entry, including zero-share entries, in\n    the denominator. An empty allocation, or an allocation where at most\n    35% of submitted entries have ``num_shares > 0`` (exactly 35% included),\n    uses construction. More than 35% uses review. Construction ignores\n    zero-share positions and market-verifies positive seed holdings; an\n    all-zero allocation is scratch construction. Review ignores zero-share\n    positions and verifies every positive holding. ``rebalance_plan`` only\n    affects the review branch. Request-schema errors return HTTP 422,\n    unexpected local errors return HTTP 500, and authentication can return\n    HTTP 401. A configured proxy short-circuits local analysis after request\n    validation.",
+        "description": "Construct a sparse portfolio or review an established portfolio.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated country, investor theme, submitted allocation, and\n        review action-plan preference.\n\nReturns:\n    A discriminated ``PortfolioConstruction`` or ``PortfolioReview``\n    result in ``data``. Redirect proxy mode instead returns HTTP\n    307, while forward mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when the selected branch rejects portfolio,\n        strategy, or budget input; or HTTP 502 when market verification, AI\n        processing, structured output, price verification, or final result\n        validation fails.\n\nNotes:\n    Dispatch uses every submitted entry, including zero-share entries, in\n    the denominator. An empty allocation, or an allocation where at most\n    35% of submitted entries have ``num_shares > 0`` (exactly 35% included),\n    uses construction. More than 35% uses review. Construction ignores\n    zero-share positions and market-verifies positive seed holdings; an\n    all-zero allocation is scratch construction. Review ignores zero-share\n    positions and verifies every positive holding. ``rebalance_plan`` only\n    affects the review branch. Request-schema errors return HTTP 422,\n    unexpected local errors return HTTP 500, and authentication can return\n    HTTP 401. A configured proxy short-circuits local analysis after request\n    validation.",
         "operationId": "analyze_portfolio_ai_analyze_portfolio_post",
         "requestBody": {
           "content": {
@@ -1237,7 +1237,7 @@
           "ai"
         ],
         "summary": "Spotlight Portfolio",
-        "description": "Return a concise, verified spotlight of portfolio risks and actions.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated country, investor theme, and one or more unique\n        holdings, with at least one positive-share position.\n\nReturns:\n    HTTP 200 with the verified portfolio snapshot, severity-ranked risks,\n    recommended actions, rebalance flag, data gaps, warnings, and cited\n    sources. Redirect proxy mode instead returns HTTP 307, while forward\n    mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when portfolio input is rejected, or HTTP\n        502 when market verification, provider execution, structured\n        output, or provider-independent final result validation fails.\n\nNotes:\n    Zero-share entries are excluded and every positive holding is verified\n    against current market data before cached analysis can be reused.\n    Duplicate normalized tickers and requests without a positive holding\n    fail request validation with HTTP 422. Unexpected local failures return\n    HTTP 500, authentication can return HTTP 401, and a configured proxy\n    short-circuits local analysis after request validation.",
+        "description": "Return a concise, verified spotlight of portfolio risks and actions.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated country, investor theme, and one or more unique\n        holdings, with at least one positive-share position.\n\nReturns:\n    The verified portfolio snapshot, severity-ranked risks, recommended\n    actions, rebalance flag, data gaps, warnings, and cited sources in\n    ``data``. Redirect proxy mode instead returns HTTP 307, while forward\n    mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when portfolio input is rejected, or HTTP\n        502 when market verification, provider execution, structured\n        output, or provider-independent final result validation fails.\n\nNotes:\n    Zero-share entries are excluded and every positive holding is verified\n    against current market data before cached analysis can be reused.\n    Duplicate normalized tickers and requests without a positive holding\n    fail request validation with HTTP 422. Unexpected local failures return\n    HTTP 500, authentication can return HTTP 401, and a configured proxy\n    short-circuits local analysis after request validation.",
         "operationId": "spotlight_portfolio_ai_spotlight_portfolio_post",
         "requestBody": {
           "content": {
@@ -1611,7 +1611,7 @@
           "ai"
         ],
         "summary": "Analyze Ticker",
-        "description": "Return structured ticker research, four forecasts, and a recommendation.\n\nArgs:\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Validated ticker symbol and optional current-holding context.\n\nReturns:\n    A proxy response when configured; otherwise a successful ticker-analysis\n    envelope containing market data, research, forecasts, and a recommendation.\n\nRaises:\n    HTTPException: With status 422 for invalid or unsupported ticker input, or\n        502 when market verification, AI execution, the provider rate-limit\n        budget, or structured output fails.\n\nNotes:\n    Request-schema violations are reported as HTTP 422 before the handler runs.\n    The request schema trims and uppercases the ticker symbol.",
+        "description": "Return structured ticker research, four forecasts, and a recommendation.\n\nArgs:\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Validated ticker symbol and optional current-holding context.\n\nReturns:\n    Market data, research, forecasts, and a recommendation in ``data``,\n    or a proxy response when configured.\n\nRaises:\n    HTTPException: With status 422 for invalid or unsupported ticker input, or\n        502 when market verification, AI execution, the provider rate-limit\n        budget, or structured output fails.\n\nNotes:\n    Request-schema violations are reported as HTTP 422 before the handler runs.\n    The request schema trims and uppercases the ticker symbol.",
         "operationId": "analyze_ticker_ai_analyze_ticker_post",
         "requestBody": {
           "content": {
@@ -1985,7 +1985,7 @@
           "events"
         ],
         "summary": "Get Upcoming Dividends Event",
-        "description": "Return upcoming dividend or distribution events for a supported market.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Australia, the United States, or Vietnam as an ISO alpha-2/\n        alpha-3 code, country name, or recognized alias. Matching trims\n        whitespace and is case-insensitive; examples include ``AU``/``AUS``/\n        ``Australia``, ``US``/``USA``/``United States``, and ``VN``/``VNM``/\n        ``Vietnam``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``; the\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``; Vietnam supports ``VN30``, ``VN100``, and ``HNX30``.\n        Unsupported or cross-market indices return an empty list.\n\nReturns:\n    A proxy response when proxying is enabled. Otherwise, a successful\n    envelope has status 200 and the service-ordered event list, which may be\n    empty. An unsupported country returns HTTP 200 with envelope status 501\n    and no data.\n\nNotes:\n    ``country`` is required, so omission returns HTTP 422. Events belonging\n    to ``ASX300``, ``NASDAQ100``, ``SP500``, ``SP400``, or ``VN100`` are\n    enriched with dividend analysis when analysis is available; a nullable\n    analysis result is omitted. Other nullable fields are also omitted.\n    Retrieval or enrichment failures are exposed as HTTP 500 responses.",
+        "description": "Return upcoming dividend or distribution events for a supported market.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Australia, the United States, or Vietnam as an ISO alpha-2/\n        alpha-3 code, country name, or recognized alias. Matching trims\n        whitespace and is case-insensitive; examples include ``AU``/``AUS``/\n        ``Australia``, ``US``/``USA``/``United States``, and ``VN``/``VNM``/\n        ``Vietnam``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``; the\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``; Vietnam supports ``VN30``, ``VN100``, and ``HNX30``.\n        Unsupported or cross-market indices return an empty list.\n\nReturns:\n    The service-ordered event list in ``data``, which may be empty, or a\n    proxy response when configured. An unsupported country returns\n    status 501 with no ``data``.\n\nNotes:\n    ``country`` is required, so omission returns HTTP 422. Events belonging\n    to ``ASX300``, ``NASDAQ100``, ``SP500``, ``SP400``, or ``VN100`` are\n    enriched with dividend analysis when analysis is available; a nullable\n    analysis result is omitted. Other nullable fields are also omitted.\n    Retrieval or enrichment failures are exposed as HTTP 500 responses.",
         "operationId": "get_upcoming_dividends_event_events_upcoming_dividends_get",
         "security": [
           {
@@ -2091,7 +2091,7 @@
           "events"
         ],
         "summary": "Start Upcoming Dividends Async",
-        "description": "Start or reuse a background upcoming-dividends request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    response: Response whose HTTP status reflects the returned task state.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Optional Australia, United States, or Vietnam identifier. ISO\n        codes, country names, aliases, whitespace, and case are normalized\n        as for the synchronous endpoint. Missing and unsupported values may\n        start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate request reuses the task\n    for the normalized country and uppercased index and returns its current\n    running, completed, or failed outcome.\n\nNotes:\n    Task state and results expire after one hour. Retrieval or enrichment\n    failures produce a terminal ``FAILED`` task whose poll response is HTTP\n    500. Missing or unsupported countries instead produce a ``COMPLETED``\n    task whose poll response is HTTP 200 with envelope status 501.",
+        "description": "Start or reuse a background upcoming-dividends request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    response: Response whose HTTP status reflects the returned task state.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Optional Australia, United States, or Vietnam identifier. ISO\n        codes, country names, aliases, whitespace, and case are normalized\n        as for the synchronous endpoint. Missing and unsupported values may\n        start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate request reuses the task\n    for the normalized country and uppercased index and returns its current\n    running, completed, or failed outcome.\n\nNotes:\n    Task state and results expire after one hour. Retrieval or enrichment\n    failures produce a terminal ``FAILED`` task whose poll response is HTTP\n    500. Missing or unsupported countries instead produce a ``COMPLETED``\n    task whose result has status 501 and no ``data``.",
         "operationId": "start_upcoming_dividends_async_events_start_upcoming_dividends_async_get",
         "security": [
           {
@@ -2226,7 +2226,7 @@
           "events"
         ],
         "summary": "Poll Upcoming Dividends Async",
-        "description": "Return the public state or result of an upcoming-dividends task.\n\nArgs:\n    response: Response whose HTTP status is set from the task lifecycle.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns HTTP\n    200 with its original envelope status and data. Consequently, an\n    unsupported-country completion has HTTP 200 and envelope status 501.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Successful event data preserves\n    service order, includes available major-index analysis, and omits\n    nullable fields.",
+        "description": "Return the public state or result of an upcoming-dividends task.\n\nArgs:\n    response: Response whose HTTP status is set from the task lifecycle.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns its\n    original status, message, and event list in ``data``. An unsupported\n    country completes with status 501 and no ``data``.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Successful event data preserves\n    service order, includes available major-index analysis, and omits\n    nullable fields.",
         "operationId": "poll_upcoming_dividends_async_events_poll_upcoming_dividends_async_get",
         "security": [
           {
@@ -2348,7 +2348,7 @@
           "events"
         ],
         "summary": "Get Upcoming Earnings Event",
-        "description": "Return upcoming earnings announcements for Australia or the United States.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Australia or the United States as an ISO alpha-2/alpha-3 code,\n        country name, or recognized alias. Matching trims whitespace and is\n        case-insensitive; examples include ``AU``, ``AUS``, ``Australia``,\n        ``US``, ``USA``, ``U.S.``, and ``United States``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``. The\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``. An unsupported or cross-market index returns an empty list.\n\nReturns:\n    A proxy response when proxying is enabled. Otherwise, a successful\n    envelope has status 200 and the service-ordered event list, which may be\n    empty. An unsupported country returns HTTP 200 with envelope status 501\n    and no data.\n\nNotes:\n    ``country`` is required by request validation, so omission returns HTTP\n    422. Nullable event fields are omitted from the serialized response.\n    Retrieval failures are exposed by the application as HTTP 500 responses.",
+        "description": "Return upcoming earnings announcements for Australia or the United States.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Australia or the United States as an ISO alpha-2/alpha-3 code,\n        country name, or recognized alias. Matching trims whitespace and is\n        case-insensitive; examples include ``AU``, ``AUS``, ``Australia``,\n        ``US``, ``USA``, ``U.S.``, and ``United States``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``. The\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``. An unsupported or cross-market index returns an empty list.\n\nReturns:\n    The service-ordered event list in ``data``, which may be empty, or a\n    proxy response when configured. An unsupported country returns\n    status 501 with no ``data``.\n\nNotes:\n    ``country`` is required by request validation, so omission returns HTTP\n    422. Nullable event fields are omitted from the serialized response.\n    Retrieval failures are exposed by the application as HTTP 500 responses.",
         "operationId": "get_upcoming_earnings_event_events_upcoming_earnings_get",
         "security": [
           {
@@ -2454,7 +2454,7 @@
           "events"
         ],
         "summary": "Start Upcoming Earnings Async",
-        "description": "Start or reuse a background upcoming-earnings request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    response: Response whose HTTP status reflects the returned task state.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Optional Australia or United States identifier. ISO codes,\n        country names, aliases, whitespace, and case are normalized as for\n        the synchronous endpoint. Missing and unsupported values are allowed\n        to start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate request reuses the task\n    for the normalized country and uppercased index and returns its current\n    running, completed, or failed outcome.\n\nNotes:\n    Task state and results expire after one hour. Retrieval failures produce\n    a terminal ``FAILED`` task whose poll response is HTTP 500. Missing or\n    unsupported countries instead produce a ``COMPLETED`` task whose poll\n    response is HTTP 200 with envelope status 501.",
+        "description": "Start or reuse a background upcoming-earnings request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    response: Response whose HTTP status reflects the returned task state.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Optional Australia or United States identifier. ISO codes,\n        country names, aliases, whitespace, and case are normalized as for\n        the synchronous endpoint. Missing and unsupported values are allowed\n        to start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate request reuses the task\n    for the normalized country and uppercased index and returns its current\n    running, completed, or failed outcome.\n\nNotes:\n    Task state and results expire after one hour. Retrieval failures produce\n    a terminal ``FAILED`` task whose poll response is HTTP 500. Missing or\n    unsupported countries instead produce a ``COMPLETED`` task whose poll\n    result has status 501 and no ``data``.",
         "operationId": "start_upcoming_earnings_async_events_start_upcoming_earnings_async_get",
         "security": [
           {
@@ -2589,7 +2589,7 @@
           "events"
         ],
         "summary": "Poll Upcoming Earnings Async",
-        "description": "Return the public state or result of an upcoming-earnings task.\n\nArgs:\n    response: Response whose HTTP status is set from the task lifecycle.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns HTTP\n    200 with its original envelope status and data. Consequently, an\n    unsupported-country completion has HTTP 200 and envelope status 501.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Successful event data preserves\n    service order and omits nullable fields.",
+        "description": "Return the public state or result of an upcoming-earnings task.\n\nArgs:\n    response: Response whose HTTP status is set from the task lifecycle.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns its\n    original status, message, and event list in ``data``. An unsupported\n    country completes with status 501 and no ``data``.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Successful event data preserves\n    service order and omits nullable fields.",
         "operationId": "poll_upcoming_earnings_async_events_poll_upcoming_earnings_async_get",
         "security": [
           {
@@ -2711,7 +2711,7 @@
           "events"
         ],
         "summary": "Get New Listings",
-        "description": "Return confirmed current or upcoming listings for Australia or the US.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    country: Optional Australia or United States identifier. ISO alpha-2/\n        alpha-3 codes, country names, and recognized aliases are trimmed and\n        matched case-insensitively; examples include ``AU``, ``AUS``,\n        ``Australia``, ``US``, ``USA``, ``U.S.``, and ``United States``.\n\nReturns:\n    A proxy response when proxying is enabled. Otherwise, a successful\n    envelope has status 200 and listings ordered by listing date and then\n    symbol. An omitted or unsupported country returns HTTP 200 with envelope\n    status 501 and no data.\n\nNotes:\n    Nullable listing fields are omitted. Each event reports whether AI\n    analysis was ``Completed``, ``Failed``, or ``Skipped``. At most five\n    eligible listings are attempted; failed attempts consume that limit and\n    screening skips do not. Unattempted listings remain in the ordered\n    response as ``Skipped``. Market-source or top-level analysis failures\n    are exposed as HTTP 500.",
+        "description": "Return confirmed current or upcoming listings for Australia or the US.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    country: Optional Australia or United States identifier. ISO alpha-2/\n        alpha-3 codes, country names, and recognized aliases are trimmed and\n        matched case-insensitively; examples include ``AU``, ``AUS``,\n        ``Australia``, ``US``, ``USA``, ``U.S.``, and ``United States``.\n\nReturns:\n    Listings in ``data``, ordered by listing date and then symbol, or a\n    proxy response when configured. An omitted or unsupported country\n    returns status 501 with no ``data``.\n\nNotes:\n    Nullable listing fields are omitted. Each event reports whether AI\n    analysis was ``Completed``, ``Failed``, or ``Skipped``. At most five\n    eligible listings are attempted; failed attempts consume that limit and\n    screening skips do not. Unattempted listings remain in the ordered\n    response as ``Skipped``. Market-source or top-level analysis failures\n    are exposed as HTTP 500.",
         "operationId": "get_new_listings_events_new_listings_get",
         "security": [
           {
@@ -2928,7 +2928,7 @@
           "events"
         ],
         "summary": "Poll New Listings Async",
-        "description": "Return the public state or result of a new-listings task.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    response: Response whose HTTP status is set from the task lifecycle.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns HTTP\n    200 with its ordered listing data and per-listing analysis outcomes.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Nullable listing and analysis\n    fields are omitted from completed responses.",
+        "description": "Return the public state or result of a new-listings task.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    response: Response whose HTTP status is set from the task lifecycle.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns its\n    ordered listings and per-listing analysis outcomes in ``data``.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Nullable listing and analysis\n    fields are omitted from completed responses.",
         "operationId": "poll_new_listings_async_events_poll_new_listings_async_get",
         "security": [
           {
@@ -3050,7 +3050,7 @@
           "stocks"
         ],
         "summary": "Get Stock Quotes",
-        "description": "Return current quotes for a caller-supplied symbol list.\n\nArgs:\n    symbols: Comma-separated Yahoo or ``EXCHANGE:CODE`` symbols. Entries\n        are trimmed, uppercased, and deduplicated in first-seen order.\n\nReturns:\n    An HTTP 200 response envelope with application status 200 and quotes\n    keyed by normalized symbol. Symbols omitted by the data provider are\n    absent from ``data``; no matches produce an empty object.\n\nRaises:\n    HTTPException: HTTP 422 when the list is blank or contains an empty\n        comma-separated entry.\n\nNotes:\n    Missing query input returns HTTP 422 before provider lookup. Provider,\n    conversion, and response-validation failures surface as HTTP 500 error\n    responses.",
+        "description": "Return current quotes for a caller-supplied symbol list.\n\nArgs:\n    symbols: Comma-separated Yahoo Finance (``CBA.AX``) or\n        ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as\n        ``AAPL`` default to US stocks. Entries are trimmed, uppercased,\n        and deduplicated in first-seen order.\n\nReturns:\n    Quotes in ``data``, keyed by each trimmed, uppercased input symbol.\n    Symbols omitted by the data provider are absent; no matches produce\n    an empty object.\n\nRaises:\n    HTTPException: HTTP 422 when the list is blank or contains an empty\n        comma-separated entry.\n\nNotes:\n    Missing query input returns HTTP 422 before provider lookup. Provider,\n    conversion, and response-validation failures surface as HTTP 500 error\n    responses.",
         "operationId": "get_stock_quotes_stocks_quotes_get",
         "security": [
           {
@@ -3064,10 +3064,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "A comma-separated list of stock symbols to fetch quotes for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)",
+              "description": "Comma-separated stock symbols in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol.",
               "title": "Symbols"
             },
-            "description": "A comma-separated list of stock symbols to fetch quotes for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+            "description": "Comma-separated stock symbols in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
           }
         ],
         "responses": {
@@ -3131,7 +3131,7 @@
           "stocks"
         ],
         "summary": "Get Symbol Overview",
-        "description": "Return a summary of a supported financial security.\n\nArgs:\n    symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and\n        uppercased before lookup.\n\nReturns:\n    An HTTP 200 response envelope. A found security uses application\n    status 200 and includes its overview; an unsupported or missing\n    security uses application status 404 and omits ``data``.\n\nNotes:\n    The application-level 404 does not change the HTTP status from 200.\n    Provider, conversion, and response-validation failures surface as\n    HTTP 500 error responses.",
+        "description": "Return a summary of a supported financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. A bare code such as ``AAPL`` defaults\n        to a US stock.\n\nReturns:\n    The security overview in ``data`` when found; otherwise status 404\n    with no ``data`` for an unsupported or missing security.\n\nNotes:\n    Provider, conversion, and response-validation failures surface as\n    HTTP 500 error responses.",
         "operationId": "get_symbol_overview_stocks__symbol__overview_get",
         "security": [
           {
@@ -3145,10 +3145,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)",
+              "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol.",
               "title": "Symbol"
             },
-            "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+            "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
           }
         ],
         "responses": {
@@ -3212,7 +3212,7 @@
           "stocks"
         ],
         "summary": "Get Symbol Info",
-        "description": "Return detailed information for a supported financial security.\n\nArgs:\n    symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and\n        uppercased before lookup.\n\nReturns:\n    An HTTP 200 response envelope. A found security uses application\n    status 200 and includes detailed information; an unsupported or\n    missing security uses application status 404 and omits ``data``.\n\nNotes:\n    The application-level 404 does not change the HTTP status from 200.\n    Provider, conversion, and response-validation failures surface as\n    HTTP 500 error responses.",
+        "description": "Return detailed information for a supported financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n\nReturns:\n    Detailed security information in ``data`` when found; otherwise\n    status 404 with no ``data`` for an unsupported or missing security.\n\nNotes:\n    Provider, conversion, and response-validation failures surface as\n    HTTP 500 error responses.",
         "operationId": "get_symbol_info_stocks__symbol__info_get",
         "security": [
           {
@@ -3226,10 +3226,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)",
+              "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol.",
               "title": "Symbol"
             },
-            "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+            "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
           }
         ],
         "responses": {
@@ -3293,7 +3293,7 @@
           "stocks"
         ],
         "summary": "Get Symbol History",
-        "description": "Return recent daily price history for a financial security.\n\nArgs:\n    symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and\n        uppercased before lookup.\n    days: Requested history length. The default is 100; zero and negative\n        values also use 100.\n\nReturns:\n    An HTTP 200 response envelope with application status 200. Available\n    observations remain in provider order, an available but empty history\n    is returned as an empty list, and an unsupported symbol omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, conversion, and response-validation failures surface as HTTP\n    500 error responses.",
+        "description": "Return recent daily price history for a financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n    days: Requested history length. The default is 100; zero and negative\n        values also use 100.\n\nReturns:\n    Daily observations in ``data``, retaining provider order. Available\n    but empty history is an empty list; an unsupported symbol omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, conversion, and response-validation failures surface as HTTP\n    500 error responses.",
         "operationId": "get_symbol_history_stocks__symbol__history_get",
         "security": [
           {
@@ -3307,10 +3307,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)",
+              "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol.",
               "title": "Symbol"
             },
-            "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+            "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
           },
           {
             "name": "days",
@@ -3386,7 +3386,7 @@
           "stocks"
         ],
         "summary": "Get Symbol Quote At Date",
-        "description": "Return the latest daily quote on or before a requested date.\n\nArgs:\n    symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and\n        uppercased before lookup.\n    date_str: Valid calendar date in fixed-width ``YYYY-MM-DD`` form.\n\nReturns:\n    An HTTP 200 response envelope. A found quote uses application status\n    200; no eligible quote or unsupported symbol uses application status\n    404 and omits ``data``.\n\nRaises:\n    HTTPException: HTTP 422 when ``date_str`` is malformed, not a calendar\n        date, or not zero-padded to the documented width.\n\nNotes:\n    The application-level 404 does not change the HTTP status from 200. A\n    non-trading date may return the most recent quote within the preceding\n    14 calendar days. Provider, conversion, and response-validation\n    failures surface as HTTP 500 error responses.",
+        "description": "Return the latest daily quote on or before a requested date.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n    date_str: Valid calendar date in fixed-width ``YYYY-MM-DD`` form.\n\nReturns:\n    The quote in ``data`` when found; otherwise status 404 with no\n    ``data`` for an unsupported symbol or no eligible quote.\n\nRaises:\n    HTTPException: HTTP 422 when ``date_str`` is malformed, not a calendar\n        date, or not zero-padded to the documented width.\n\nNotes:\n    A non-trading date may return the most recent quote within the\n    preceding 14 calendar days. Provider, conversion, and response-validation\n    failures surface as HTTP 500 error responses.",
         "operationId": "get_symbol_quote_at_date_stocks__symbol__quote_at__date_str__get",
         "security": [
           {
@@ -3400,10 +3400,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)",
+              "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol.",
               "title": "Symbol"
             },
-            "description": "The stock symbol to fetch information for, accepting YF format (e.g. ABC.AX) or EXCHANGE:CODE (e.g. NASDAQ:XYZ)"
+            "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
           },
           {
             "name": "date_str",
@@ -3559,7 +3559,7 @@
           "stocks"
         ],
         "summary": "Get Index Companies",
-        "description": "Return available constituents for a market index.\n\nArgs:\n    index: Case-insensitive index identifier. Supported caches include\n        ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,\n        SP500, SP600, VN30, and VN100.\n\nReturns:\n    An HTTP 200 response envelope with application status 200. Available\n    companies retain their published order. A supported index with no\n    constituents and an unknown index both return an empty list.\n\nNotes:\n    The identifier is trimmed and normalized to uppercase. Unknown indexes\n    do not produce an HTTP or application-level 404.",
+        "description": "Return available constituents for a market index.\n\nArgs:\n    index: Case-insensitive index identifier. Supported caches include\n        ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,\n        SP500, SP600, VN30, and VN100.\n\nReturns:\n    Companies in ``data``, retaining their published order. A supported\n    index with no constituents and an unknown index both return an empty list.\n\nNotes:\n    The identifier is trimmed and normalized to uppercase. Unknown indexes\n    do not produce an HTTP or application-level 404.",
         "operationId": "get_index_companies_stocks_index__index__companies_get",
         "security": [
           {
@@ -3640,7 +3640,7 @@
           "toz"
         ],
         "summary": "Get Gold Quote",
-        "description": "Return the current gold-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    An HTTP 200 response envelope with application status 200. ``data``\n    contains the quote when the currency is supported and is omitted when\n    no quote is available.\n\nNotes:\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return the current gold-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    The gold quote in ``data`` when available; otherwise ``data`` is omitted.\n\nNotes:\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
         "operationId": "get_gold_quote_toz_gold_quote_get",
         "security": [
           {
@@ -3722,7 +3722,7 @@
           "toz"
         ],
         "summary": "Get Gold History",
-        "description": "Return recent daily gold-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    An HTTP 200 response envelope with application status 200. Available\n    observations remain in provider order, an available but empty history\n    is returned as an empty list, and an unavailable currency omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return recent daily gold-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    Daily gold observations in ``data``, retaining provider order. Available\n    but empty history is an empty list; an unavailable currency omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
         "operationId": "get_gold_history_toz_gold_history_get",
         "security": [
           {
@@ -3816,7 +3816,7 @@
           "toz"
         ],
         "summary": "Get Silver Quote",
-        "description": "Return the current silver-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    An HTTP 200 response envelope with application status 200. ``data``\n    contains the quote when the currency is supported and is omitted when\n    no quote is available.\n\nNotes:\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return the current silver-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    The silver quote in ``data`` when available; otherwise ``data`` is omitted.\n\nNotes:\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
         "operationId": "get_silver_quote_toz_silver_quote_get",
         "security": [
           {
@@ -3898,7 +3898,7 @@
           "toz"
         ],
         "summary": "Get Silver History",
-        "description": "Return recent daily silver-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    An HTTP 200 response envelope with application status 200. Available\n    observations remain in provider order, an available but empty history\n    is returned as an empty list, and an unavailable currency omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return recent daily silver-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    Daily silver observations in ``data``, retaining provider order. Available\n    but empty history is an empty list; an unavailable currency omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
         "operationId": "get_silver_history_toz_silver_history_get",
         "security": [
           {
@@ -3992,7 +3992,7 @@
           "market"
         ],
         "summary": "Get Market Index",
-        "description": "Return bundled constituent data for a supported market index.\n\nArgs:\n    index_id: Case-insensitive market index identifier from\n        ``SUPPORTED_INDEX_IDS``.\n\nReturns:\n    An HTTP 200 response containing the index JSON document verbatim with\n    an ``application/json`` content type. The response is raw JSON rather\n    than a FinHub response envelope.\n\nRaises:\n    HTTPException: HTTP 404 when the normalized identifier is unsupported\n        or no document is available for it.\n\nNotes:\n    The identifier is normalized to uppercase. Unavailable data is treated\n    as not found rather than as an empty index.",
+        "description": "Return bundled constituent data for a supported market index.\n\nArgs:\n    index_id: Case-insensitive market index identifier from\n        ``SUPPORTED_INDEX_IDS``.\n\nReturns:\n    The index JSON document verbatim with an ``application/json`` content\n    type, rather than a FinHub response envelope.\n\nRaises:\n    HTTPException: HTTP 404 when the normalized identifier is unsupported\n        or no document is available for it.\n\nNotes:\n    The identifier is normalized to uppercase. Unavailable data is treated\n    as not found rather than as an empty index.",
         "operationId": "get_market_index_market_index__index_id__get",
         "parameters": [
           {
@@ -4040,7 +4040,7 @@
           "root"
         ],
         "summary": "Root",
-        "description": "Return the public FinHub welcome response.\n\nReturns:\n    HTTP 200 with exactly ``status=200`` and\n    ``message=\"Welcome to the FinHub API!\"``.\n\nNotes:\n    This endpoint is always open, including when API-key authentication is\n    configured for protected route prefixes.",
+        "description": "Return the public FinHub welcome response.\n\nReturns:\n    The welcome text ``\"Welcome to the FinHub API!\"`` in ``message``.\n\nNotes:\n    This endpoint is always open, including when API-key authentication is\n    configured for protected route prefixes.",
         "operationId": "root__get",
         "responses": {
           "200": {
@@ -4062,7 +4062,7 @@
           "health"
         ],
         "summary": "Health",
-        "description": "Report that the API process is reachable.\n\nReturns:\n    HTTP 200 with exactly ``{\"status\": 200, \"message\": \"ok\"}``.\n\nNotes:\n    This liveness endpoint is public and does not check downstream market,\n    crawler, or AI providers.",
+        "description": "Report that the API process is reachable.\n\nReturns:\n    The liveness indicator ``\"ok\"`` in ``message``.\n\nNotes:\n    This liveness endpoint is public and does not check downstream market,\n    crawler, or AI providers.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -4084,7 +4084,7 @@
           "info"
         ],
         "summary": "Info",
-        "description": "Return application identity, version, and observation time.\n\nReturns:\n    HTTP 200 with application name, description, version, and the\n    server-local wall-clock time at response creation.\n\nNotes:\n    ``server_time`` uses fixed-width ``YYYY-MM-DD HH:MM:SS`` with second\n    precision and no timezone suffix. It is freshly generated for each\n    request. This endpoint is public.",
+        "description": "Return application identity, version, and observation time.\n\nReturns:\n    Application name, description, version, and the server-local\n    wall-clock time at response creation in ``data``.\n\nNotes:\n    ``server_time`` uses fixed-width ``YYYY-MM-DD HH:MM:SS`` with second\n    precision and no timezone suffix. It is freshly generated for each\n    request. This endpoint is public.",
         "operationId": "info_info_get",
         "responses": {
           "200": {
@@ -4212,7 +4212,7 @@
             "maxLength": 128,
             "minLength": 1,
             "title": "Symbol",
-            "description": "Stock symbol in Yahoo Finance format (for example, CBA.AX) or EXCHANGE:CODE format (for example, NASDAQ:AAPL)."
+            "description": "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
           },
           "ex_date": {
             "type": "string",
@@ -4247,7 +4247,7 @@
           "dividend_amount"
         ],
         "title": "AnalyzeDividendEventRequest",
-        "description": "Request to research and assess a dividend event.\n\nAttributes:\n    symbol: Stock symbol in Yahoo Finance or EXCHANGE:CODE format.\n    ex_date: Ex-dividend date used to derive the event phase.\n    dividend_amount: Positive gross cash dividend per share.\n    transaction_costs: Optional round-trip per-share costs for each strategy.\n    holding_period_days: Calendar-day window used for recovery and strategy estimates."
+        "description": "Request to research and assess a dividend event.\n\nAttributes:\n    symbol: Yahoo Finance (CBA.AX) or EXCHANGE:CODE (NASDAQ:AAPL) stock\n        symbol. A bare CODE such as AAPL defaults to a US stock.\n    ex_date: Ex-dividend date used to derive the event phase.\n    dividend_amount: Positive gross cash dividend per share.\n    transaction_costs: Optional round-trip per-share costs for each strategy.\n    holding_period_days: Calendar-day window used for recovery and strategy estimates."
       },
       "AnalyzeDividendEventResponse": {
         "properties": {
@@ -4485,7 +4485,7 @@
             "maxLength": 32,
             "minLength": 1,
             "title": "Symbol",
-            "description": "Security symbol in Yahoo Finance or EXCHANGE:CODE format; surrounding whitespace is trimmed, letters are uppercased, and exchange aliases are canonicalized."
+            "description": "Security symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol. Surrounding whitespace is trimmed, letters are uppercased, and exchange aliases are canonicalized."
           },
           "current_holding": {
             "anyOf": [
@@ -8133,7 +8133,7 @@
             "maxLength": 32,
             "minLength": 1,
             "title": "Ticker",
-            "description": "Security symbol in Yahoo Finance or EXCHANGE:CODE format; surrounding whitespace is trimmed, letters are uppercased, and exchange aliases are canonicalized."
+            "description": "Security symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format (e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol. Surrounding whitespace is trimmed, letters are uppercased, and exchange aliases are canonicalized."
           },
           "num_shares": {
             "type": "number",

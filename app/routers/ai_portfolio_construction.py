@@ -90,7 +90,7 @@ async def build_portfolio(
             positive-share positions is constructed from scratch.
 
     Returns:
-        HTTP 200 with a ``Scratch`` or ``Seeded`` portfolio construction. The
+        A ``Scratch`` or ``Seeded`` portfolio construction in ``data``. The
         action plan can be null when no usable funding is available. Redirect
         proxy mode instead returns HTTP 307, while forward mode relays the
         upstream response and status.

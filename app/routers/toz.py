@@ -21,9 +21,7 @@ def get_gold_quote(
             whitespace is ignored; an omitted or blank value uses USD.
 
     Returns:
-        An HTTP 200 response envelope with application status 200. ``data``
-        contains the quote when the currency is supported and is omitted when
-        no quote is available.
+        The gold quote in ``data`` when available; otherwise ``data`` is omitted.
 
     Notes:
         Provider, currency-conversion, and response-validation failures
@@ -51,9 +49,8 @@ def get_gold_history(
             values also use 30.
 
     Returns:
-        An HTTP 200 response envelope with application status 200. Available
-        observations remain in provider order, an available but empty history
-        is returned as an empty list, and an unavailable currency omits
+        Daily gold observations in ``data``, retaining provider order. Available
+        but empty history is an empty list; an unavailable currency omits
         ``data``.
 
     Notes:
@@ -80,9 +77,7 @@ def get_silver_quote(
             whitespace is ignored; an omitted or blank value uses USD.
 
     Returns:
-        An HTTP 200 response envelope with application status 200. ``data``
-        contains the quote when the currency is supported and is omitted when
-        no quote is available.
+        The silver quote in ``data`` when available; otherwise ``data`` is omitted.
 
     Notes:
         Provider, currency-conversion, and response-validation failures
@@ -110,9 +105,8 @@ def get_silver_history(
             values also use 30.
 
     Returns:
-        An HTTP 200 response envelope with application status 200. Available
-        observations remain in provider order, an available but empty history
-        is returned as an empty list, and an unavailable currency omits
+        Daily silver observations in ``data``, retaining provider order. Available
+        but empty history is an empty list; an unavailable currency omits
         ``data``.
 
     Notes:

@@ -12,7 +12,8 @@ class AnalyzeDividendEventRequest(BaseRequest):
     Request to research and assess a dividend event.
 
     Attributes:
-        symbol: Stock symbol in Yahoo Finance or EXCHANGE:CODE format.
+        symbol: Yahoo Finance (CBA.AX) or EXCHANGE:CODE (NASDAQ:AAPL) stock
+            symbol. A bare CODE such as AAPL defaults to a US stock.
         ex_date: Ex-dividend date used to derive the event phase.
         dividend_amount: Positive gross cash dividend per share.
         transaction_costs: Optional round-trip per-share costs for each strategy.
@@ -24,7 +25,10 @@ class AnalyzeDividendEventRequest(BaseRequest):
     symbol: str = Field(
         min_length=1,
         max_length=128,
-        description="Stock symbol in Yahoo Finance format (for example, CBA.AX) or EXCHANGE:CODE format (for example, NASDAQ:AAPL).",
+        description=(
+            "Stock symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format "
+            "(e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol."
+        ),
     )
     ex_date: datetime.date = Field(
         description="Ex-dividend date; the service interprets it relative to the exchange-local date."

@@ -104,9 +104,8 @@ async def analyze_dividend_event(
         response: HTTP response whose status is aligned with the analysis outcome.
 
     Returns:
-        A proxy response when configured; otherwise a dividend-analysis envelope.
-        Complete analyses use status 200, while a validated failed analysis preserves
-        its baseline data and uses status 502.
+        Dividend analysis in ``data``, or a proxy response when configured.
+        A validated failed analysis preserves its baseline data and uses HTTP 502.
 
     Raises:
         HTTPException: With status 400 for invalid or unsupported input, 422 when

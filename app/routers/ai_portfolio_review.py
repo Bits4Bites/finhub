@@ -112,8 +112,8 @@ async def analyze_portfolio(
             review action-plan preference.
 
     Returns:
-        HTTP 200 with either a discriminated ``PortfolioConstruction`` or
-        ``PortfolioReview`` result. Redirect proxy mode instead returns HTTP
+        A discriminated ``PortfolioConstruction`` or ``PortfolioReview``
+        result in ``data``. Redirect proxy mode instead returns HTTP
         307, while forward mode relays the upstream response and status.
 
     Raises:

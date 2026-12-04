@@ -102,8 +102,8 @@ async def analyze_ticker(
         request: Validated ticker symbol and optional current-holding context.
 
     Returns:
-        A proxy response when configured; otherwise a successful ticker-analysis
-        envelope containing market data, research, forecasts, and a recommendation.
+        Market data, research, forecasts, and a recommendation in ``data``,
+        or a proxy response when configured.
 
     Raises:
         HTTPException: With status 422 for invalid or unsupported ticker input, or

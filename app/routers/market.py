@@ -48,9 +48,8 @@ def get_market_index(
             ``SUPPORTED_INDEX_IDS``.
 
     Returns:
-        An HTTP 200 response containing the index JSON document verbatim with
-        an ``application/json`` content type. The response is raw JSON rather
-        than a FinHub response envelope.
+        The index JSON document verbatim with an ``application/json`` content
+        type, rather than a FinHub response envelope.
 
     Raises:
         HTTPException: HTTP 404 when the normalized identifier is unsupported

@@ -16,7 +16,7 @@ async def get_vendors() -> schemas_ai_vendors.AIVendorsResponse:
     """List the AI vendors, service tiers, and models enabled for API tasks.
 
     Returns:
-        A successful response whose data is keyed by upper-case vendor name.
+        The vendor catalog in ``data``, keyed by upper-case vendor name.
         Each vendor contains upper-case tier names and the configured model
         identifiers for that tier. An empty configuration returns empty data.
 
