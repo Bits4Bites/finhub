@@ -62,7 +62,7 @@ def test_quotes_normalize_trim_and_deduplicate_symbols_in_first_seen_order(monke
     def fake_quotes(symbols):
         return {symbol: _quote(100 + index) for index, symbol in enumerate(symbols)}
 
-    monkeypatch.setattr(stocks.stock_service, "get_stock_quotes", fake_quotes)
+    monkeypatch.setattr(stocks.stocks_service, "get_stock_quotes", fake_quotes)
 
     response = client.get(
         "/stocks/quotes",
@@ -79,7 +79,7 @@ def test_quotes_normalize_trim_and_deduplicate_symbols_in_first_seen_order(monke
 
 def test_quotes_omit_symbols_not_returned_by_the_provider(monkeypatch):
     monkeypatch.setattr(
-        stocks.stock_service,
+        stocks.stocks_service,
         "get_stock_quotes",
         lambda symbols: {symbols[0]: _quote()},
     )
@@ -115,12 +115,43 @@ def test_symbol_details_normalize_the_path_symbol_and_return_provider_data(
     def fake_lookup(symbol):
         return model_type(_stock_ticker(symbol))
 
-    monkeypatch.setattr(stocks.stock_service, service_name, fake_lookup)
+    monkeypatch.setattr(stocks.stocks_service, service_name, fake_lookup)
 
     response = client.get(f"/stocks/ cba.ax /{path_suffix}")
 
     assert response.status_code == 200
     assert response.json()["data"]["short_name"] == "CBA.AX"
+
+
+@pytest.mark.parametrize(
+    ("symbol", "expected_symbol"),
+    [
+        (" hose:vcb ", "HOSE:VCB"),
+        (" hnx:shs ", "HNX:SHS"),
+        (" upcom:acv ", "UPCOM:ACV"),
+        (" vcb.vn ", "VCB.VN"),
+    ],
+)
+def test_vietnam_overviews_use_vietnam_service_with_normalized_symbol(monkeypatch, symbol, expected_symbol):
+    requested_symbols = []
+
+    def fake_lookup(symbol):
+        requested_symbols.append(symbol)
+        return None
+
+    monkeypatch.setattr(stocks.stocks_vn_service, "get_symbol_overview", fake_lookup)
+    monkeypatch.setattr(
+        stocks.stocks_service,
+        "get_symbol_overview",
+        lambda symbol: pytest.fail(f"Unexpected Yahoo lookup for {symbol!r}"),
+    )
+
+    response = client.get(f"/stocks/{symbol}/overview")
+
+    assert response.status_code == 200
+    assert response.json()["status"] == 404
+    assert "data" not in response.json()
+    assert requested_symbols == [expected_symbol]
 
 
 @pytest.mark.parametrize(
@@ -131,7 +162,7 @@ def test_symbol_details_normalize_the_path_symbol_and_return_provider_data(
     ],
 )
 def test_missing_symbol_details_use_application_level_404(monkeypatch, path_suffix, service_name):
-    monkeypatch.setattr(stocks.stock_service, service_name, lambda symbol: None)
+    monkeypatch.setattr(stocks.stocks_service, service_name, lambda symbol: None)
 
     response = client.get(f"/stocks/UNKNOWN/{path_suffix}")
 
@@ -144,7 +175,7 @@ def test_quote_at_date_normalizes_inputs_and_returns_the_selected_observation(mo
     def fake_quote(symbol, date_str):
         return _history_point(symbol, 105.0, f"{symbol}|{date_str}")
 
-    monkeypatch.setattr(stocks.stock_service, "get_stock_quote_at_date", fake_quote)
+    monkeypatch.setattr(stocks.stocks_service, "get_stock_quote_at_date", fake_quote)
 
     response = client.get("/stocks/cba.ax/quote_at/2025-01-15")
 
@@ -166,7 +197,7 @@ def test_quote_at_date_rejects_non_calendar_or_non_fixed_width_dates(date_str):
 
 def test_quote_at_date_can_return_the_prior_trading_observation(monkeypatch):
     monkeypatch.setattr(
-        stocks.stock_service,
+        stocks.stocks_service,
         "get_stock_quote_at_date",
         lambda symbol, date_str: _history_point(symbol, 104.0, "2025-01-17 00:00:00"),
     )
@@ -178,7 +209,7 @@ def test_quote_at_date_can_return_the_prior_trading_observation(monkeypatch):
 
 
 def test_quote_at_date_uses_application_level_404_when_no_observation_exists(monkeypatch):
-    monkeypatch.setattr(stocks.stock_service, "get_stock_quote_at_date", lambda symbol, date_str: None)
+    monkeypatch.setattr(stocks.stocks_service, "get_stock_quote_at_date", lambda symbol, date_str: None)
 
     response = client.get("/stocks/CBA.AX/quote_at/2025-01-15")
 
@@ -214,7 +245,7 @@ def test_quote_at_date_uses_the_inclusive_preceding_fourteen_day_window(
         info={"quoteType": "EQUITY"},
         history=lambda **_kwargs: history.copy(),
     )
-    monkeypatch.setattr(stocks.stock_service.yf, "Ticker", lambda symbol: ticker)
+    monkeypatch.setattr(stocks.stocks_service.yf, "Ticker", lambda symbol: ticker)
 
     response = client.get("/stocks/CBA.AX/quote_at/2025-01-15")
 
@@ -231,7 +262,7 @@ def test_history_normalizes_symbol_and_documented_day_defaults(monkeypatch, days
     def fake_history(symbol, requested_days):
         return [_history_point(symbol, float(requested_days))]
 
-    monkeypatch.setattr(stocks.stock_service, "get_symbol_history", fake_history)
+    monkeypatch.setattr(stocks.stocks_service, "get_symbol_history", fake_history)
     params = {} if days is None else {"days": days}
 
     response = client.get("/stocks/cba.ax/history", params=params)
@@ -243,7 +274,7 @@ def test_history_normalizes_symbol_and_documented_day_defaults(monkeypatch, days
 
 @pytest.mark.parametrize(("provider_value", "has_data"), [([], True), (None, False)])
 def test_history_preserves_empty_and_unavailable_provider_outcomes(monkeypatch, provider_value, has_data):
-    monkeypatch.setattr(stocks.stock_service, "get_symbol_history", lambda symbol, days: provider_value)
+    monkeypatch.setattr(stocks.stocks_service, "get_symbol_history", lambda symbol, days: provider_value)
 
     response = client.get("/stocks/CBA.AX/history", params={"days": 30})
 
@@ -306,7 +337,7 @@ def test_unknown_or_empty_index_returns_an_empty_company_list(monkeypatch, load_
 @pytest.mark.parametrize("provider_value", [{"long_name": "Apple Inc."}, {}, None])
 def test_info_debug_preserves_raw_provider_outcomes(monkeypatch, provider_value):
     monkeypatch.setattr(
-        stocks.stock_service,
+        stocks.stocks_service,
         "get_symbol_info_raw",
         lambda symbol: {**provider_value, "requested_symbol": symbol} if isinstance(provider_value, dict) else None,
     )
@@ -335,7 +366,7 @@ def test_stock_provider_failures_return_public_500_envelopes(monkeypatch, target
     def fail(*args, **kwargs):
         raise RuntimeError("provider unavailable")
 
-    monkeypatch.setattr(stocks.stock_service, target, fail)
+    monkeypatch.setattr(stocks.stocks_service, target, fail)
 
     response = client.get(path, params=params)
 

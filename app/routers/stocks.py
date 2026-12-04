@@ -70,6 +70,7 @@ def get_symbol_overview(
         with no ``data`` for an unsupported or missing security.
 
     """
+    symbol = symbol.strip().upper()
     overview = (
         stocks_vn_service.get_symbol_overview(symbol)
         if vfutils.is_vn_symbol(symbol)
