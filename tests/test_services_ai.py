@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from app import services
-from app.services import stock as services_stock
+from app.services import stocks as services_stock
 
 # ===========================================================================
 # Tests for get_symbol_info_raw
@@ -16,7 +16,7 @@ from app.services import stock as services_stock
 class TestGetSymbolInfoRaw:
     """Tests for get_symbol_info_raw function."""
 
-    @patch("app.services.stock.yf.Ticker")
+    @patch("app.services.stocks.yf.Ticker")
     def test_converts_camel_case_to_snake_case(self, mock_ticker_cls):
         mock_ticker_cls.return_value.info = {
             "longName": "Apple Inc.",
@@ -30,20 +30,20 @@ class TestGetSymbolInfoRaw:
         assert "market_cap" in result
         assert "regular_market_price" in result
 
-    @patch("app.services.stock.yf.Ticker")
+    @patch("app.services.stocks.yf.Ticker")
     def test_handles_empty_info(self, mock_ticker_cls):
         mock_ticker_cls.return_value.info = {}
         result = services_stock.get_symbol_info_raw("INVALID")
         assert result == {}
 
-    @patch("app.services.stock.yf.Ticker")
+    @patch("app.services.stocks.yf.Ticker")
     def test_preserves_lowercase_keys(self, mock_ticker_cls):
         mock_ticker_cls.return_value.info = {"symbol": "AAPL", "exchange": "NMS"}
         result = services_stock.get_symbol_info_raw("AAPL")
         assert "symbol" in result
         assert "exchange" in result
 
-    @patch("app.services.stock.yf.Ticker")
+    @patch("app.services.stocks.yf.Ticker")
     def test_provider_metadata_failure_propagates(self, mock_ticker_cls):
         failure = RuntimeError("metadata unavailable")
 

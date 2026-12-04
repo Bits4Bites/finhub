@@ -9,7 +9,7 @@ import yfinance as yf
 from pydantic import BaseModel, Field, field_validator
 
 from ..utils import asset as asset_utils
-from ..utils import conv, yfutils
+from ..utils import conv, finhub, yfutils
 from . import market_data as models_market_data
 from . import portfolio as models_portfolio
 from . import types
@@ -18,7 +18,7 @@ from . import types
 class SymbolBase(BaseModel):
     """Canonical identity and market metadata shared by symbol models.
 
-    The constructor trims and uppercases symbol identifiers, canonicalizes
+    The ticker constructor trims and uppercases symbol identifiers, canonicalizes
     recognized exchange aliases, converts the provider country to an ISO
     alpha-2 code, and requires an exchange-qualified normalized symbol.
     """
@@ -39,14 +39,18 @@ class SymbolBase(BaseModel):
     def normalize_symbol(cls, value: object) -> object:
         return models_portfolio.normalize_canonical_ticker(value)
 
-    def __init__(self, ticker: yf.Ticker, /, **data: Any):
-        """Build normalized symbol identity from Yahoo Finance metadata.
+    def __init__(self, ticker: yf.Ticker | None = None, /, **data: Any):
+        """Build symbol identity from ticker metadata or validated fields.
 
         Args:
-            ticker: Ticker providing symbol, currency, exchange, and country
-                metadata.
-            **data: Additional validated fields required by a subclass.
+            ticker: Optional Yahoo Finance ticker supplying market identity.
+            **data: Identity and subclass fields; supply the complete identity
+                when no ticker is provided.
         """
+        if ticker is None:
+            super().__init__(**data)
+            return
+
         info = ticker.info
         symbol = str(info.get("symbol") or "").strip().upper()
         exchange = conv.normalize_exchange_code(str(info.get("fullExchangeName") or info.get("exchange") or ""))
@@ -141,14 +145,19 @@ class SymbolOverview(SymbolBase):
         description="Recognized market index containing the security.",
     )
 
-    def __init__(self, ticker: yf.Ticker, /, **data: Any):
-        """Build a company overview from Yahoo Finance metadata.
+    def __init__(self, ticker: yf.Ticker | None = None, /, **data: Any):
+        """Build a company overview from ticker metadata or validated fields.
 
         Args:
-            ticker: Ticker providing company, financial, and classification
-                metadata.
-            **data: Additional validated fields required by a subclass.
+            ticker: Optional Yahoo Finance ticker supplying company,
+                financial, and classification metadata.
+            **data: Overview and subclass fields; supply all required fields
+                when no ticker is provided.
         """
+        if ticker is None:
+            super().__init__(**data)
+            return
+
         super().__init__(
             ticker,
             short_name=ticker.info.get("shortName"),
@@ -249,18 +258,23 @@ class SymbolDividend(BaseModel):
         description="Exchange-local display value of the latest dividend timestamp.",
     )
 
-    def __init__(self, ticker: yf.Ticker):
-        """Build dividend attributes from ticker metadata and daily history.
+    def __init__(self, ticker: yf.Ticker | None = None, **data: Any):
+        """Build dividend attributes from a ticker or validated fields.
 
         Args:
-            ticker: Ticker providing dividend metadata, exchange information,
-                and trailing daily history.
+            ticker: Optional Yahoo Finance ticker supplying dividend metadata,
+                exchange information, and trailing daily history.
+            **data: Dividend fields to validate when no ticker is supplied.
 
         Notes:
             Timestamp display values represent the same Unix instant in the
             exchange timezone. Payout frequency counts positive dividend
             observations in the trailing calendar year.
         """
+        if ticker is None:
+            super().__init__(**data)
+            return
+
         super().__init__(
             dividend_rate=ticker.info.get("dividendRate", 0),
             dividend_yield=ticker.info.get("dividendYield", 0),
@@ -323,25 +337,43 @@ class StockHistory(BaseModel):
         description="Up to 90 latest daily trading observations when at least 30 are available.",
     )
 
-    def __init__(self, ticker: yf.Ticker):
-        """Build recent technical history from daily Yahoo Finance observations.
+    def __init__(
+        self,
+        ticker: yf.Ticker | None = None,
+        *,
+        history: pd.DataFrame | None = None,
+        currency: str = "",
+        **data: Any,
+    ):
+        """Build technical history from a ticker, daily observations, or fields.
 
         Args:
-            ticker: Ticker providing at least 30 daily unadjusted price and
-                volume observations from the trailing 365 calendar days.
+            ticker: Optional Yahoo Finance ticker supplying daily unadjusted
+                observations from the trailing 365 calendar days.
+            history: Ordered daily Open, High, Low, Close, Volume, and Dividends
+                observations with a timezone-aware DatetimeIndex. Ignored when
+                a ticker is supplied.
+            currency: Currency of supplied observations; ignored with a ticker.
+            **data: History fields to validate before deriving any observations.
 
         Notes:
             Thirty-observation statistics use trading observations rather than
             calendar days, and retained history contains at most the latest 90
-            observations.
+            observations when at least 30 exist. Empty history and unavailable
+            indicators retain zero defaults; unavailable per-point RSI is None.
         """
-        super().__init__()
-        currency = str(ticker.info.get("currency") or "").strip().upper()
-        history365d = ticker.history(period="365d", interval="1d", auto_adjust=False)
+        super().__init__(**data)
+        if ticker is not None:
+            currency = str(ticker.info.get("currency") or "").strip().upper()
+            history = ticker.history(period="365d", interval="1d", auto_adjust=False)
+        if history is None or history.empty:
+            return
+
+        history365d = history
         history30d = history365d.iloc[-30:]
 
         # calculate pullback if any
-        self.recent_high_price = history30d["Close"].max()
+        self.recent_high_price = float(history30d["Close"].max())
         current_price = history365d["Close"].iloc[-1]
         self.pull_pack_percent = (
             (self.recent_high_price - current_price) * 100 / self.recent_high_price if self.recent_high_price else 0
@@ -349,7 +381,7 @@ class StockHistory(BaseModel):
 
         # calculate moving averages
         self.current_volume = int(history365d["Volume"].iloc[-1])
-        self.yesterday_volume = int(history365d["Volume"].iloc[-2])
+        self.yesterday_volume = int(history365d["Volume"].iloc[-2]) if len(history365d) > 1 else 0
         self.average_volume_30d = int(history30d["Volume"].mean())
         for field_name, window in (
             ("ma10", 10),
@@ -362,12 +394,8 @@ class StockHistory(BaseModel):
             setattr(self, field_name, 0.0 if pd.isna(value) else value)
 
         # calculate Relative Strength Index (RSI)
-        delta = history365d["Close"].diff()
-        gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
-        loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
-        rs = gain / loss
-        rsi = 100 - (100 / (1 + rs))
-        self.rsi14 = rsi.iloc[-1]
+        rsi = finhub.calc_rsi(history365d)
+        self.rsi14 = float(rsi.iloc[-1]) if pd.notna(rsi.iloc[-1]) else 0.0
 
         # store history for 90 days
         if len(history365d) >= 30:
@@ -384,7 +412,7 @@ class StockHistory(BaseModel):
                     close=history365d.iloc[-num_points + i]["Close"],
                     volume=int(history365d.iloc[-num_points + i]["Volume"]),
                     dividends=history365d.iloc[-num_points + i]["Dividends"],
-                    rsi14=rsi.iloc[-num_points + i],
+                    rsi14=float(rsi.iloc[-num_points + i]) if pd.notna(rsi.iloc[-num_points + i]) else None,
                     dvt=statistics.fmean(
                         [
                             history365d.iloc[-num_points + i]["High"],
@@ -406,13 +434,19 @@ class SymbolInfo(SymbolOverview):
     dividend: SymbolDividend = Field(description="Current and historical dividend attributes.")
     stock_history: StockHistory = Field(description="Recent history and technical indicators.")
 
-    def __init__(self, ticker: yf.Ticker):
-        """Build a comprehensive symbol profile from one Yahoo Finance ticker.
+    def __init__(self, ticker: yf.Ticker | None = None, **data: Any):
+        """Build a comprehensive symbol profile from a ticker or validated fields.
 
         Args:
-            ticker: Ticker used to build the overview, current quote, dividend
-                attributes, and recent technical history.
+            ticker: Optional Yahoo Finance ticker supplying the overview,
+                current quote, dividends, and recent technical history.
+            **data: Complete identity, overview, quote, dividend, and history
+                fields to validate when no ticker is supplied.
         """
+        if ticker is None:
+            super().__init__(**data)
+            return
+
         super().__init__(
             ticker,
             stock_quote=models_market_data.StockQuote(ticker),

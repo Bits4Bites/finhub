@@ -4,7 +4,7 @@ import pandas as pd
 import pydantic
 import pytest
 
-from app.services import stock
+from app.services import stocks as stock
 
 EQUITY_INFO = {
     "quoteType": "EQUITY",
@@ -138,7 +138,7 @@ class FakeTickerCollection:
 
 def _ticker_patch(tickers):
     return patch(
-        "app.services.stock.yf.Ticker",
+        "app.services.stocks.yf.Ticker",
         side_effect=lambda symbol: tickers[symbol],
     )
 
@@ -206,7 +206,7 @@ def test_resolve_symbol_defaults_country_and_rejects_unusable_prices():
 )
 def test_single_symbol_provider_failures_propagate(service_call):
     with (
-        patch("app.services.stock.yf.Ticker", side_effect=RuntimeError("provider unavailable")),
+        patch("app.services.stocks.yf.Ticker", side_effect=RuntimeError("provider unavailable")),
         pytest.raises(RuntimeError),
     ):
         service_call()
@@ -225,7 +225,7 @@ def test_single_symbol_provider_failures_propagate(service_call):
 )
 def test_single_symbol_metadata_failures_propagate(service_call):
     with (
-        patch("app.services.stock.yf.Ticker", return_value=FailingInfoTicker()),
+        patch("app.services.stocks.yf.Ticker", return_value=FailingInfoTicker()),
         pytest.raises(RuntimeError),
     ):
         service_call()
@@ -245,7 +245,7 @@ def test_single_symbol_metadata_failures_propagate(service_call):
 def test_symbol_conversion_failures_propagate(service_call):
     with (
         patch(
-            "app.services.stock.conv.to_yf_symbol_format",
+            "app.services.stocks.conv.to_yf_symbol_format",
             side_effect=RuntimeError("conversion unavailable"),
         ),
         pytest.raises(RuntimeError),
@@ -412,7 +412,7 @@ def test_get_stock_quotes_returns_supported_models_under_original_keys():
         }
     )
 
-    with patch("app.services.stock.yf.Tickers", return_value=collection):
+    with patch("app.services.stocks.yf.Tickers", return_value=collection):
         result = stock.get_stock_quotes(["AAPL", "ASX:CBA", "VTSAX", "MISSING"])
 
     assert list(result) == ["AAPL", "ASX:CBA"]
@@ -428,7 +428,7 @@ def test_get_stock_quotes_includes_mutual_funds_and_omits_missing_quote_types():
         }
     )
 
-    with patch("app.services.stock.yf.Tickers", return_value=collection):
+    with patch("app.services.stocks.yf.Tickers", return_value=collection):
         result = stock.get_stock_quotes(["VTSAX", "FAKE"])
 
     assert list(result) == ["VTSAX"]
@@ -437,7 +437,7 @@ def test_get_stock_quotes_includes_mutual_funds_and_omits_missing_quote_types():
 
 def test_get_stock_quotes_returns_empty_for_empty_input():
     with patch(
-        "app.services.stock.yf.Tickers",
+        "app.services.stocks.yf.Tickers",
         return_value=FakeTickerCollection({}),
     ):
         result = stock.get_stock_quotes([])
@@ -447,14 +447,14 @@ def test_get_stock_quotes_returns_empty_for_empty_input():
 
 def test_get_stock_quotes_surfaces_provider_metadata_and_model_errors():
     with (
-        patch("app.services.stock.yf.Tickers", side_effect=RuntimeError("provider unavailable")),
+        patch("app.services.stocks.yf.Tickers", side_effect=RuntimeError("provider unavailable")),
         pytest.raises(RuntimeError),
     ):
         stock.get_stock_quotes(["AAPL"])
 
     with (
         patch(
-            "app.services.stock.yf.Tickers",
+            "app.services.stocks.yf.Tickers",
             return_value=FakeTickerCollection({"AAPL": FailingInfoTicker()}),
         ),
         pytest.raises(RuntimeError),
@@ -467,7 +467,7 @@ def test_get_stock_quotes_surfaces_provider_metadata_and_model_errors():
     }
     with (
         patch(
-            "app.services.stock.yf.Tickers",
+            "app.services.stocks.yf.Tickers",
             return_value=FakeTickerCollection({"AAPL": FakeTicker(invalid_info)}),
         ),
         pytest.raises(pydantic.ValidationError),

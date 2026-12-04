@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from .. import config
 from ..models import portfolio as models_portfolio
 from ..utils import cache, conv
-from . import stock as services_stock
+from . import stocks as services_stock
 
 _CACHE_NAMESPACE = "portfolio-verification"
 _SECURITY_QUOTES_CACHE_NAMESPACE = "portfolio-security-quotes"

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import typing
+
 import yfinance as yf
 from pydantic import BaseModel, Field
 
@@ -144,14 +146,19 @@ class StockQuote(BaseModel):
         description="Median reported analyst target price.",
     )
 
-    def __init__(self, ticker: yf.Ticker):
-        """Build a quote from Yahoo Finance ticker metadata.
+    def __init__(self, ticker: yf.Ticker | None = None, **data: typing.Any):
+        """Build a quote from ticker metadata or validated quote fields.
 
         Args:
-            ticker: Ticker whose ``info`` mapping supplies quote, valuation,
-                and analyst-target values. Trailing EPS uses ``trailingEps``
-                when present and falls back to ``epsTrailingTwelveMonths``.
+            ticker: Optional Yahoo Finance ticker supplying quote, valuation,
+                and analyst-target values. Trailing EPS falls back from
+                ``trailingEps`` to ``epsTrailingTwelveMonths``.
+            **data: Quote fields to validate when no ticker is supplied.
         """
+        if ticker is None:
+            super().__init__(**data)
+            return
+
         info = ticker.info
         trailing_eps = info.get("trailingEps")
         if trailing_eps is None:

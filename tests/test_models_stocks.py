@@ -212,3 +212,17 @@ def test_symbol_info_constructor_combines_overview_quote_dividend_and_history():
     assert serialized["stock_quote"]["trailing_eps"] == 5.0
     assert serialized["dividend"]["payout_frequency"] == 2
     assert len(serialized["stock_history"]["history_90d"]) == 90
+
+
+def test_symbol_info_validates_provider_neutral_nested_fields():
+    with pytest.raises(pydantic.ValidationError, match="market_price"):
+        models_stocks.SymbolInfo(
+            symbol="FPT",
+            normalized_symbol="HOSE:FPT",
+            exchange="HOSE",
+            currency="VND",
+            country="VN",
+            stock_quote={"market_price": "invalid"},
+            dividend={},
+            stock_history={},
+        )

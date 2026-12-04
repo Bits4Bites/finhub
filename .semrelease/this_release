@@ -3,3 +3,4 @@
 #   git log origin..HEAD | grep "^\s" > .semrelease/this_release
 #!VERSION=0.19.0
 - build(deps): update dependencies
+- feat(stocks): support full VN exchanges (HOSE, HNX, UPCOM)

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from app.services import ai_helper
-from app.services import stock as services_stock
+from app.services import stocks as services_stock
 
 PORTFOLIO_ID = "$PORTFOLIO_ID"
 

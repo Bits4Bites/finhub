@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Path, Query, status
 
 from ..schemas import stocks as schemas
 from ..services import market as market_service
-from ..services import stock as stock_service
+from ..services import stocks as stock_service
 
 router = APIRouter(prefix="/stocks", tags=["stocks"])
 

@@ -1,3 +1,8 @@
+"""Stocks/Tickers service for AU/US market
+
+This module uses yfinance to fetch AU/US stock market data.
+"""
+
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -70,7 +75,11 @@ def get_symbol_info_raw(symbol: str) -> dict[str, Any]:
         symbol: The Yahoo Finance symbol to query.
 
     Returns:
-        The provider metadata with camelCase keys converted to snake_case.
+        Provider metadata keyed by field name, not by stock symbol. Each
+        uppercase letter in a field name is lowercased and prefixed with an
+        underscore, such as ``regularMarketPrice`` becoming
+        ``regular_market_price``. Existing lowercase letters and underscores
+        are preserved.
 
     Notes:
         Metadata values are preserved unchanged. Provider failures propagate.
@@ -137,9 +146,14 @@ def get_stock_quotes(symbols: list[str]) -> dict[str, models_market_data.StockQu
 
     Returns:
         Quotes for equities (``EQUITY``), ETFs (``ETF``), and mutual funds
-        (``MUTUALFUND``), keyed by the original requested symbols. Missing
-        symbols and other or missing quote types are omitted. An empty input
-        returns an empty dictionary. Included entries retain request order.
+        (``MUTUALFUND``), keyed by the exact original strings in ``symbols``.
+        Keys retain their case, whitespace, and exchange prefix or Yahoo suffix;
+        they are not normalized to Yahoo or ``EXCHANGE:CODE`` format. For
+        example, ``" asx:cba "`` remains ``" asx:cba "``. Different spellings of
+        the same security remain separate keys; exact duplicates share one
+        entry. Missing symbols and other or missing quote types are omitted.
+        Empty input returns an empty dictionary. Included entries retain first
+        request order.
 
     Notes:
         Provider, conversion, and model-validation failures propagate.
