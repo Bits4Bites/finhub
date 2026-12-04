@@ -33,6 +33,7 @@ def get_stock_quotes(
         Unavailable symbols are omitted; no matches produce an empty object.
     """
     symbol_list = []
+    symbol_vn_list = []
     seen_symbols = set()
     for symbol in symbols.split(","):
         normalized_symbol = symbol.strip().upper()
@@ -43,9 +44,14 @@ def get_stock_quotes(
             )
         if normalized_symbol not in seen_symbols:
             seen_symbols.add(normalized_symbol)
-            symbol_list.append(normalized_symbol)
+            if vfutils.is_vn_symbol(normalized_symbol):
+                symbol_vn_list.append(normalized_symbol)
+            else:
+                symbol_list.append(normalized_symbol)
 
     quotes = stocks_service.get_stock_quotes(symbol_list)
+    quotes_vn = stocks_vn_service.get_stock_quotes(symbol_vn_list)
+    quotes.update(quotes_vn)
     return schemas.StockQuotesResponse(status=200, message="ok", data=quotes)
 
 
