@@ -29,7 +29,12 @@ def get_stock_quotes(
             and deduplicated in first-seen order. Empty entries are not accepted.
 
     Returns:
-        Quotes in ``data``, keyed by each trimmed, uppercased input symbol.
+        Quotes in ``data``, keyed by input symbols preserved as-is except for
+        trimming and uppercasing. Keys are not converted to a single format:
+        bare ``CODE`` stays bare (``aapl`` becomes ``AAPL``), ``EXCHANGE:CODE``
+        retains its prefix (``nasdaq:aapl`` becomes ``NASDAQ:AAPL``), and Yahoo
+        Finance symbols retain their suffixes (``cba.ax`` becomes ``CBA.AX``;
+        ``vcb.vn`` becomes ``VCB.VN``). All returned ticker keys are uppercase.
         Unavailable symbols are omitted; no matches produce an empty object.
     """
     symbol_list = []

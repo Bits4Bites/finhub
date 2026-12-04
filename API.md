@@ -127,6 +127,12 @@ Get stock quotes for multiple symbols.
 curl 'http://localhost:8000/stocks/quotes?symbols=AAPL,NASDAQ:MSFT'
 ```
 
+The returned `data` is a dictionary of quotes keyed by the requested symbols, trimmed and **always uppercase**.
+Key notation is otherwise preserved **as-is**, rather than converted to a single `CODE` or `EXCHANGE:CODE` format:
+`aapl` returns key `AAPL`, `nasdaq:aapl` returns `NASDAQ:AAPL`, and Yahoo Finance symbols such as `cba.ax` and
+`vcb.vn` return `CBA.AX` and `VCB.VN`. Bare codes do not gain an exchange prefix, and market suffixes are retained.
+Unavailable symbols are omitted; no matching quotes produce an empty dictionary.
+
 ---
 
 ### `GET /stocks/{symbol}/overview`

@@ -3050,7 +3050,7 @@
           "stocks"
         ],
         "summary": "Get Stock Quotes",
-        "description": "Return current quotes for a caller-supplied symbol list.\n\nArgs:\n    symbols: Comma-separated Yahoo Finance (``CBA.AX``) or\n        ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as\n        ``AAPL`` default to US stocks. Entries are trimmed, uppercased,\n        and deduplicated in first-seen order. Empty entries are not accepted.\n\nReturns:\n    Quotes in ``data``, keyed by each trimmed, uppercased input symbol.\n    Unavailable symbols are omitted; no matches produce an empty object.",
+        "description": "Return current quotes for a caller-supplied symbol list.\n\nArgs:\n    symbols: Comma-separated Yahoo Finance (``CBA.AX``) or\n        ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as\n        ``AAPL`` default to US stocks. Entries are trimmed, uppercased,\n        and deduplicated in first-seen order. Empty entries are not accepted.\n\nReturns:\n    Quotes in ``data``, keyed by input symbols preserved as-is except for\n    trimming and uppercasing. Keys are not converted to a single format:\n    bare ``CODE`` stays bare (``aapl`` becomes ``AAPL``), ``EXCHANGE:CODE``\n    retains its prefix (``nasdaq:aapl`` becomes ``NASDAQ:AAPL``), and Yahoo\n    Finance symbols retain their suffixes (``cba.ax`` becomes ``CBA.AX``;\n    ``vcb.vn`` becomes ``VCB.VN``). All returned ticker keys are uppercase.\n    Unavailable symbols are omitted; no matches produce an empty object.",
         "operationId": "get_stock_quotes_stocks_quotes_get",
         "security": [
           {
@@ -10422,7 +10422,7 @@
           "message"
         ],
         "title": "StockQuotesResponse",
-        "description": "Response envelope containing quotes keyed by requested symbol."
+        "description": "Quotes in ``data`` keyed by trimmed, uppercase input symbols.\n\nKey notation is otherwise preserved as-is: bare ``CODE``, ``EXCHANGE:CODE``,\nor Yahoo Finance symbols with market suffixes. Keys are not all converted\nto ``CODE`` or ``EXCHANGE:CODE``."
       },
       "SymbolDividend": {
         "properties": {

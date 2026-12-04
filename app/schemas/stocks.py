@@ -5,7 +5,12 @@ from .base_req_resp import BaseResponse
 
 
 class StockQuotesResponse(BaseResponse[dict[str, models_market_data.StockQuote]]):
-    """Response envelope containing quotes keyed by requested symbol."""
+    """Quotes in ``data`` keyed by trimmed, uppercase input symbols.
+
+    Key notation is otherwise preserved as-is: bare ``CODE``, ``EXCHANGE:CODE``,
+    or Yahoo Finance symbols with market suffixes. Keys are not all converted
+    to ``CODE`` or ``EXCHANGE:CODE``.
+    """
 
 
 class StockHistoryResponse(BaseResponse[list[models_market_data.HistoryPoint]]):
