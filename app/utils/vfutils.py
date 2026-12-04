@@ -1,6 +1,3 @@
-import vfinance as vf
-
-
 def is_vn_symbol(symbol: str) -> bool:
     """Check if a symbol is a Vietnamese stock symbol.
 

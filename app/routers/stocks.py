@@ -2,10 +2,11 @@ import datetime
 
 from fastapi import APIRouter, HTTPException, Path, Query, status
 
-from ..utils import vfutils
 from ..schemas import stocks as schemas
 from ..services import market as market_service
-from ..services import stocks as stocks_service, stocks_vn as stocks_vn_service
+from ..services import stocks as stocks_service
+from ..services import stocks_vn as stocks_vn_service
+from ..utils import vfutils
 
 router = APIRouter(prefix="/stocks", tags=["stocks"])
 
