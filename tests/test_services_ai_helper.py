@@ -4,7 +4,7 @@ import logging
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import httpx
+import httpx2
 import openai
 import pydantic
 import pytest
@@ -93,10 +93,10 @@ def _provider_client(api: str, response: object | None = None) -> MagicMock:
 
 
 def _rate_limit_error(*, code: str = "rate_limit_exceeded") -> openai.RateLimitError:
-    response = httpx.Response(
+    response = httpx2.Response(
         429,
         headers={"retry-after": "0"},
-        request=httpx.Request("POST", "https://api.openai.com/v1/responses"),
+        request=httpx2.Request("POST", "https://api.openai.com/v1/responses"),
     )
     return openai.RateLimitError(
         "provider rate limit",
@@ -440,10 +440,10 @@ def test_http_rejection_diagnostics_capture_azure_request_id_and_preserve_except
     monkeypatch.setenv("LLM_DEBUG_MODE", str(debug))
     failure = openai.BadRequestError(
         "private provider error",
-        response=httpx.Response(
+        response=httpx2.Response(
             400,
             headers={"apim-request-id": "azure-request"},
-            request=httpx.Request("POST", "https://example.test/responses"),
+            request=httpx2.Request("POST", "https://example.test/responses"),
         ),
         body={
             "error": {
