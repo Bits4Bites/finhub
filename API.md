@@ -1173,7 +1173,7 @@ curl 'http://localhost:8000/toz/silver/history?currency=EUR&days=7'
 
 ### `GET /`
 
-Returns HTTP `200` with the complete body:
+Returns the public welcome message:
 
 ```json
 {
@@ -1184,8 +1184,7 @@ Returns HTTP `200` with the complete body:
 
 ### `GET /health`
 
-Reports process liveness without checking downstream market, crawler, or AI providers. It returns
-HTTP `200` with the complete body:
+Reports process liveness without checking downstream market, crawler, or AI providers:
 
 ```json
 {
@@ -1196,8 +1195,8 @@ HTTP `200` with the complete body:
 
 ### `GET /info`
 
-Returns HTTP `200` with application identity, version, and the server-local wall-clock time at
-response creation:
+Returns application identity, version, and the server-local wall-clock time at response creation
+in `data`:
 
 ```json
 {
