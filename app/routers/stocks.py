@@ -2,9 +2,10 @@ import datetime
 
 from fastapi import APIRouter, HTTPException, Path, Query, status
 
+from ..utils import vfutils
 from ..schemas import stocks as schemas
 from ..services import market as market_service
-from ..services import stocks as stock_service
+from ..services import stocks as stocks_service, stocks_vn as stocks_vn_service
 
 router = APIRouter(prefix="/stocks", tags=["stocks"])
 
@@ -48,7 +49,7 @@ def get_stock_quotes(
             seen_symbols.add(normalized_symbol)
             symbol_list.append(normalized_symbol)
 
-    quotes = stock_service.get_stock_quotes(symbol_list)
+    quotes = stocks_service.get_stock_quotes(symbol_list)
     return schemas.StockQuotesResponse(status=200, message="ok", data=quotes)
 
 
@@ -61,8 +62,7 @@ def get_symbol_overview(
     """Return a summary of a supported financial security.
 
     Args:
-        symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and
-            uppercased before lookup.
+        symbol: Yahoo Finance or ``EXCHANGE:CODE`` format.
 
     Returns:
         An HTTP 200 response envelope. A found security uses application
@@ -74,7 +74,11 @@ def get_symbol_overview(
         Provider, conversion, and response-validation failures surface as
         HTTP 500 error responses.
     """
-    overview = stock_service.get_symbol_overview(symbol.strip().upper())
+    overview = (
+        stocks_vn_service.get_symbol_overview(symbol)
+        if vfutils.is_vn_symbol(symbol)
+        else stocks_service.get_symbol_overview(symbol)
+    )
     if overview is None:
         return schemas.SymbolOverviewResponse(status=404, message="Symbol not found")
     return schemas.SymbolOverviewResponse(status=200, message="ok", data=overview)
@@ -102,7 +106,7 @@ def get_symbol_info(
         Provider, conversion, and response-validation failures surface as
         HTTP 500 error responses.
     """
-    info = stock_service.get_symbol_info(symbol.strip().upper())
+    info = stocks_service.get_symbol_info(symbol.strip().upper())
     if info is None:
         return schemas.SymbolInfoResponse(status=404, message="Symbol not found")
     return schemas.SymbolInfoResponse(status=200, message="ok", data=info)
@@ -135,7 +139,7 @@ def get_symbol_history(
         500 error responses.
     """
     normalized_days = 100 if days <= 0 else days
-    hist = stock_service.get_symbol_history(symbol.strip().upper(), normalized_days)
+    hist = stocks_service.get_symbol_history(symbol.strip().upper(), normalized_days)
     return schemas.StockHistoryResponse(status=200, message="ok", data=hist)
 
 
@@ -179,7 +183,7 @@ def get_symbol_quote_at_date(
             detail="date must be a valid date in YYYY-MM-DD format",
         ) from exc
 
-    quote = stock_service.get_stock_quote_at_date(symbol.strip().upper(), date_str)
+    quote = stocks_service.get_stock_quote_at_date(symbol.strip().upper(), date_str)
     if quote is None:
         return schemas.StockQuoteAtDateResponse(status=404, message="Symbol or quote not found")
     return schemas.StockQuoteAtDateResponse(status=200, message="ok", data=quote)
@@ -204,7 +208,7 @@ def get_symbol_info_debug(
         Provider and response-serialization failures surface as HTTP 500 error
         responses.
     """
-    info = stock_service.get_symbol_info_raw(symbol.strip().upper())
+    info = stocks_service.get_symbol_info_raw(symbol.strip().upper())
     return schemas.BaseResponse(status=200, message="ok", data=info)
 
 
