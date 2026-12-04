@@ -84,7 +84,7 @@ class ReferenceSource(ReferenceSourceMetadata):
         published_at: Publication date or datetime normalized to UTC, or None when unavailable.
         accessed_at: Retrieval date or datetime normalized to UTC.
         url: Canonical HTTPS URL for the source.
-        is_verified: Whether the application verified the source attribution.
+        is_verified: Whether attribution of this source to the analysis is verified.
     """
 
-    is_verified: bool = Field(description="Whether provider citations verified that the response used this source.")
+    is_verified: bool = Field(description="Whether attribution of this source to the analysis is verified.")

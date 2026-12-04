@@ -50,7 +50,7 @@ class DividendEventMetrics(events_base.EventBase):
     div_amount: float = pydantic.Field(default=0.0, description="Dividend amount per share.")
     div_yield: float = pydantic.Field(
         default=0.0,
-        description="Caller-supplied dividend amount-to-price ratio; this legacy model does not recompute it.",
+        description="Dividend amount-to-price ratio.",
     )
     num_samples: int = pydantic.Field(
         default=0,
@@ -290,7 +290,7 @@ class DividendRecoveryEstimate(models_ai.StrictAIModel):
 
 
 class DividendTechnicalContext(models_ai.StrictAIModel):
-    """Deterministic market and technical indicators used by dividend analysis."""
+    """Market and technical indicators relevant to a dividend event."""
 
     beta: float | None = pydantic.Field(
         allow_inf_nan=False,
@@ -391,7 +391,7 @@ class DividendEventContext(models_ai.StrictAIModel):
     gross_dividend_yield: float = pydantic.Field(
         ge=0,
         allow_inf_nan=False,
-        description="Gross dividend amount divided by the reference price; validated by this model.",
+        description="Gross dividend amount divided by the reference price.",
     )
     holding_period_days: int = pydantic.Field(
         ge=1,
@@ -457,7 +457,7 @@ class DividendEventContext(models_ai.StrictAIModel):
 
 
 class DividendHistoricalBaseline(models_ai.StrictAIModel):
-    """Deterministic historical and technical baseline for a dividend event."""
+    """Historical and technical baseline for a dividend event."""
 
     sample_count: int = pydantic.Field(
         ge=1,
@@ -712,9 +712,7 @@ class DividendEventAnalysis(models_ai.StrictAIModel):
         description="Overall quality of historical and researched evidence."
     )
     event: DividendEventContext = pydantic.Field(description="Verified security and dividend-event context.")
-    historical_baseline: DividendHistoricalBaseline = pydantic.Field(
-        description="Deterministic historical and technical baseline."
-    )
+    historical_baseline: DividendHistoricalBaseline = pydantic.Field(description="Historical and technical baseline.")
     research: DividendResearch | None = pydantic.Field(
         description="Validated sourced research, or null when research failed."
     )
@@ -759,7 +757,7 @@ class DividendEventAnalysis(models_ai.StrictAIModel):
     )
     references: list[models_ai.ReferenceSource] = pydantic.Field(
         max_length=6,
-        description="Canonical sources cited by research and assessment, in application-supplied order.",
+        description="Sources cited by the dividend analysis.",
     )
 
     @pydantic.model_validator(mode="after")

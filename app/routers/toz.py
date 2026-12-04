@@ -23,9 +23,6 @@ def get_gold_quote(
     Returns:
         The gold quote in ``data`` when available; otherwise ``data`` is omitted.
 
-    Notes:
-        Provider, currency-conversion, and response-validation failures
-        surface as HTTP 500 error responses.
     """
     quote = toz_service.get_gold_quote(_normalize_currency(currency))
     return schemas_toz.PreciousMetalQuoteResponse(status=200, message="ok", data=quote)
@@ -49,14 +46,9 @@ def get_gold_history(
             values also use 30.
 
     Returns:
-        Daily gold observations in ``data``, retaining provider order. Available
-        but empty history is an empty list; an unavailable currency omits
+        Daily gold observations in ``data``. Available but empty history is an
+        empty list; an unavailable currency omits
         ``data``.
-
-    Notes:
-        A non-integer ``days`` value returns HTTP 422 before provider lookup.
-        Provider, currency-conversion, and response-validation failures
-        surface as HTTP 500 error responses.
     """
     normalized_days = 30 if days <= 0 else days
     hist = toz_service.get_gold_history(_normalize_currency(currency), normalized_days)
@@ -79,9 +71,6 @@ def get_silver_quote(
     Returns:
         The silver quote in ``data`` when available; otherwise ``data`` is omitted.
 
-    Notes:
-        Provider, currency-conversion, and response-validation failures
-        surface as HTTP 500 error responses.
     """
     quote = toz_service.get_silver_quote(_normalize_currency(currency))
     return schemas_toz.PreciousMetalQuoteResponse(status=200, message="ok", data=quote)
@@ -105,14 +94,9 @@ def get_silver_history(
             values also use 30.
 
     Returns:
-        Daily silver observations in ``data``, retaining provider order. Available
-        but empty history is an empty list; an unavailable currency omits
+        Daily silver observations in ``data``. Available but empty history is an
+        empty list; an unavailable currency omits
         ``data``.
-
-    Notes:
-        A non-integer ``days`` value returns HTTP 422 before provider lookup.
-        Provider, currency-conversion, and response-validation failures
-        surface as HTTP 500 error responses.
     """
     normalized_days = 30 if days <= 0 else days
     hist = toz_service.get_silver_history(_normalize_currency(currency), normalized_days)

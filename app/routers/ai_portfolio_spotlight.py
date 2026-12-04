@@ -21,19 +21,17 @@ _ASYNC_RESPONSES = {
     },
     404: {"model": BaseResponse, "description": "The task was not found."},
     422: router_async_task.validation_error_response(
-        "The start request, verified portfolio input, or proxy forward-timeout header is invalid.",
+        "The portfolio input or forwarding-timeout header is invalid.",
         schemas_spotlight.PortfolioSpotlightAsyncResponse,
         BaseResponse,
     ),
     500: {
         "model": schemas_spotlight.PortfolioSpotlightAsyncResponse | BaseResponse,
-        "description": "The background task or retained task state failed unexpectedly.",
+        "description": "The task could not be completed.",
     },
     502: {
         "model": schemas_spotlight.PortfolioSpotlightAsyncResponse | BaseResponse,
-        "description": (
-            "Market verification, AI execution, structured output, final validation, or proxy forwarding failed."
-        ),
+        "description": "The portfolio risk analysis is unavailable.",
     },
 }
 
@@ -76,14 +74,12 @@ async def _analyze(
     response_model_exclude_none=True,
     responses={
         422: router_async_task.validation_error_response(
-            "The request, verified portfolio input, or proxy forward-timeout header is invalid.",
+            "The portfolio input or forwarding-timeout header is invalid.",
             BaseResponse,
         ),
         502: {
             "model": BaseResponse,
-            "description": (
-                "Market verification, AI execution, structured output, final validation, or proxy forwarding failed."
-            ),
+            "description": "The portfolio risk analysis is unavailable.",
         },
     },
 )
@@ -94,29 +90,17 @@ async def spotlight_portfolio(
     """Return a concise, verified spotlight of portfolio risks and actions.
 
     Args:
-        http_request: Incoming HTTP request used when an AI-task proxy node is
-            configured.
-        request: Validated country, investor theme, and one or more unique
+        request: Country, investor theme, and one or more unique
             holdings, with at least one positive-share position.
 
     Returns:
         The verified portfolio snapshot, severity-ranked risks, recommended
         actions, rebalance flag, data gaps, warnings, and cited sources in
-        ``data``. Redirect proxy mode instead returns HTTP 307, while forward
-        mode relays the upstream response and status.
-
-    Raises:
-        HTTPException: With HTTP 422 when portfolio input is rejected, or HTTP
-            502 when market verification, provider execution, structured
-            output, or provider-independent final result validation fails.
+        ``data``.
 
     Notes:
-        Zero-share entries are excluded and every positive holding is verified
-        against current market data before cached analysis can be reused.
-        Duplicate normalized tickers and requests without a positive holding
-        fail request validation with HTTP 422. Unexpected local failures return
-        HTTP 500, authentication can return HTTP 401, and a configured proxy
-        short-circuits local analysis after request validation.
+        Zero-share positions are ignored. Tickers must be unique, and at least
+        one position must have a positive share count.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -219,37 +203,12 @@ async def start_spotlight_portfolio_async(
     """Start or reuse an asynchronous portfolio-spotlight task.
 
     Args:
-        background_tasks: FastAPI task collector that runs a newly accepted
-            spotlight after the start response is prepared.
-        response: Outgoing response whose HTTP status reflects the returned task
-            state.
-        http_request: Incoming HTTP request used when an AI-task proxy node is
-            configured.
-        request: Validated spotlight request. ``None`` represents an omitted or
-            JSON-null body so the endpoint can preserve its HTTP 400 contract.
+        request: Required country, investor theme, and current allocation.
 
     Returns:
-        HTTP 202 with a task ID for a new or already-running task. Repeating an
-        equivalent request while its state is retained returns HTTP 200 with the
-        completed spotlight or the stored HTTP 422, 502, or 500 failure.
-        Redirect proxy mode returns HTTP 307; forward mode relays the upstream
-        response and status.
-
-    Raises:
-        HTTPException: With HTTP 400 when the local request body is missing or
-            null, HTTP 404 if a reused task expires before it can be read, or
-            HTTP 500 for invalid retained task state.
-
-    Notes:
-        OpenAPI marks the body as required even though the nullable handler
-        parameter distinguishes a missing body (HTTP 400) from an invalid body
-        (HTTP 422). Equivalent validated requests are deduplicated across
-        running, completed, and failed states. Each state expires one hour after
-        its latest lifecycle update; after expiry the request can run again and
-        polling returns HTTP 404. Portfolio input failures become HTTP 422,
-        verification, provider, structured-output, and final-validation
-        failures become HTTP 502, and unexpected failures become HTTP 500.
-        Authentication can return HTTP 401 before invocation.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/ai/poll_spotlight_portfolio_async`` with the
+        task ID to retrieve the risk assessment.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -296,29 +255,12 @@ async def poll_spotlight_portfolio_async(
     """Read the current public state of a portfolio-spotlight task.
 
     Args:
-        response: Outgoing response whose HTTP status is updated to match the
-            task state.
-        http_request: Incoming HTTP request used when an AI-task proxy node is
-            configured.
         task_id: Identifier returned by ``start_spotlight_portfolio_async``;
             surrounding whitespace is ignored.
 
     Returns:
-        HTTP 202 with ``RUNNING``, HTTP 200 with the completed spotlight, or
-        ``FAILED`` with the stored HTTP 422, 502, or 500 status. Redirect proxy
-        mode returns HTTP 307; forward mode relays the upstream response and
-        status.
-
-    Raises:
-        HTTPException: With HTTP 404 when the task is unknown, belongs to
-            another task type, or has expired; or HTTP 500 when retained state
-            is invalid. Omitting the required query parameter returns HTTP 422
-            before this function is called.
-
-    Notes:
-        Task states expire one hour after their latest lifecycle update. Polling
-        never restarts expired analysis. Authentication can return HTTP 401
-        before invocation.
+        Task state in ``extra``, completed portfolio risks and actions in
+        ``data``, or a failure status and message.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(

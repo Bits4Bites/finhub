@@ -29,7 +29,7 @@ SUPPORTED_INDEX_IDS = frozenset(
     responses={
         404: {
             "model": BaseResponse,
-            "description": "The index identifier is unsupported or its bundled document is unavailable.",
+            "description": "The requested index is unsupported or unavailable.",
         }
     },
 )
@@ -41,23 +41,18 @@ def get_market_index(
         )
     ),
 ) -> Response:
-    """Return bundled constituent data for a supported market index.
+    """Return a constituent snapshot for a supported market index.
 
     Args:
-        index_id: Case-insensitive market index identifier from
-            ``SUPPORTED_INDEX_IDS``.
+        index_id: Supported market index identifier, matched case-insensitively.
 
     Returns:
         The index JSON document verbatim with an ``application/json`` content
         type, rather than a FinHub response envelope.
 
-    Raises:
-        HTTPException: HTTP 404 when the normalized identifier is unsupported
-            or no document is available for it.
-
     Notes:
-        The identifier is normalized to uppercase. Unavailable data is treated
-        as not found rather than as an empty index.
+        Unsupported or unavailable indexes return HTTP 404. Constituents may
+        not reflect real-time changes.
     """
     normalized_index_id = index_id.upper()
     if normalized_index_id not in SUPPORTED_INDEX_IDS:

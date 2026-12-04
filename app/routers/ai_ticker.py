@@ -16,15 +16,13 @@ router = APIRouter(prefix="/ai", tags=["ai"])
 _TASK_TYPE = "analyze_ticker"
 _SYNC_RESPONSES = {
     422: router_async_task.validation_error_response(
-        "The ticker symbol, optional holding, or proxy forward-timeout header is invalid.",
+        "The symbol, holding, or forwarding-timeout header is invalid or unsupported.",
         BaseResponse,
     ),
-    500: {"model": BaseResponse, "description": "An unexpected dependency or server failure occurred."},
+    500: {"model": BaseResponse, "description": "An unexpected error occurred."},
     502: {
         "model": BaseResponse,
-        "description": (
-            "Market verification, AI execution, rate-limit budget, structured output, or proxy forwarding failed."
-        ),
+        "description": "The ticker analysis is unavailable.",
     },
 }
 _ASYNC_STATE_RESPONSES = {
@@ -34,7 +32,7 @@ _ASYNC_STATE_RESPONSES = {
     },
     404: {"model": BaseResponse, "description": "The task was not found."},
     422: router_async_task.validation_error_response(
-        "The ticker symbol, optional holding, or proxy forward-timeout header is invalid.",
+        "The symbol, holding, or forwarding-timeout header is invalid or unsupported.",
         schemas_ticker.AnalyzeTickerAsyncResponse,
         BaseResponse,
     ),
@@ -44,9 +42,7 @@ _ASYNC_STATE_RESPONSES = {
     },
     502: {
         "model": schemas_ticker.AnalyzeTickerAsyncResponse | BaseResponse,
-        "description": (
-            "Market verification, AI execution, rate-limit budget, structured output, or proxy forwarding failed."
-        ),
+        "description": "The ticker analysis is unavailable.",
     },
 }
 _ASYNC_START_RESPONSES = {
@@ -98,21 +94,10 @@ async def analyze_ticker(
     """Return structured ticker research, four forecasts, and a recommendation.
 
     Args:
-        http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.
-        request: Validated ticker symbol and optional current-holding context.
+        request: Security symbol and optional current-holding context.
 
     Returns:
-        Market data, research, forecasts, and a recommendation in ``data``,
-        or a proxy response when configured.
-
-    Raises:
-        HTTPException: With status 422 for invalid or unsupported ticker input, or
-            502 when market verification, AI execution, the provider rate-limit
-            budget, or structured output fails.
-
-    Notes:
-        Request-schema violations are reported as HTTP 422 before the handler runs.
-        The request schema trims and uppercases the ticker symbol.
+        Market data, research, forecasts, and a recommendation in ``data``.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -209,25 +194,12 @@ async def start_analyze_ticker_async(
     """Start or reuse a background ticker analysis.
 
     Args:
-        background_tasks: FastAPI scheduler used to run a newly created analysis.
-        response: HTTP response updated to the task's current public status.
-        http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.
-        request: Required ticker-analysis request body with optional holding context.
+        request: Required security symbol and optional current-holding context.
 
     Returns:
-        A proxy response when configured. A new or running task returns HTTP 202;
-        an identical completed or failed task returns its persisted result and status.
-
-    Raises:
-        HTTPException: With status 400 and the established missing-body response
-            when no JSON body is supplied, 404 if a reused task disappears, or 500
-            when persisted task state is malformed.
-
-    Notes:
-        The OpenAPI contract marks the body as required while the optional Python
-        annotation preserves the caller-visible HTTP 400 response for an omitted
-        body. Identical running, completed, and failed requests are deduplicated.
-        Invalid bodies are reported as HTTP 422.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/ai/poll_analyze_ticker_async`` with the task ID
+        to retrieve the analysis.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -274,19 +246,12 @@ async def poll_analyze_ticker_async(
     """Return the current public state of a ticker-analysis task.
 
     Args:
-        response: HTTP response updated to the running or failed task status.
-        http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.
-        task_id: Identifier returned by ``start_analyze_ticker_async``; surrounding
-            whitespace is ignored.
+        task_id: Identifier returned by ``start_analyze_ticker_async``;
+            surrounding whitespace is ignored.
 
     Returns:
-        A proxy response when configured. Running tasks return HTTP 202, completed
-        tasks return their analysis, and failed tasks return their stored 4xx/5xx
-        status and caller-facing message.
-
-    Raises:
-        HTTPException: With status 404 when the task is missing or belongs to
-            another workflow, or 500 when its persisted state is malformed.
+        Task state in ``extra``, completed ticker analysis in ``data``, or a
+        failure status and message when analysis is unsuccessful.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(

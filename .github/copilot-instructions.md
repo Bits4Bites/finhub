@@ -74,11 +74,20 @@ resources/
 
 Routers parse/validate input → call service functions → services fetch data (yfinance, web crawling, LLM calls) → construct model objects → routers wrap in response schemas.
 
+## Public API documentation
+
+- **Caller contract**: Describe each public API by business purpose, accepted inputs, returned data, and essential caller notes.
+- **Public surface**: Apply these rules to endpoint docstrings, parameter and response descriptions, published model/field descriptions, `API.md`, and Swagger/OpenAPI. Document public request inputs, not injected framework request/response objects or background schedulers.
+- **Implementation boundary**: Do not expose internal exception classes, execution or validation ordering, provider/conversion/serialization plumbing, task-storage or cache mechanics, prompt construction, internal pipeline/routing algorithms, or deployment configuration in public API documentation. Keep implementation and operator details in the appropriate internal/developer documentation.
+- **Notes and errors**: Include Notes only for essential caller constraints, data caveats, business semantics, or recovery steps; remove empty, redundant, and implementation-focused Notes. Describe errors by the caller-visible issue or unavailable result and any useful caller action, not internal failure causes. Retain public limits, formats, units, timestamps, normalization, and meaningful financial/source-attribution semantics.
+- **Symbol inputs**: Ticker/symbol lookup inputs accept Yahoo Finance format (`CBA.AX`) or `EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE` such as `AAPL` defaults to a US stock symbol.
+- **Shared response contract**: Document the normal HTTP 200 response envelope once at API top level. Clients must inspect `status` and `message` for the detailed result; any result payload is wrapped in optional `data`, with optional metadata in `extra`. Preserve documented exceptions such as asynchronous task statuses, redirects, raw-data endpoints, and HTTP errors.
+- **Endpoint documentation**: Focus on the endpoint's payload and caller-visible outcomes instead of repeating the shared response-envelope rule.
+- **Published documentation**: Keep `API.md`, Swagger/OpenAPI descriptions, and the tracked `openapi.json` consistent without changing runtime behavior or request/response shapes during documentation-only work.
+
 ## Conventions
 
 - **Questions are not implementation requests**: When the user asks a question, answer it and explain the reasoning. Do not make code changes or take implementation action unless the user explicitly asks for implementation.
-- **Symbol format**: The API accepts stock symbols in Yahoo Finance format (`CBA.AX`) or `EXCHANGE:CODE` format (`NASDAQ:AAPL`). Symbols are uppercased at the router level.
-- **Response envelope**: All API responses use `BaseResponse` schema with `status`, `message`, and optional `data`/`extra` fields.
 - **Async for AI, sync for data**: AI/LLM service functions are `async`. Stock data fetching functions are synchronous.
 - **Config via env files**: Use `pydantic-settings` with `.env` files rather than raw `os.environ`.
 - **Do not modify release notes**: Never edit `RELEASE-NOTES.md`.

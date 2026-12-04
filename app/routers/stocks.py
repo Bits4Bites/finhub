@@ -25,21 +25,11 @@ def get_stock_quotes(
         symbols: Comma-separated Yahoo Finance (``CBA.AX``) or
             ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as
             ``AAPL`` default to US stocks. Entries are trimmed, uppercased,
-            and deduplicated in first-seen order.
+            and deduplicated in first-seen order. Empty entries are not accepted.
 
     Returns:
         Quotes in ``data``, keyed by each trimmed, uppercased input symbol.
-        Symbols omitted by the data provider are absent; no matches produce
-        an empty object.
-
-    Raises:
-        HTTPException: HTTP 422 when the list is blank or contains an empty
-            comma-separated entry.
-
-    Notes:
-        Missing query input returns HTTP 422 before provider lookup. Provider,
-        conversion, and response-validation failures surface as HTTP 500 error
-        responses.
+        Unavailable symbols are omitted; no matches produce an empty object.
     """
     symbol_list = []
     seen_symbols = set()
@@ -78,9 +68,6 @@ def get_symbol_overview(
         The security overview in ``data`` when found; otherwise status 404
         with no ``data`` for an unsupported or missing security.
 
-    Notes:
-        Provider, conversion, and response-validation failures surface as
-        HTTP 500 error responses.
     """
     overview = (
         stocks_vn_service.get_symbol_overview(symbol)
@@ -112,9 +99,6 @@ def get_symbol_info(
         Detailed security information in ``data`` when found; otherwise
         status 404 with no ``data`` for an unsupported or missing security.
 
-    Notes:
-        Provider, conversion, and response-validation failures surface as
-        HTTP 500 error responses.
     """
     info = stocks_service.get_symbol_info(symbol.strip().upper())
     if info is None:
@@ -142,14 +126,9 @@ def get_symbol_history(
             values also use 100.
 
     Returns:
-        Daily observations in ``data``, retaining provider order. Available
-        but empty history is an empty list; an unsupported symbol omits
+        Daily observations in ``data``. Available but empty history is an
+        empty list; an unsupported symbol omits
         ``data``.
-
-    Notes:
-        A non-integer ``days`` value returns HTTP 422 before provider lookup.
-        Provider, conversion, and response-validation failures surface as HTTP
-        500 error responses.
     """
     normalized_days = 100 if days <= 0 else days
     hist = stocks_service.get_symbol_history(symbol.strip().upper(), normalized_days)
@@ -180,14 +159,9 @@ def get_symbol_quote_at_date(
         The quote in ``data`` when found; otherwise status 404 with no
         ``data`` for an unsupported symbol or no eligible quote.
 
-    Raises:
-        HTTPException: HTTP 422 when ``date_str`` is malformed, not a calendar
-            date, or not zero-padded to the documented width.
-
     Notes:
         A non-trading date may return the most recent quote within the
-        preceding 14 calendar days. Provider, conversion, and response-validation
-        failures surface as HTTP 500 error responses.
+        preceding 14 calendar days.
     """
     try:
         if datetime.date.fromisoformat(date_str).isoformat() != date_str:
@@ -234,7 +208,8 @@ def get_index_companies(
     """Return available constituents for a market index.
 
     Args:
-        index: Case-insensitive index identifier. Supported caches include
+        index: Case-insensitive index identifier; surrounding whitespace is
+            ignored. Supported values include
             ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,
             SP500, SP600, VN30, and VN100.
 
@@ -242,9 +217,6 @@ def get_index_companies(
         Companies in ``data``, retaining their published order. A supported
         index with no constituents and an unknown index both return an empty list.
 
-    Notes:
-        The identifier is trimmed and normalized to uppercase. Unknown indexes
-        do not produce an HTTP or application-level 404.
     """
     normalized_index = index.strip().upper()
     companies = []

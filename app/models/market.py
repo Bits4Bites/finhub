@@ -12,7 +12,7 @@ class CompanyBriefInfo(BaseModel):
     market_cap: int = Field(default=0, description="Current market capitalization.")
     country: str = Field(
         default="",
-        description="Application-supplied country identifier, or an empty string when unavailable.",
+        description="Country identifier, or an empty string when unavailable.",
     )
 
     def extract_exchange_code(self) -> tuple[str, str]:

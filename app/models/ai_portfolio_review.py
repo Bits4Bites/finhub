@@ -59,9 +59,8 @@ def _normalize_ticker_list(tickers: list[str]) -> list[str]:
 class PortfolioReviewSnapshot(models_ai.StrictAIModel):
     """Verified current portfolio state used by the review.
 
-    Total market value and holding valuations are service-supplied rather than
-    recomputed by this model. Supplied holding allocations must be unique by
-    ticker, share one currency, and sum to one.
+    Holdings have unique tickers, share one currency, and have allocation
+    weights that sum to one.
     """
 
     as_of: datetime = Field(description="Timezone-aware timestamp of the verified portfolio snapshot.")
@@ -74,12 +73,12 @@ class PortfolioReviewSnapshot(models_ai.StrictAIModel):
     total_market_value: float = Field(
         gt=0,
         allow_inf_nan=False,
-        description="Service-verified total current market value supplied for the snapshot.",
+        description="Total current market value of the portfolio snapshot.",
     )
     holdings: list[models_portfolio.PortfolioVerifiedHolding] = Field(
         min_length=1,
         max_length=50,
-        description="Positive verified positions and their service-supplied current allocations.",
+        description="Verified positive positions and their current allocations.",
     )
     data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
@@ -348,7 +347,7 @@ class PortfolioReviewTargetPosition(models_ai.StrictAIModel):
 
 
 class PortfolioReviewAction(models_ai.StrictAIModel):
-    """One application-calculated portfolio action with AI-authored reasoning.
+    """A recommended portfolio action and its reasoning.
 
     TRIM, EXIT, BUY_MORE, and INTRODUCE require a whole-share quantity, market
     price, and estimated amount. HOLD and ACCUMULATE carry neither quantity nor
@@ -496,7 +495,7 @@ class PortfolioReviewActionPlan(models_ai.StrictAIModel):
     actions: list[PortfolioReviewAction] = Field(
         min_length=1,
         max_length=70,
-        description="Application-calculated actions ordered from highest to lowest priority.",
+        description="Recommended actions ordered from highest to lowest priority.",
     )
 
     @model_validator(mode="after")
@@ -535,10 +534,8 @@ class PortfolioReview(models_ai.StrictAIModel):
     recommended rebalance has no action plan; otherwise a Growth or Rebalance
     plan matching that recommendation is required. LongTerm holding reviews
     and action plans do not use TRIM. Complete results have no validation
-    warnings; CompleteWithWarnings results have at least one. When an
-    unrequested recommended rebalance has no plan, full endpoint serialization
-    retains an explicit ``"action_plan": null`` while omitting other null
-    fields.
+    warnings; CompleteWithWarnings results have at least one. An unrequested
+    recommended rebalance returns ``"action_plan": null``.
     """
 
     result_type: Literal["PortfolioReview"] = Field(
@@ -549,7 +546,7 @@ class PortfolioReview(models_ai.StrictAIModel):
     review_status: PortfolioReviewStatus = Field(
         description="Completion status, including whether validation warnings were produced."
     )
-    strategy: PortfolioReviewStrategy = Field(description="Deterministically extracted portfolio strategy.")
+    strategy: PortfolioReviewStrategy = Field(description="Portfolio strategy reflected in the investor theme.")
     country: models_types.CountryCode = Field(
         description=("ISO 3166-1 alpha-2 market country code used for the review; input is trimmed and uppercased."),
     )
@@ -599,13 +596,12 @@ class PortfolioReview(models_ai.StrictAIModel):
     )
     major_rebalance_reasons: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=10,
-        description="Application-derived reasons for recommending a major rebalance.",
+        description="Reasons for recommending a major rebalance.",
     )
     action_plan: PortfolioReviewActionPlan | None = Field(
         description=(
-            "Structured action plan, or explicit null when an unrequested major "
-            "rebalance is recommended; null is retained when endpoint "
-            "serialization excludes other null fields."
+            "Structured action plan, or explicit null when a major rebalance is "
+            "recommended but an executable rebalance plan was not requested."
         )
     )
     overall_data_quality: models_types.DataQuality = Field(
@@ -613,16 +609,16 @@ class PortfolioReview(models_ai.StrictAIModel):
     )
     data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
-        description="Known limitations across verification, planning, research, assessment, and target design.",
+        description="Known evidence gaps and limitations affecting the review.",
     )
     validation_warnings: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
-        description="Application source-verification or repair warnings affecting the result.",
+        description="Source-attribution warnings and other caveats affecting the result.",
     )
     references: list[models_ai.ReferenceSource] = Field(
         min_length=1,
         max_length=100,
-        description="Canonical sources cited by the structured review, in application-supplied order.",
+        description="Sources cited by the review.",
     )
 
     @model_serializer(mode="wrap")

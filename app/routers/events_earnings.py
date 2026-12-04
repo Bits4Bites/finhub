@@ -22,7 +22,7 @@ _ASYNC_RESPONSES = {
     404: {"model": BaseResponse, "description": "The task was not found or has expired."},
     500: {
         "model": schemas_event.UpcomingEarningsAsyncResponse | BaseResponse,
-        "description": "The background request or retained task state failed.",
+        "description": "The task could not be completed.",
     },
 }
 
@@ -54,8 +54,6 @@ async def get_upcoming_earnings_event(
     """Return upcoming earnings announcements for Australia or the United States.
 
     Args:
-        request: Incoming request used when the endpoint is configured to proxy
-            web-crawl traffic.
         country: Australia or the United States as an ISO alpha-2/alpha-3 code,
             country name, or recognized alias. Matching trims whitespace and is
             case-insensitive; examples include ``AU``, ``AUS``, ``Australia``,
@@ -66,14 +64,8 @@ async def get_upcoming_earnings_event(
             ``SP600``. An unsupported or cross-market index returns an empty list.
 
     Returns:
-        The service-ordered event list in ``data``, which may be empty, or a
-        proxy response when configured. An unsupported country returns
-        status 501 with no ``data``.
-
-    Notes:
-        ``country`` is required by request validation, so omission returns HTTP
-        422. Nullable event fields are omitted from the serialized response.
-        Retrieval failures are exposed by the application as HTTP 500 responses.
+        Upcoming events in ``data``, which may be empty. An unsupported
+        country returns status 501 with no ``data``.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -154,11 +146,6 @@ async def start_upcoming_earnings_async(
     """Start or reuse a background upcoming-earnings request.
 
     Args:
-        background_tasks: FastAPI scheduler used to run a newly created request
-            after the start response is prepared.
-        response: Response whose HTTP status reflects the returned task state.
-        request: Incoming request used when the endpoint is configured to proxy
-            web-crawl traffic.
         country: Optional Australia or United States identifier. ISO codes,
             country names, aliases, whitespace, and case are normalized as for
             the synchronous endpoint. Missing and unsupported values are allowed
@@ -167,16 +154,9 @@ async def start_upcoming_earnings_async(
             supported values are the same as for the synchronous endpoint.
 
     Returns:
-        A proxy response when proxying is enabled. A new task returns HTTP 202
-        with a ``RUNNING`` task descriptor. A duplicate request reuses the task
-        for the normalized country and uppercased index and returns its current
-        running, completed, or failed outcome.
-
-    Notes:
-        Task state and results expire after one hour. Retrieval failures produce
-        a terminal ``FAILED`` task whose poll response is HTTP 500. Missing or
-        unsupported countries instead produce a ``COMPLETED`` task whose poll
-        result has status 501 and no ``data``.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/events/poll_upcoming_earnings_async`` with
+        the task ID to retrieve the events.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -217,22 +197,13 @@ async def poll_upcoming_earnings_async(
     """Return the public state or result of an upcoming-earnings task.
 
     Args:
-        response: Response whose HTTP status is set from the task lifecycle.
-        request: Incoming request used when the endpoint is configured to proxy
-            web-crawl traffic.
         task_id: Identifier returned by the start endpoint. Surrounding
             whitespace is ignored.
 
     Returns:
-        A proxy response when proxying is enabled. A running task returns HTTP
-        202; a failed task returns HTTP 500; and a completed task returns its
-        original status, message, and event list in ``data``. An unsupported
-        country completes with status 501 and no ``data``.
-
-    Notes:
-        Unknown, expired, or wrong-type task identifiers return HTTP 404. A
-        corrupt stored task returns HTTP 500. Successful event data preserves
-        service order and omits nullable fields.
+        Task state in ``extra``, completed events in ``data``, or a failure
+        status and message. An unsupported country completes with status 501
+        and no ``data``.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,

@@ -23,7 +23,7 @@ _ASYNC_RESPONSES = {
     404: {"model": BaseResponse, "description": "The task was not found or has expired."},
     500: {
         "model": schemas_event.UpcomingDividendsAsyncResponse | BaseResponse,
-        "description": "The background request or retained task state failed.",
+        "description": "The task could not be completed.",
     },
 }
 
@@ -76,8 +76,6 @@ async def get_upcoming_dividends_event(
     """Return upcoming dividend or distribution events for a supported market.
 
     Args:
-        request: Incoming request used when the endpoint is configured to proxy
-            web-crawl traffic.
         country: Australia, the United States, or Vietnam as an ISO alpha-2/
             alpha-3 code, country name, or recognized alias. Matching trims
             whitespace and is case-insensitive; examples include ``AU``/``AUS``/
@@ -90,16 +88,12 @@ async def get_upcoming_dividends_event(
             Unsupported or cross-market indices return an empty list.
 
     Returns:
-        The service-ordered event list in ``data``, which may be empty, or a
-        proxy response when configured. An unsupported country returns
-        status 501 with no ``data``.
+        Upcoming events in ``data``, which may be empty. An unsupported
+        country returns status 501 with no ``data``.
 
     Notes:
-        ``country`` is required, so omission returns HTTP 422. Events belonging
-        to ``ASX300``, ``NASDAQ100``, ``SP500``, ``SP400``, or ``VN100`` are
-        enriched with dividend analysis when analysis is available; a nullable
-        analysis result is omitted. Other nullable fields are also omitted.
-        Retrieval or enrichment failures are exposed as HTTP 500 responses.
+        Events belonging to ``ASX300``, ``NASDAQ100``, ``SP500``, ``SP400``,
+        or ``VN100`` may include dividend analysis when available.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -180,11 +174,6 @@ async def start_upcoming_dividends_async(
     """Start or reuse a background upcoming-dividends request.
 
     Args:
-        background_tasks: FastAPI scheduler used to run a newly created request
-            after the start response is prepared.
-        response: Response whose HTTP status reflects the returned task state.
-        request: Incoming request used when the endpoint is configured to proxy
-            web-crawl traffic.
         country: Optional Australia, United States, or Vietnam identifier. ISO
             codes, country names, aliases, whitespace, and case are normalized
             as for the synchronous endpoint. Missing and unsupported values may
@@ -193,16 +182,9 @@ async def start_upcoming_dividends_async(
             supported values are the same as for the synchronous endpoint.
 
     Returns:
-        A proxy response when proxying is enabled. A new task returns HTTP 202
-        with a ``RUNNING`` task descriptor. A duplicate request reuses the task
-        for the normalized country and uppercased index and returns its current
-        running, completed, or failed outcome.
-
-    Notes:
-        Task state and results expire after one hour. Retrieval or enrichment
-        failures produce a terminal ``FAILED`` task whose poll response is HTTP
-        500. Missing or unsupported countries instead produce a ``COMPLETED``
-        task whose result has status 501 and no ``data``.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/events/poll_upcoming_dividends_async`` with
+        the task ID to retrieve the events.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -243,23 +225,13 @@ async def poll_upcoming_dividends_async(
     """Return the public state or result of an upcoming-dividends task.
 
     Args:
-        response: Response whose HTTP status is set from the task lifecycle.
-        request: Incoming request used when the endpoint is configured to proxy
-            web-crawl traffic.
         task_id: Identifier returned by the start endpoint. Surrounding
             whitespace is ignored.
 
     Returns:
-        A proxy response when proxying is enabled. A running task returns HTTP
-        202; a failed task returns HTTP 500; and a completed task returns its
-        original status, message, and event list in ``data``. An unsupported
-        country completes with status 501 and no ``data``.
-
-    Notes:
-        Unknown, expired, or wrong-type task identifiers return HTTP 404. A
-        corrupt stored task returns HTTP 500. Successful event data preserves
-        service order, includes available major-index analysis, and omits
-        nullable fields.
+        Task state in ``extra``, completed events in ``data``, or a failure
+        status and message. An unsupported country completes with status 501
+        and no ``data``.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,

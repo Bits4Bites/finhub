@@ -303,7 +303,7 @@ class TickerMarketSnapshot(models_ai.StrictAIModel):
 
 
 class TickerHoldingSnapshot(models_ai.StrictAIModel):
-    """Deterministic valuation of an optional current holding.
+    """Valuation of an optional current holding.
 
     Cost basis, market value, unrealized profit or loss, return percentage, and
     break-even price must match the supplied share count and prices.
@@ -467,13 +467,12 @@ class TickerResearch(models_ai.StrictAIModel):
 
 
 class TickerPriceForecast(models_ai.StrictAIModel):
-    """Validated price-range forecast for one fixed horizon.
+    """Price-range forecast for one fixed horizon.
 
     Horizon baselines are 7, 14, 30, and 90 calendar days for OneWeek,
     TwoWeeks, OneMonth, and ThreeMonths. Forecast assessments contain ordered
     price and return ranges; insufficient-data assessments contain no ranges
-    and identify their data gaps. The containing TickerAnalysis validates each
-    period end, return range, and direction against its market snapshot.
+    and identify their data gaps.
     """
 
     horizon: TickerForecastHorizon = Field(
@@ -485,13 +484,13 @@ class TickerPriceForecast(models_ai.StrictAIModel):
         description="Calendar-day baseline for the forecast horizon.",
     )
     period_end: date = Field(
-        description="Application-calculated end date validated against the analysis market snapshot.",
+        description="End date of the forecast period.",
     )
     assessment_status: TickerForecastAssessmentStatus = Field(
         description="Whether a range was forecast or evidence was insufficient.",
     )
     direction: TickerPriceDirection = Field(
-        description="Application-calculated direction validated against the price range and market snapshot.",
+        description="Expected price direction relative to the market snapshot.",
     )
     expected_price_min: float | None = Field(
         default=None,
@@ -688,10 +687,10 @@ class TickerAnalysis(models_ai.StrictAIModel):
         description="Three-letter trading currency code; input is trimmed and uppercased.",
     )
     market_snapshot: TickerMarketSnapshot = Field(
-        description="Verified deterministic market and historical baseline.",
+        description="Market and historical baseline.",
     )
     holding_snapshot: TickerHoldingSnapshot | None = Field(
-        description="Deterministic valuation of the optional supplied holding.",
+        description="Valuation of the optional supplied holding.",
     )
     research: TickerResearch = Field(
         description="Finalized source-linked deep research.",
@@ -718,7 +717,7 @@ class TickerAnalysis(models_ai.StrictAIModel):
     references: list[models_ai.ReferenceSource] = Field(
         min_length=1,
         max_length=12,
-        description="Canonical registry of sources cited by the analysis, in application-supplied order.",
+        description="Sources cited by the analysis.",
     )
 
     @field_validator("symbol", mode="before")

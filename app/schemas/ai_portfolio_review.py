@@ -15,7 +15,7 @@ AnalyzePortfolioResult = Annotated[
 
 
 class AnalyzePortfolioRequest(BaseRequest):
-    """Request deterministic dispatch to portfolio construction or structured review.
+    """Request a target portfolio or a review of existing holdings.
 
     Submitted tickers must be unique, and positive positions use whole-share
     quantities.
@@ -31,7 +31,7 @@ class AnalyzePortfolioRequest(BaseRequest):
     current_allocation: list[models_portfolio.PortfolioHolding] = Field(
         default_factory=list,
         max_length=50,
-        description="Submitted whole-share positions, including optional zero-share positions used for routing.",
+        description="Submitted whole-share positions, including optional zero-share positions.",
     )
     investor_theme: str = Field(
         min_length=1,

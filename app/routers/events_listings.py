@@ -22,12 +22,12 @@ _ASYNC_RESPONSES = {
     },
     404: {"model": BaseResponse, "description": "The task was not found or has expired."},
     422: router_async_task.validation_error_response(
-        "The required country or proxy forward-timeout header is missing, invalid, or unsupported.",
+        "The country is missing or unsupported, or the forwarding-timeout header is invalid.",
         BaseResponse,
     ),
     500: {
         "model": schemas_events_listings.ListingsAsyncResponse | BaseResponse,
-        "description": "The background request or retained task state failed.",
+        "description": "The task could not be completed.",
     },
 }
 
@@ -60,25 +60,18 @@ async def get_new_listings(
     """Return confirmed current or upcoming listings for Australia or the US.
 
     Args:
-        request: Incoming request used when the endpoint is configured to proxy
-            AI-task traffic.
         country: Optional Australia or United States identifier. ISO alpha-2/
             alpha-3 codes, country names, and recognized aliases are trimmed and
             matched case-insensitively; examples include ``AU``, ``AUS``,
             ``Australia``, ``US``, ``USA``, ``U.S.``, and ``United States``.
 
     Returns:
-        Listings in ``data``, ordered by listing date and then symbol, or a
-        proxy response when configured. An omitted or unsupported country
-        returns status 501 with no ``data``.
+        Listings in ``data``, ordered by listing date and then symbol. An
+        omitted or unsupported country returns status 501 with no ``data``.
 
     Notes:
-        Nullable listing fields are omitted. Each event reports whether AI
-        analysis was ``Completed``, ``Failed``, or ``Skipped``. At most five
-        eligible listings are attempted; failed attempts consume that limit and
-        screening skips do not. Unattempted listings remain in the ordered
-        response as ``Skipped``. Market-source or top-level analysis failures
-        are exposed as HTTP 500.
+        Each listing reports its analysis status. Analysis may be unavailable
+        for some listings, which remain in the response.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -154,30 +147,14 @@ async def start_new_listings_async(
     """Start or reuse a background new-listings request.
 
     Args:
-        background_tasks: FastAPI scheduler used to run a newly created request
-            after the start response is prepared.
-        request: Incoming request used when the endpoint is configured to proxy
-            AI-task traffic.
-        response: Response whose HTTP status reflects the returned task state.
         country: Required Australia or United States identifier. ISO codes,
             country names, aliases, whitespace, and case are normalized as for
             the synchronous endpoint.
 
     Returns:
-        A proxy response when proxying is enabled. A new task returns HTTP 202
-        with a ``RUNNING`` task descriptor. A duplicate normalized market reuses
-        its existing task and returns the current running, completed, or failed
-        outcome; Australian and US tasks remain distinct.
-
-    Raises:
-        HTTPException: With HTTP 422 when the normalized country is not
-            Australia or the United States. Request validation also returns HTTP
-            422 when ``country`` is omitted.
-
-    Notes:
-        Task state and results expire after one hour. A top-level market-source
-        or analysis failure produces a terminal ``FAILED`` task whose poll
-        response is HTTP 500.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/events/poll_new_listings_async`` with the
+        task ID to retrieve the listings.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -224,21 +201,12 @@ async def poll_new_listings_async(
     """Return the public state or result of a new-listings task.
 
     Args:
-        request: Incoming request used when the endpoint is configured to proxy
-            AI-task traffic.
-        response: Response whose HTTP status is set from the task lifecycle.
         task_id: Identifier returned by the start endpoint. Surrounding
             whitespace is ignored.
 
     Returns:
-        A proxy response when proxying is enabled. A running task returns HTTP
-        202; a failed task returns HTTP 500; and a completed task returns its
-        ordered listings and per-listing analysis outcomes in ``data``.
-
-    Notes:
-        Unknown, expired, or wrong-type task identifiers return HTTP 404. A
-        corrupt stored task returns HTTP 500. Nullable listing and analysis
-        fields are omitted from completed responses.
+        Task state in ``extra``, completed listings and analysis outcomes in
+        ``data``, or a failure status and message.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,

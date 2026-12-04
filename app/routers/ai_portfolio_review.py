@@ -23,7 +23,7 @@ _ASYNC_RESPONSES = {
     },
     404: {"model": BaseResponse, "description": "The task was not found."},
     422: router_async_task.validation_error_response(
-        "The request, strategy, budget, verified holdings, or proxy forward-timeout header is invalid.",
+        "The portfolio input or forwarding-timeout header is invalid.",
         schemas_review.AnalyzePortfolioAsyncResponse,
         BaseResponse,
     ),
@@ -33,7 +33,7 @@ _ASYNC_RESPONSES = {
     },
     502: {
         "model": schemas_review.AnalyzePortfolioAsyncResponse | BaseResponse,
-        "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+        "description": "The portfolio analysis is unavailable.",
     },
 }
 
@@ -90,12 +90,12 @@ async def _analyze(
     response_model_exclude_none=True,
     responses={
         422: router_async_task.validation_error_response(
-            "The request, strategy, budget, verified holdings, or proxy forward-timeout header is invalid.",
+            "The portfolio input or forwarding-timeout header is invalid.",
             BaseResponse,
         ),
         502: {
             "model": BaseResponse,
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The portfolio analysis is unavailable.",
         },
     },
 )
@@ -106,34 +106,16 @@ async def analyze_portfolio(
     """Construct a sparse portfolio or review an established portfolio.
 
     Args:
-        http_request: Incoming HTTP request used when an AI-task proxy node is
-            configured.
-        request: Validated country, investor theme, submitted allocation, and
+        request: Country, investor theme, submitted allocation, and
             review action-plan preference.
 
     Returns:
         A discriminated ``PortfolioConstruction`` or ``PortfolioReview``
-        result in ``data``. Redirect proxy mode instead returns HTTP
-        307, while forward mode relays the upstream response and status.
-
-    Raises:
-        HTTPException: With HTTP 422 when the selected branch rejects portfolio,
-            strategy, or budget input; or HTTP 502 when market verification, AI
-            processing, structured output, price verification, or final result
-            validation fails.
+        result in ``data``.
 
     Notes:
-        Dispatch uses every submitted entry, including zero-share entries, in
-        the denominator. An empty allocation, or an allocation where at most
-        35% of submitted entries have ``num_shares > 0`` (exactly 35% included),
-        uses construction. More than 35% uses review. Construction ignores
-        zero-share positions and market-verifies positive seed holdings; an
-        all-zero allocation is scratch construction. Review ignores zero-share
-        positions and verifies every positive holding. ``rebalance_plan`` only
-        affects the review branch. Request-schema errors return HTTP 422,
-        unexpected local errors return HTTP 500, and authentication can return
-        HTTP 401. A configured proxy short-circuits local analysis after request
-        validation.
+        ``result_type`` identifies the returned portfolio result.
+        ``rebalance_plan`` applies only to review results.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -236,39 +218,13 @@ async def start_analyze_portfolio_async(
     """Start or reuse an asynchronous construction-or-review task.
 
     Args:
-        background_tasks: FastAPI task collector that runs a newly accepted
-            analysis after the start response is prepared.
-        response: Outgoing response whose HTTP status reflects the returned task
-            state.
-        http_request: Incoming HTTP request used when an AI-task proxy node is
-            configured.
-        request: Validated dispatch request. ``None`` represents an omitted or
-            JSON-null body so the endpoint can preserve its HTTP 400 contract.
+        request: Required country, investor theme, submitted allocation, and
+            optional review action-plan preference.
 
     Returns:
-        HTTP 202 with a task ID for a new or already-running task. Repeating an
-        equivalent request while its state is retained returns the current
-        outcome: HTTP 200 with either completed construction or review data, or
-        the stored HTTP 422, 502, or 500 failure. Redirect proxy mode returns
-        HTTP 307; forward mode relays the upstream response and status.
-
-    Raises:
-        HTTPException: With HTTP 400 when the local request body is missing or
-            null, HTTP 404 if a reused task expires before it can be read, or
-            HTTP 500 for invalid retained task state.
-
-    Notes:
-        OpenAPI marks the body as required even though the nullable handler
-        parameter distinguishes a missing body (HTTP 400) from an invalid body
-        (HTTP 422). Dispatch is identical to the synchronous endpoint: zero
-        submitted entries or at most 35% positive-share entries selects
-        construction; more than 35% selects review. Equivalent validated
-        requests are deduplicated across running, completed, and failed states.
-        Each state expires one hour after its latest lifecycle update; after
-        expiry the request can run again and polling returns HTTP 404. Branch
-        input failures become HTTP 422, verification or AI/final validation
-        failures become HTTP 502, and unexpected failures become HTTP 500.
-        Authentication can return HTTP 401 before invocation.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/ai/poll_analyze_portfolio_async`` with the
+        task ID to retrieve the construction or review result.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -315,29 +271,12 @@ async def poll_analyze_portfolio_async(
     """Read the state and result of a construction-or-review task.
 
     Args:
-        response: Outgoing response whose HTTP status is updated to match the
-            task state.
-        http_request: Incoming HTTP request used when an AI-task proxy node is
-            configured.
         task_id: Identifier returned by ``start_analyze_portfolio_async``;
             surrounding whitespace is ignored.
 
     Returns:
-        HTTP 202 with ``RUNNING``, HTTP 200 with a completed
-        ``PortfolioConstruction`` or ``PortfolioReview`` result, or ``FAILED``
-        with the stored HTTP 422, 502, or 500 status. Redirect proxy mode returns
-        HTTP 307; forward mode relays the upstream response and status.
-
-    Raises:
-        HTTPException: With HTTP 404 when the task is unknown, belongs to
-            another task type, or has expired; or HTTP 500 when retained state
-            is invalid. Omitting the required query parameter returns HTTP 422
-            before this function is called.
-
-    Notes:
-        Task states expire one hour after their latest lifecycle update. Polling
-        never redispatches or restarts analysis. Authentication can return HTTP
-        401 before invocation.
+        Task state in ``extra``, a completed ``PortfolioConstruction`` or
+        ``PortfolioReview`` in ``data``, or a failure status and message.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(

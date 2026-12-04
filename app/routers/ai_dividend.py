@@ -17,13 +17,13 @@ _TASK_TYPE = "analyze_dividend_event"
 _SYNC_RESPONSES = {
     400: {"model": BaseResponse, "description": "The dividend request or resolved security is invalid."},
     422: router_async_task.validation_error_response(
-        "The request body or proxy forward-timeout header is invalid, or market history is insufficient.",
+        "The request or forwarding-timeout header is invalid, or market history is insufficient.",
         BaseResponse,
     ),
-    500: {"model": BaseResponse, "description": "An unexpected dependency or server failure occurred."},
+    500: {"model": BaseResponse, "description": "An unexpected error occurred."},
     502: {
         "model": schemas_ai_dividend.AnalyzeDividendEventResponse | BaseResponse,
-        "description": "The AI provider, rate-limit budget, structured analysis, or proxy forwarding failed.",
+        "description": "Dividend analysis is unavailable; historical metrics may still be included.",
     },
 }
 _ASYNC_STATE_RESPONSES = {
@@ -37,7 +37,7 @@ _ASYNC_STATE_RESPONSES = {
     },
     404: {"model": BaseResponse, "description": "The task was not found."},
     422: router_async_task.validation_error_response(
-        "The request or proxy forward-timeout header is invalid, or market history is insufficient.",
+        "The request or forwarding-timeout header is invalid, or market history is insufficient.",
         schemas_ai_dividend.AnalyzeDividendEventAsyncResponse,
         BaseResponse,
     ),
@@ -47,7 +47,7 @@ _ASYNC_STATE_RESPONSES = {
     },
     502: {
         "model": schemas_ai_dividend.AnalyzeDividendEventAsyncResponse | BaseResponse,
-        "description": "The AI provider, rate-limit budget, structured analysis, or proxy forwarding failed.",
+        "description": "Dividend analysis is unavailable; historical metrics may still be included.",
     },
 }
 _ASYNC_START_RESPONSES = {
@@ -99,22 +99,11 @@ async def analyze_dividend_event(
     """Analyze one dividend event and return the assessment immediately.
 
     Args:
-        http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.
-        request: Validated symbol, ex-date, dividend amount, costs, and holding window.
-        response: HTTP response whose status is aligned with the analysis outcome.
+        request: Symbol, ex-date, dividend amount, costs, and holding window.
 
     Returns:
-        Dividend analysis in ``data``, or a proxy response when configured.
-        A validated failed analysis preserves its baseline data and uses HTTP 502.
-
-    Raises:
-        HTTPException: With status 400 for invalid or unsupported input, 422 when
-            market data cannot support a baseline, or 502 for AI-provider,
-            rate-limit, or structured-analysis failures.
-
-    Notes:
-        Request-schema violations are reported as HTTP 422 before the handler runs.
-        The symbol is uppercased before analysis.
+        Dividend analysis in ``data``. An unsuccessful analysis may retain
+        historical metrics with HTTP 502 and ``analysis_status=Failed``.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -229,25 +218,12 @@ async def start_analyze_dividend_event_async(
     """Start or reuse a background dividend-event analysis.
 
     Args:
-        background_tasks: FastAPI scheduler used to run a newly created analysis.
-        response: HTTP response updated to the task's current public status.
-        http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.
-        request: Required dividend-event request body.
+        request: Required symbol, ex-date, dividend amount, costs, and holding window.
 
     Returns:
-        A proxy response when configured. A new or running task returns HTTP 202;
-        an identical completed or failed task returns its persisted result and status.
-
-    Raises:
-        HTTPException: With status 400 and the established missing-body response
-            when no JSON body is supplied, 404 if a reused task disappears, or 500
-            when persisted task state is malformed.
-
-    Notes:
-        The OpenAPI contract marks the body as required while the optional Python
-        annotation preserves the caller-visible HTTP 400 response for an omitted
-        body. Identical running, completed, and failed requests are deduplicated.
-        Invalid bodies are reported as HTTP 422.
+        A task identifier and state in ``extra``, or the current outcome of an
+        equivalent task. Poll ``/ai/poll_analyze_dividend_event_async`` with the
+        task ID to retrieve the analysis.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,
@@ -293,19 +269,13 @@ async def poll_analyze_dividend_event_async(
     """Return the current public state of a dividend-analysis task.
 
     Args:
-        response: HTTP response updated to the running or failed task status.
-        http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.
         task_id: Identifier returned by ``start_analyze_dividend_event_async``;
             surrounding whitespace is ignored.
 
     Returns:
-        A proxy response when configured. Running tasks return HTTP 202, completed
-        tasks return their analysis, and failed tasks return their stored 4xx/5xx
-        status with any preserved baseline data.
-
-    Raises:
-        HTTPException: With status 404 when the task is missing or belongs to
-            another workflow, or 500 when its persisted state is malformed.
+        Task state in ``extra``, completed analysis in ``data``, or a failure
+        status and message. Historical metrics may remain available when
+        analysis is unsuccessful.
     """
     proxy_response = await proxy_handler.handle_if_proxy(
         config.settings_finhub_proxy.proxy_mode,

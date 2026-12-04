@@ -99,13 +99,21 @@ API results are normally returned with HTTP 200 in a JSON envelope containing
 application result; HTTP 200 alone does not indicate application success.
 When an endpoint returns a result payload, it is wrapped in `data`. Optional
 endpoint-specific metadata, including background-task state, appears in `extra`.
-Endpoints that exclude null values omit unavailable fields.
+Unavailable optional fields may be omitted.
 
-Async operations can return HTTP 202 while running. Authentication, validation,
-dependency, and server failures can return non-200 HTTP responses, as documented
-for each operation. Framework request-validation errors may use a `detail` body.
-Redirect-mode proxies return HTTP 307. `GET /market/index/{{index_id}}` returns
+Async operations can return HTTP 202 while running. Authentication errors,
+invalid requests, unavailable results, and unexpected errors can use non-200
+HTTP statuses. Some validation errors use a `detail` body. Redirects use HTTP 307.
+`GET /market/index/{{index_id}}` returns
 raw index JSON without the response envelope.
+
+## Background tasks
+
+Use the matching start and poll APIs with the returned opaque task ID. Task
+state appears in `extra`, and completed result payloads appear in `data`.
+Running tasks use HTTP 202. Equivalent requests may reuse an existing task.
+Task state and results expire after one hour; an unavailable task ID returns
+HTTP 404. Submit a new start request when a task is no longer available.
 """,
     version=version.VERSION,
     contact={
@@ -123,7 +131,7 @@ raw index JSON without the response envelope.
 _AUTH_RESPONSES = {
     401: {
         "model": BaseResponse,
-        "description": "The configured API key is missing or invalid.",
+        "description": "The API key is missing or invalid.",
         "content": {
             "application/json": {
                 "example": {
@@ -137,7 +145,7 @@ _AUTH_RESPONSES = {
 _SERVER_ERROR_RESPONSES = {
     500: {
         "model": BaseResponse,
-        "description": "An unexpected dependency or server failure occurred.",
+        "description": "An unexpected error occurred.",
     },
 }
 _VALIDATION_RESPONSES = {
@@ -148,15 +156,15 @@ _VALIDATION_RESPONSES = {
 }
 _PROXY_RESPONSES = {
     307: {
-        "description": "The request is redirected temporarily to the configured FinHub node.",
+        "description": "The request is temporarily redirected. Follow the Location header.",
     },
     422: router_async_task.validation_error_response(
-        "Request validation failed or the proxy forward-timeout header is invalid.",
+        "The request or forwarding-timeout header is invalid.",
         BaseResponse,
     ),
     502: {
         "model": BaseResponse,
-        "description": "The configured FinHub node could not be reached in forward mode.",
+        "description": "The requested result is unavailable.",
     },
 }
 
@@ -273,22 +281,20 @@ async def root() -> RootResponse:
         The welcome text ``"Welcome to the FinHub API!"`` in ``message``.
 
     Notes:
-        This endpoint is always open, including when API-key authentication is
-        configured for protected route prefixes.
+        No API key is required.
     """
     return RootResponse()
 
 
 @app.get("/health", tags=["health"], response_model=HealthResponse)
 async def health() -> HealthResponse:
-    """Report that the API process is reachable.
+    """Report whether the FinHub API is reachable.
 
     Returns:
         The liveness indicator ``"ok"`` in ``message``.
 
     Notes:
-        This liveness endpoint is public and does not check downstream market,
-        crawler, or AI providers.
+        This is a liveness check, not an assessment of financial-data availability.
     """
     return HealthResponse()
 

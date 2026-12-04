@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FinHub API",
-    "description": "A developer-first financial API hub for stock market data.\n\n## Ticker and symbol inputs\n\nStock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or\n`EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults\nto a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix\nfor non-US stocks. Use Yahoo Finance symbols for the raw provider debug endpoint.\n\n## Response format\n\nAPI results are normally returned with HTTP 200 in a JSON envelope containing\n`status` and `message`. Clients must inspect both fields for the detailed\napplication result; HTTP 200 alone does not indicate application success.\nWhen an endpoint returns a result payload, it is wrapped in `data`. Optional\nendpoint-specific metadata, including background-task state, appears in `extra`.\nEndpoints that exclude null values omit unavailable fields.\n\nAsync operations can return HTTP 202 while running. Authentication, validation,\ndependency, and server failures can return non-200 HTTP responses, as documented\nfor each operation. Framework request-validation errors may use a `detail` body.\nRedirect-mode proxies return HTTP 307. `GET /market/index/{index_id}` returns\nraw index JSON without the response envelope.\n",
+    "description": "A developer-first financial API hub for stock market data.\n\n## Ticker and symbol inputs\n\nStock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or\n`EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults\nto a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix\nfor non-US stocks. Use Yahoo Finance symbols for the raw provider debug endpoint.\n\n## Response format\n\nAPI results are normally returned with HTTP 200 in a JSON envelope containing\n`status` and `message`. Clients must inspect both fields for the detailed\napplication result; HTTP 200 alone does not indicate application success.\nWhen an endpoint returns a result payload, it is wrapped in `data`. Optional\nendpoint-specific metadata, including background-task state, appears in `extra`.\nUnavailable optional fields may be omitted.\n\nAsync operations can return HTTP 202 while running. Authentication errors,\ninvalid requests, unavailable results, and unexpected errors can use non-200\nHTTP statuses. Some validation errors use a `detail` body. Redirects use HTTP 307.\n`GET /market/index/{index_id}` returns\nraw index JSON without the response envelope.\n\n## Background tasks\n\nUse the matching start and poll APIs with the returned opaque task ID. Task\nstate appears in `extra`, and completed result payloads appear in `data`.\nRunning tasks use HTTP 202. Equivalent requests may reuse an existing task.\nTask state and results expire after one hour; an unavailable task ID returns\nHTTP 404. Submit a new start request when a task is no longer available.\n",
     "contact": {
       "name": "Thanh Nguyen",
       "url": "https://github.com/btnguyen2k/",
@@ -21,7 +21,7 @@
           "ai"
         ],
         "summary": "Get Vendors",
-        "description": "List the AI vendors, service tiers, and models enabled for API tasks.\n\nReturns:\n    The vendor catalog in ``data``, keyed by upper-case vendor name.\n    Each vendor contains upper-case tier names and the configured model\n    identifiers for that tier. An empty configuration returns empty data.\n\nNotes:\n    The endpoint accepts no path, query, or body inputs. It exposes model\n    availability only, never provider credentials or endpoints. Model order\n    is not guaranteed. When API-key authentication is enabled, the\n    application can reject the request with HTTP 401 before this function\n    is called.",
+        "description": "List the AI vendors, service tiers, and models enabled for API tasks.\n\nReturns:\n    The vendor catalog in ``data``, keyed by upper-case vendor name.\n    Each vendor contains upper-case tier names and available model\n    identifiers for that tier. An empty catalog returns empty data.\n\nNotes:\n    No inputs are required. Model order is not guaranteed.",
         "operationId": "get_vendors_ai_vendors_get",
         "responses": {
           "200": {
@@ -35,7 +35,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -49,7 +49,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -72,7 +72,7 @@
           "ai"
         ],
         "summary": "Analyze Dividend Event",
-        "description": "Analyze one dividend event and return the assessment immediately.\n\nArgs:\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Validated symbol, ex-date, dividend amount, costs, and holding window.\n    response: HTTP response whose status is aligned with the analysis outcome.\n\nReturns:\n    Dividend analysis in ``data``, or a proxy response when configured.\n    A validated failed analysis preserves its baseline data and uses HTTP 502.\n\nRaises:\n    HTTPException: With status 400 for invalid or unsupported input, 422 when\n        market data cannot support a baseline, or 502 for AI-provider,\n        rate-limit, or structured-analysis failures.\n\nNotes:\n    Request-schema violations are reported as HTTP 422 before the handler runs.\n    The symbol is uppercased before analysis.",
+        "description": "Analyze one dividend event and return the assessment immediately.\n\nArgs:\n    request: Symbol, ex-date, dividend amount, costs, and holding window.\n\nReturns:\n    Dividend analysis in ``data``. An unsuccessful analysis may retain\n    historical metrics with HTTP 502 and ``analysis_status=Failed``.",
         "operationId": "analyze_dividend_event_ai_analyze_dividend_event_post",
         "requestBody": {
           "content": {
@@ -96,7 +96,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -110,7 +110,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -120,10 +120,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request body or proxy forward-timeout header is invalid, or market history is insufficient.",
+            "description": "The request or forwarding-timeout header is invalid, or market history is insufficient.",
             "content": {
               "application/json": {
                 "schema": {
@@ -140,7 +140,7 @@
             }
           },
           "502": {
-            "description": "The AI provider, rate-limit budget, structured analysis, or proxy forwarding failed.",
+            "description": "Dividend analysis is unavailable; historical metrics may still be included.",
             "content": {
               "application/json": {
                 "schema": {
@@ -181,7 +181,7 @@
           "ai"
         ],
         "summary": "Start Analyze Dividend Event Async",
-        "description": "Start or reuse a background dividend-event analysis.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created analysis.\n    response: HTTP response updated to the task's current public status.\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Required dividend-event request body.\n\nReturns:\n    A proxy response when configured. A new or running task returns HTTP 202;\n    an identical completed or failed task returns its persisted result and status.\n\nRaises:\n    HTTPException: With status 400 and the established missing-body response\n        when no JSON body is supplied, 404 if a reused task disappears, or 500\n        when persisted task state is malformed.\n\nNotes:\n    The OpenAPI contract marks the body as required while the optional Python\n    annotation preserves the caller-visible HTTP 400 response for an omitted\n    body. Identical running, completed, and failed requests are deduplicated.\n    Invalid bodies are reported as HTTP 422.",
+        "description": "Start or reuse a background dividend-event analysis.\n\nArgs:\n    request: Required symbol, ex-date, dividend amount, costs, and holding window.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_analyze_dividend_event_async`` with the\n    task ID to retrieve the analysis.",
         "operationId": "start_analyze_dividend_event_async_ai_start_analyze_dividend_event_async_post",
         "requestBody": {
           "content": {
@@ -214,7 +214,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -246,10 +246,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request or proxy forward-timeout header is invalid, or market history is insufficient.",
+            "description": "The request or forwarding-timeout header is invalid, or market history is insufficient.",
             "content": {
               "application/json": {
                 "schema": {
@@ -269,7 +269,7 @@
             }
           },
           "502": {
-            "description": "The AI provider, rate-limit budget, structured analysis, or proxy forwarding failed.",
+            "description": "Dividend analysis is unavailable; historical metrics may still be included.",
             "content": {
               "application/json": {
                 "schema": {
@@ -338,7 +338,7 @@
           "ai"
         ],
         "summary": "Poll Analyze Dividend Event Async",
-        "description": "Return the current public state of a dividend-analysis task.\n\nArgs:\n    response: HTTP response updated to the running or failed task status.\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    task_id: Identifier returned by ``start_analyze_dividend_event_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    A proxy response when configured. Running tasks return HTTP 202, completed\n    tasks return their analysis, and failed tasks return their stored 4xx/5xx\n    status with any preserved baseline data.\n\nRaises:\n    HTTPException: With status 404 when the task is missing or belongs to\n        another workflow, or 500 when its persisted state is malformed.",
+        "description": "Return the current public state of a dividend-analysis task.\n\nArgs:\n    task_id: Identifier returned by ``start_analyze_dividend_event_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, completed analysis in ``data``, or a failure\n    status and message. Historical metrics may remain available when\n    analysis is unsuccessful.",
         "operationId": "poll_analyze_dividend_event_async_ai_poll_analyze_dividend_event_async_post",
         "security": [
           {
@@ -370,7 +370,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -402,10 +402,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request or proxy forward-timeout header is invalid, or market history is insufficient.",
+            "description": "The request or forwarding-timeout header is invalid, or market history is insufficient.",
             "content": {
               "application/json": {
                 "schema": {
@@ -425,7 +425,7 @@
             }
           },
           "502": {
-            "description": "The AI provider, rate-limit budget, structured analysis, or proxy forwarding failed.",
+            "description": "Dividend analysis is unavailable; historical metrics may still be included.",
             "content": {
               "application/json": {
                 "schema": {
@@ -489,7 +489,7 @@
           "ai"
         ],
         "summary": "Build Portfolio",
-        "description": "Construct a research-backed target portfolio for the caller.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    req: Validated country, investor theme, and optional starting\n        allocation. Zero-share positions are ignored; a request with no\n        positive-share positions is constructed from scratch.\n\nReturns:\n    A ``Scratch`` or ``Seeded`` portfolio construction in ``data``. The\n    action plan can be null when no usable funding is available. Redirect\n    proxy mode instead returns HTTP 307, while forward mode relays the\n    upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when portfolio or budget input is rejected,\n        or HTTP 502 when market verification, AI processing, structured\n        output, target-price verification, or final result validation\n        fails.\n\nNotes:\n    Positive seed holdings are verified against market data before they are\n    used. Scratch construction does not verify zero-share seed entries;\n    funded action plans verify target prices. Request-schema errors return\n    HTTP 422 before local construction, unexpected local errors return HTTP\n    500, and application authentication can return HTTP 401. A configured\n    proxy short-circuits local construction after request validation.",
+        "description": "Construct a research-backed target portfolio for the caller.\n\nArgs:\n    req: Country, investor theme, and optional starting\n        allocation. Zero-share positions are ignored; a request with no\n        positive-share positions is constructed from scratch.\n\nReturns:\n    A ``Scratch`` or ``Seeded`` portfolio construction in ``data``. The\n    action plan is null when neither a budget nor positive current\n    holdings are available.",
         "operationId": "build_portfolio_ai_build_portfolio_post",
         "requestBody": {
           "content": {
@@ -514,7 +514,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -528,7 +528,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -538,10 +538,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request, verified seed holdings, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -558,7 +558,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The requested portfolio result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -581,7 +581,7 @@
           "ai"
         ],
         "summary": "Start Build Portfolio Async",
-        "description": "Start or reuse an asynchronous portfolio-construction task.\n\nArgs:\n    background_tasks: FastAPI task collector that runs a newly accepted\n        construction after the start response is prepared.\n    response: Outgoing response whose HTTP status reflects the returned task\n        state.\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    req: Validated construction request. ``None`` represents an omitted or\n        JSON-null body so the endpoint can preserve its HTTP 400 contract.\n\nReturns:\n    HTTP 202 with a task ID for a new or already-running task. Repeating an\n    equivalent request while its state is retained returns that task's\n    current outcome: HTTP 200 with completed construction data, or the\n    stored HTTP 422, 502, or 500 failure. Redirect proxy mode returns HTTP\n    307; forward mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 400 when the local request body is missing or\n        null, HTTP 404 if a reused task expires before it can be read, or\n        HTTP 500 for invalid retained task state.\n\nNotes:\n    OpenAPI marks the body as required even though the nullable handler\n    parameter is necessary to distinguish a missing body (HTTP 400) from an\n    invalid body (HTTP 422). Equivalent validated requests are deduplicated\n    while their task state exists. Running, completed, and failed states\n    expire one hour after their latest lifecycle update; after expiry the\n    request can be scheduled again and polling returns HTTP 404. Background\n    portfolio input failures become HTTP 422, verification or AI/final\n    validation failures become HTTP 502, and unexpected failures become\n    HTTP 500. Authentication can return HTTP 401 before invocation.",
+        "description": "Start or reuse an asynchronous portfolio-construction task.\n\nArgs:\n    req: Required country, investor theme, and optional starting allocation.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_build_portfolio_async`` with the task\n    ID to retrieve the constructed portfolio.",
         "operationId": "start_build_portfolio_async_ai_start_build_portfolio_async_post",
         "requestBody": {
           "content": {
@@ -614,7 +614,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -646,10 +646,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The start request, verified seed holdings, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -669,7 +669,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The requested portfolio result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -730,7 +730,7 @@
           "ai"
         ],
         "summary": "Poll Build Portfolio Async",
-        "description": "Read the current public state of a portfolio-construction task.\n\nArgs:\n    response: Outgoing response whose HTTP status is updated to match the\n        task state.\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    task_id: Identifier returned by ``start_build_portfolio_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    HTTP 202 with ``RUNNING``, HTTP 200 with completed construction data, or\n    ``FAILED`` with the stored HTTP 422, 502, or 500 status. Redirect proxy\n    mode returns HTTP 307; forward mode relays the upstream response and\n    status.\n\nRaises:\n    HTTPException: With HTTP 404 when the task is unknown, belongs to\n        another task type, or has expired; or HTTP 500 when retained state\n        is invalid. Omitting the required query parameter returns HTTP 422\n        before this function is called.\n\nNotes:\n    Task states expire one hour after their latest lifecycle update. The\n    endpoint does not restart expired work; callers must submit the start\n    request again. Authentication can return HTTP 401 before invocation.",
+        "description": "Read the current public state of a portfolio-construction task.\n\nArgs:\n    task_id: Identifier returned by ``start_build_portfolio_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, the completed portfolio in ``data``, or a\n    failure status and message when construction is unsuccessful.",
         "operationId": "poll_build_portfolio_async_ai_poll_build_portfolio_async_post",
         "security": [
           {
@@ -762,7 +762,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -794,10 +794,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The start request, verified seed holdings, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -817,7 +817,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The requested portfolio result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -863,7 +863,7 @@
           "ai"
         ],
         "summary": "Analyze Portfolio",
-        "description": "Construct a sparse portfolio or review an established portfolio.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated country, investor theme, submitted allocation, and\n        review action-plan preference.\n\nReturns:\n    A discriminated ``PortfolioConstruction`` or ``PortfolioReview``\n    result in ``data``. Redirect proxy mode instead returns HTTP\n    307, while forward mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when the selected branch rejects portfolio,\n        strategy, or budget input; or HTTP 502 when market verification, AI\n        processing, structured output, price verification, or final result\n        validation fails.\n\nNotes:\n    Dispatch uses every submitted entry, including zero-share entries, in\n    the denominator. An empty allocation, or an allocation where at most\n    35% of submitted entries have ``num_shares > 0`` (exactly 35% included),\n    uses construction. More than 35% uses review. Construction ignores\n    zero-share positions and market-verifies positive seed holdings; an\n    all-zero allocation is scratch construction. Review ignores zero-share\n    positions and verifies every positive holding. ``rebalance_plan`` only\n    affects the review branch. Request-schema errors return HTTP 422,\n    unexpected local errors return HTTP 500, and authentication can return\n    HTTP 401. A configured proxy short-circuits local analysis after request\n    validation.",
+        "description": "Construct a sparse portfolio or review an established portfolio.\n\nArgs:\n    request: Country, investor theme, submitted allocation, and\n        review action-plan preference.\n\nReturns:\n    A discriminated ``PortfolioConstruction`` or ``PortfolioReview``\n    result in ``data``.\n\nNotes:\n    ``result_type`` identifies the returned portfolio result.\n    ``rebalance_plan`` applies only to review results.",
         "operationId": "analyze_portfolio_ai_analyze_portfolio_post",
         "requestBody": {
           "content": {
@@ -888,7 +888,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -902,7 +902,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -912,10 +912,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request, strategy, budget, verified holdings, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -932,7 +932,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The portfolio analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -955,7 +955,7 @@
           "ai"
         ],
         "summary": "Start Analyze Portfolio Async",
-        "description": "Start or reuse an asynchronous construction-or-review task.\n\nArgs:\n    background_tasks: FastAPI task collector that runs a newly accepted\n        analysis after the start response is prepared.\n    response: Outgoing response whose HTTP status reflects the returned task\n        state.\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated dispatch request. ``None`` represents an omitted or\n        JSON-null body so the endpoint can preserve its HTTP 400 contract.\n\nReturns:\n    HTTP 202 with a task ID for a new or already-running task. Repeating an\n    equivalent request while its state is retained returns the current\n    outcome: HTTP 200 with either completed construction or review data, or\n    the stored HTTP 422, 502, or 500 failure. Redirect proxy mode returns\n    HTTP 307; forward mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 400 when the local request body is missing or\n        null, HTTP 404 if a reused task expires before it can be read, or\n        HTTP 500 for invalid retained task state.\n\nNotes:\n    OpenAPI marks the body as required even though the nullable handler\n    parameter distinguishes a missing body (HTTP 400) from an invalid body\n    (HTTP 422). Dispatch is identical to the synchronous endpoint: zero\n    submitted entries or at most 35% positive-share entries selects\n    construction; more than 35% selects review. Equivalent validated\n    requests are deduplicated across running, completed, and failed states.\n    Each state expires one hour after its latest lifecycle update; after\n    expiry the request can run again and polling returns HTTP 404. Branch\n    input failures become HTTP 422, verification or AI/final validation\n    failures become HTTP 502, and unexpected failures become HTTP 500.\n    Authentication can return HTTP 401 before invocation.",
+        "description": "Start or reuse an asynchronous construction-or-review task.\n\nArgs:\n    request: Required country, investor theme, submitted allocation, and\n        optional review action-plan preference.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_analyze_portfolio_async`` with the\n    task ID to retrieve the construction or review result.",
         "operationId": "start_analyze_portfolio_async_ai_start_analyze_portfolio_async_post",
         "requestBody": {
           "content": {
@@ -988,7 +988,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1020,10 +1020,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request, strategy, budget, verified holdings, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1043,7 +1043,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The portfolio analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1104,7 +1104,7 @@
           "ai"
         ],
         "summary": "Poll Analyze Portfolio Async",
-        "description": "Read the state and result of a construction-or-review task.\n\nArgs:\n    response: Outgoing response whose HTTP status is updated to match the\n        task state.\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    task_id: Identifier returned by ``start_analyze_portfolio_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    HTTP 202 with ``RUNNING``, HTTP 200 with a completed\n    ``PortfolioConstruction`` or ``PortfolioReview`` result, or ``FAILED``\n    with the stored HTTP 422, 502, or 500 status. Redirect proxy mode returns\n    HTTP 307; forward mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 404 when the task is unknown, belongs to\n        another task type, or has expired; or HTTP 500 when retained state\n        is invalid. Omitting the required query parameter returns HTTP 422\n        before this function is called.\n\nNotes:\n    Task states expire one hour after their latest lifecycle update. Polling\n    never redispatches or restarts analysis. Authentication can return HTTP\n    401 before invocation.",
+        "description": "Read the state and result of a construction-or-review task.\n\nArgs:\n    task_id: Identifier returned by ``start_analyze_portfolio_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, a completed ``PortfolioConstruction`` or\n    ``PortfolioReview`` in ``data``, or a failure status and message.",
         "operationId": "poll_analyze_portfolio_async_ai_poll_analyze_portfolio_async_post",
         "security": [
           {
@@ -1136,7 +1136,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -1168,10 +1168,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request, strategy, budget, verified holdings, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1191,7 +1191,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, or proxy forwarding failed.",
+            "description": "The portfolio analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1237,7 +1237,7 @@
           "ai"
         ],
         "summary": "Spotlight Portfolio",
-        "description": "Return a concise, verified spotlight of portfolio risks and actions.\n\nArgs:\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated country, investor theme, and one or more unique\n        holdings, with at least one positive-share position.\n\nReturns:\n    The verified portfolio snapshot, severity-ranked risks, recommended\n    actions, rebalance flag, data gaps, warnings, and cited sources in\n    ``data``. Redirect proxy mode instead returns HTTP 307, while forward\n    mode relays the upstream response and status.\n\nRaises:\n    HTTPException: With HTTP 422 when portfolio input is rejected, or HTTP\n        502 when market verification, provider execution, structured\n        output, or provider-independent final result validation fails.\n\nNotes:\n    Zero-share entries are excluded and every positive holding is verified\n    against current market data before cached analysis can be reused.\n    Duplicate normalized tickers and requests without a positive holding\n    fail request validation with HTTP 422. Unexpected local failures return\n    HTTP 500, authentication can return HTTP 401, and a configured proxy\n    short-circuits local analysis after request validation.",
+        "description": "Return a concise, verified spotlight of portfolio risks and actions.\n\nArgs:\n    request: Country, investor theme, and one or more unique\n        holdings, with at least one positive-share position.\n\nReturns:\n    The verified portfolio snapshot, severity-ranked risks, recommended\n    actions, rebalance flag, data gaps, warnings, and cited sources in\n    ``data``.\n\nNotes:\n    Zero-share positions are ignored. Tickers must be unique, and at least\n    one position must have a positive share count.",
         "operationId": "spotlight_portfolio_ai_spotlight_portfolio_post",
         "requestBody": {
           "content": {
@@ -1262,7 +1262,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1276,7 +1276,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1286,10 +1286,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The request, verified portfolio input, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1306,7 +1306,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, final validation, or proxy forwarding failed.",
+            "description": "The portfolio risk analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1329,7 +1329,7 @@
           "ai"
         ],
         "summary": "Start Spotlight Portfolio Async",
-        "description": "Start or reuse an asynchronous portfolio-spotlight task.\n\nArgs:\n    background_tasks: FastAPI task collector that runs a newly accepted\n        spotlight after the start response is prepared.\n    response: Outgoing response whose HTTP status reflects the returned task\n        state.\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    request: Validated spotlight request. ``None`` represents an omitted or\n        JSON-null body so the endpoint can preserve its HTTP 400 contract.\n\nReturns:\n    HTTP 202 with a task ID for a new or already-running task. Repeating an\n    equivalent request while its state is retained returns HTTP 200 with the\n    completed spotlight or the stored HTTP 422, 502, or 500 failure.\n    Redirect proxy mode returns HTTP 307; forward mode relays the upstream\n    response and status.\n\nRaises:\n    HTTPException: With HTTP 400 when the local request body is missing or\n        null, HTTP 404 if a reused task expires before it can be read, or\n        HTTP 500 for invalid retained task state.\n\nNotes:\n    OpenAPI marks the body as required even though the nullable handler\n    parameter distinguishes a missing body (HTTP 400) from an invalid body\n    (HTTP 422). Equivalent validated requests are deduplicated across\n    running, completed, and failed states. Each state expires one hour after\n    its latest lifecycle update; after expiry the request can run again and\n    polling returns HTTP 404. Portfolio input failures become HTTP 422,\n    verification, provider, structured-output, and final-validation\n    failures become HTTP 502, and unexpected failures become HTTP 500.\n    Authentication can return HTTP 401 before invocation.",
+        "description": "Start or reuse an asynchronous portfolio-spotlight task.\n\nArgs:\n    request: Required country, investor theme, and current allocation.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_spotlight_portfolio_async`` with the\n    task ID to retrieve the risk assessment.",
         "operationId": "start_spotlight_portfolio_async_ai_start_spotlight_portfolio_async_post",
         "requestBody": {
           "content": {
@@ -1362,7 +1362,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1376,7 +1376,7 @@
             }
           },
           "500": {
-            "description": "The background task or retained task state failed unexpectedly.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1394,10 +1394,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The start request, verified portfolio input, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1417,7 +1417,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, final validation, or proxy forwarding failed.",
+            "description": "The portfolio risk analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1478,7 +1478,7 @@
           "ai"
         ],
         "summary": "Poll Spotlight Portfolio Async",
-        "description": "Read the current public state of a portfolio-spotlight task.\n\nArgs:\n    response: Outgoing response whose HTTP status is updated to match the\n        task state.\n    http_request: Incoming HTTP request used when an AI-task proxy node is\n        configured.\n    task_id: Identifier returned by ``start_spotlight_portfolio_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    HTTP 202 with ``RUNNING``, HTTP 200 with the completed spotlight, or\n    ``FAILED`` with the stored HTTP 422, 502, or 500 status. Redirect proxy\n    mode returns HTTP 307; forward mode relays the upstream response and\n    status.\n\nRaises:\n    HTTPException: With HTTP 404 when the task is unknown, belongs to\n        another task type, or has expired; or HTTP 500 when retained state\n        is invalid. Omitting the required query parameter returns HTTP 422\n        before this function is called.\n\nNotes:\n    Task states expire one hour after their latest lifecycle update. Polling\n    never restarts expired analysis. Authentication can return HTTP 401\n    before invocation.",
+        "description": "Read the current public state of a portfolio-spotlight task.\n\nArgs:\n    task_id: Identifier returned by ``start_spotlight_portfolio_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, completed portfolio risks and actions in\n    ``data``, or a failure status and message.",
         "operationId": "poll_spotlight_portfolio_async_ai_poll_spotlight_portfolio_async_post",
         "security": [
           {
@@ -1510,7 +1510,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -1524,7 +1524,7 @@
             }
           },
           "500": {
-            "description": "The background task or retained task state failed unexpectedly.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1542,10 +1542,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The start request, verified portfolio input, or proxy forward-timeout header is invalid.",
+            "description": "The portfolio input or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1565,7 +1565,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, structured output, final validation, or proxy forwarding failed.",
+            "description": "The portfolio risk analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1611,7 +1611,7 @@
           "ai"
         ],
         "summary": "Analyze Ticker",
-        "description": "Return structured ticker research, four forecasts, and a recommendation.\n\nArgs:\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Validated ticker symbol and optional current-holding context.\n\nReturns:\n    Market data, research, forecasts, and a recommendation in ``data``,\n    or a proxy response when configured.\n\nRaises:\n    HTTPException: With status 422 for invalid or unsupported ticker input, or\n        502 when market verification, AI execution, the provider rate-limit\n        budget, or structured output fails.\n\nNotes:\n    Request-schema violations are reported as HTTP 422 before the handler runs.\n    The request schema trims and uppercases the ticker symbol.",
+        "description": "Return structured ticker research, four forecasts, and a recommendation.\n\nArgs:\n    request: Security symbol and optional current-holding context.\n\nReturns:\n    Market data, research, forecasts, and a recommendation in ``data``.",
         "operationId": "analyze_ticker_ai_analyze_ticker_post",
         "requestBody": {
           "content": {
@@ -1636,7 +1636,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1650,7 +1650,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1660,10 +1660,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The ticker symbol, optional holding, or proxy forward-timeout header is invalid.",
+            "description": "The symbol, holding, or forwarding-timeout header is invalid or unsupported.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1680,7 +1680,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, rate-limit budget, structured output, or proxy forwarding failed.",
+            "description": "The ticker analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1703,7 +1703,7 @@
           "ai"
         ],
         "summary": "Start Analyze Ticker Async",
-        "description": "Start or reuse a background ticker analysis.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created analysis.\n    response: HTTP response updated to the task's current public status.\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    request: Required ticker-analysis request body with optional holding context.\n\nReturns:\n    A proxy response when configured. A new or running task returns HTTP 202;\n    an identical completed or failed task returns its persisted result and status.\n\nRaises:\n    HTTPException: With status 400 and the established missing-body response\n        when no JSON body is supplied, 404 if a reused task disappears, or 500\n        when persisted task state is malformed.\n\nNotes:\n    The OpenAPI contract marks the body as required while the optional Python\n    annotation preserves the caller-visible HTTP 400 response for an omitted\n    body. Identical running, completed, and failed requests are deduplicated.\n    Invalid bodies are reported as HTTP 422.",
+        "description": "Start or reuse a background ticker analysis.\n\nArgs:\n    request: Required security symbol and optional current-holding context.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_analyze_ticker_async`` with the task ID\n    to retrieve the analysis.",
         "operationId": "start_analyze_ticker_async_ai_start_analyze_ticker_async_post",
         "requestBody": {
           "content": {
@@ -1736,7 +1736,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1768,10 +1768,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The ticker symbol, optional holding, or proxy forward-timeout header is invalid.",
+            "description": "The symbol, holding, or forwarding-timeout header is invalid or unsupported.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1791,7 +1791,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, rate-limit budget, structured output, or proxy forwarding failed.",
+            "description": "The ticker analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1852,7 +1852,7 @@
           "ai"
         ],
         "summary": "Poll Analyze Ticker Async",
-        "description": "Return the current public state of a ticker-analysis task.\n\nArgs:\n    response: HTTP response updated to the running or failed task status.\n    http_request: Incoming HTTP request, forwarded when AI proxy mode is enabled.\n    task_id: Identifier returned by ``start_analyze_ticker_async``; surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when configured. Running tasks return HTTP 202, completed\n    tasks return their analysis, and failed tasks return their stored 4xx/5xx\n    status and caller-facing message.\n\nRaises:\n    HTTPException: With status 404 when the task is missing or belongs to\n        another workflow, or 500 when its persisted state is malformed.",
+        "description": "Return the current public state of a ticker-analysis task.\n\nArgs:\n    task_id: Identifier returned by ``start_analyze_ticker_async``;\n        surrounding whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, completed ticker analysis in ``data``, or a\n    failure status and message when analysis is unsuccessful.",
         "operationId": "poll_analyze_ticker_async_ai_poll_analyze_ticker_async_post",
         "security": [
           {
@@ -1884,7 +1884,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -1916,10 +1916,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The ticker symbol, optional holding, or proxy forward-timeout header is invalid.",
+            "description": "The symbol, holding, or forwarding-timeout header is invalid or unsupported.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1939,7 +1939,7 @@
             }
           },
           "502": {
-            "description": "Market verification, AI execution, rate-limit budget, structured output, or proxy forwarding failed.",
+            "description": "The ticker analysis is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1985,7 +1985,7 @@
           "events"
         ],
         "summary": "Get Upcoming Dividends Event",
-        "description": "Return upcoming dividend or distribution events for a supported market.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Australia, the United States, or Vietnam as an ISO alpha-2/\n        alpha-3 code, country name, or recognized alias. Matching trims\n        whitespace and is case-insensitive; examples include ``AU``/``AUS``/\n        ``Australia``, ``US``/``USA``/``United States``, and ``VN``/``VNM``/\n        ``Vietnam``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``; the\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``; Vietnam supports ``VN30``, ``VN100``, and ``HNX30``.\n        Unsupported or cross-market indices return an empty list.\n\nReturns:\n    The service-ordered event list in ``data``, which may be empty, or a\n    proxy response when configured. An unsupported country returns\n    status 501 with no ``data``.\n\nNotes:\n    ``country`` is required, so omission returns HTTP 422. Events belonging\n    to ``ASX300``, ``NASDAQ100``, ``SP500``, ``SP400``, or ``VN100`` are\n    enriched with dividend analysis when analysis is available; a nullable\n    analysis result is omitted. Other nullable fields are also omitted.\n    Retrieval or enrichment failures are exposed as HTTP 500 responses.",
+        "description": "Return upcoming dividend or distribution events for a supported market.\n\nArgs:\n    country: Australia, the United States, or Vietnam as an ISO alpha-2/\n        alpha-3 code, country name, or recognized alias. Matching trims\n        whitespace and is case-insensitive; examples include ``AU``/``AUS``/\n        ``Australia``, ``US``/``USA``/``United States``, and ``VN``/``VNM``/\n        ``Vietnam``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``; the\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``; Vietnam supports ``VN30``, ``VN100``, and ``HNX30``.\n        Unsupported or cross-market indices return an empty list.\n\nReturns:\n    Upcoming events in ``data``, which may be empty. An unsupported\n    country returns status 501 with no ``data``.\n\nNotes:\n    Events belonging to ``ASX300``, ``NASDAQ100``, ``SP500``, ``SP400``,\n    or ``VN100`` may include dividend analysis when available.",
         "operationId": "get_upcoming_dividends_event_events_upcoming_dividends_get",
         "security": [
           {
@@ -2029,7 +2029,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2043,7 +2043,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2053,10 +2053,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2073,7 +2073,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2091,7 +2091,7 @@
           "events"
         ],
         "summary": "Start Upcoming Dividends Async",
-        "description": "Start or reuse a background upcoming-dividends request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    response: Response whose HTTP status reflects the returned task state.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Optional Australia, United States, or Vietnam identifier. ISO\n        codes, country names, aliases, whitespace, and case are normalized\n        as for the synchronous endpoint. Missing and unsupported values may\n        start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate request reuses the task\n    for the normalized country and uppercased index and returns its current\n    running, completed, or failed outcome.\n\nNotes:\n    Task state and results expire after one hour. Retrieval or enrichment\n    failures produce a terminal ``FAILED`` task whose poll response is HTTP\n    500. Missing or unsupported countries instead produce a ``COMPLETED``\n    task whose result has status 501 and no ``data``.",
+        "description": "Start or reuse a background upcoming-dividends request.\n\nArgs:\n    country: Optional Australia, United States, or Vietnam identifier. ISO\n        codes, country names, aliases, whitespace, and case are normalized\n        as for the synchronous endpoint. Missing and unsupported values may\n        start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/events/poll_upcoming_dividends_async`` with\n    the task ID to retrieve the events.",
         "operationId": "start_upcoming_dividends_async_events_start_upcoming_dividends_async_get",
         "security": [
           {
@@ -2136,7 +2136,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2150,7 +2150,7 @@
             }
           },
           "500": {
-            "description": "The background request or retained task state failed.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2168,10 +2168,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2188,7 +2188,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2226,7 +2226,7 @@
           "events"
         ],
         "summary": "Poll Upcoming Dividends Async",
-        "description": "Return the public state or result of an upcoming-dividends task.\n\nArgs:\n    response: Response whose HTTP status is set from the task lifecycle.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns its\n    original status, message, and event list in ``data``. An unsupported\n    country completes with status 501 and no ``data``.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Successful event data preserves\n    service order, includes available major-index analysis, and omits\n    nullable fields.",
+        "description": "Return the public state or result of an upcoming-dividends task.\n\nArgs:\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, completed events in ``data``, or a failure\n    status and message. An unsupported country completes with status 501\n    and no ``data``.",
         "operationId": "poll_upcoming_dividends_async_events_poll_upcoming_dividends_async_get",
         "security": [
           {
@@ -2258,7 +2258,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2272,7 +2272,7 @@
             }
           },
           "500": {
-            "description": "The background request or retained task state failed.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2290,10 +2290,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2310,7 +2310,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2348,7 +2348,7 @@
           "events"
         ],
         "summary": "Get Upcoming Earnings Event",
-        "description": "Return upcoming earnings announcements for Australia or the United States.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Australia or the United States as an ISO alpha-2/alpha-3 code,\n        country name, or recognized alias. Matching trims whitespace and is\n        case-insensitive; examples include ``AU``, ``AUS``, ``Australia``,\n        ``US``, ``USA``, ``U.S.``, and ``United States``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``. The\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``. An unsupported or cross-market index returns an empty list.\n\nReturns:\n    The service-ordered event list in ``data``, which may be empty, or a\n    proxy response when configured. An unsupported country returns\n    status 501 with no ``data``.\n\nNotes:\n    ``country`` is required by request validation, so omission returns HTTP\n    422. Nullable event fields are omitted from the serialized response.\n    Retrieval failures are exposed by the application as HTTP 500 responses.",
+        "description": "Return upcoming earnings announcements for Australia or the United States.\n\nArgs:\n    country: Australia or the United States as an ISO alpha-2/alpha-3 code,\n        country name, or recognized alias. Matching trims whitespace and is\n        case-insensitive; examples include ``AU``, ``AUS``, ``Australia``,\n        ``US``, ``USA``, ``U.S.``, and ``United States``.\n    index: Optional, case-insensitive market-index filter. Australia supports\n        ``ASX20``, ``ASX50``, ``ASX100``, ``ASX200``, and ``ASX300``. The\n        United States supports ``NASDAQ100``, ``SP500``, ``SP400``, and\n        ``SP600``. An unsupported or cross-market index returns an empty list.\n\nReturns:\n    Upcoming events in ``data``, which may be empty. An unsupported\n    country returns status 501 with no ``data``.",
         "operationId": "get_upcoming_earnings_event_events_upcoming_earnings_get",
         "security": [
           {
@@ -2392,7 +2392,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2406,7 +2406,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2416,10 +2416,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2436,7 +2436,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2454,7 +2454,7 @@
           "events"
         ],
         "summary": "Start Upcoming Earnings Async",
-        "description": "Start or reuse a background upcoming-earnings request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    response: Response whose HTTP status reflects the returned task state.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    country: Optional Australia or United States identifier. ISO codes,\n        country names, aliases, whitespace, and case are normalized as for\n        the synchronous endpoint. Missing and unsupported values are allowed\n        to start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate request reuses the task\n    for the normalized country and uppercased index and returns its current\n    running, completed, or failed outcome.\n\nNotes:\n    Task state and results expire after one hour. Retrieval failures produce\n    a terminal ``FAILED`` task whose poll response is HTTP 500. Missing or\n    unsupported countries instead produce a ``COMPLETED`` task whose poll\n    result has status 501 and no ``data``.",
+        "description": "Start or reuse a background upcoming-earnings request.\n\nArgs:\n    country: Optional Australia or United States identifier. ISO codes,\n        country names, aliases, whitespace, and case are normalized as for\n        the synchronous endpoint. Missing and unsupported values are allowed\n        to start and later complete with an unsupported-country result.\n    index: Optional market-index filter. Matching is case-insensitive and the\n        supported values are the same as for the synchronous endpoint.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/events/poll_upcoming_earnings_async`` with\n    the task ID to retrieve the events.",
         "operationId": "start_upcoming_earnings_async_events_start_upcoming_earnings_async_get",
         "security": [
           {
@@ -2499,7 +2499,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2513,7 +2513,7 @@
             }
           },
           "500": {
-            "description": "The background request or retained task state failed.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2531,10 +2531,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2551,7 +2551,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2589,7 +2589,7 @@
           "events"
         ],
         "summary": "Poll Upcoming Earnings Async",
-        "description": "Return the public state or result of an upcoming-earnings task.\n\nArgs:\n    response: Response whose HTTP status is set from the task lifecycle.\n    request: Incoming request used when the endpoint is configured to proxy\n        web-crawl traffic.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns its\n    original status, message, and event list in ``data``. An unsupported\n    country completes with status 501 and no ``data``.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Successful event data preserves\n    service order and omits nullable fields.",
+        "description": "Return the public state or result of an upcoming-earnings task.\n\nArgs:\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, completed events in ``data``, or a failure\n    status and message. An unsupported country completes with status 501\n    and no ``data``.",
         "operationId": "poll_upcoming_earnings_async_events_poll_upcoming_earnings_async_get",
         "security": [
           {
@@ -2621,7 +2621,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2635,7 +2635,7 @@
             }
           },
           "500": {
-            "description": "The background request or retained task state failed.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2653,10 +2653,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2673,7 +2673,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2711,7 +2711,7 @@
           "events"
         ],
         "summary": "Get New Listings",
-        "description": "Return confirmed current or upcoming listings for Australia or the US.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    country: Optional Australia or United States identifier. ISO alpha-2/\n        alpha-3 codes, country names, and recognized aliases are trimmed and\n        matched case-insensitively; examples include ``AU``, ``AUS``,\n        ``Australia``, ``US``, ``USA``, ``U.S.``, and ``United States``.\n\nReturns:\n    Listings in ``data``, ordered by listing date and then symbol, or a\n    proxy response when configured. An omitted or unsupported country\n    returns status 501 with no ``data``.\n\nNotes:\n    Nullable listing fields are omitted. Each event reports whether AI\n    analysis was ``Completed``, ``Failed``, or ``Skipped``. At most five\n    eligible listings are attempted; failed attempts consume that limit and\n    screening skips do not. Unattempted listings remain in the ordered\n    response as ``Skipped``. Market-source or top-level analysis failures\n    are exposed as HTTP 500.",
+        "description": "Return confirmed current or upcoming listings for Australia or the US.\n\nArgs:\n    country: Optional Australia or United States identifier. ISO alpha-2/\n        alpha-3 codes, country names, and recognized aliases are trimmed and\n        matched case-insensitively; examples include ``AU``, ``AUS``,\n        ``Australia``, ``US``, ``USA``, ``U.S.``, and ``United States``.\n\nReturns:\n    Listings in ``data``, ordered by listing date and then symbol. An\n    omitted or unsupported country returns status 501 with no ``data``.\n\nNotes:\n    Each listing reports its analysis status. Analysis may be unavailable\n    for some listings, which remain in the response.",
         "operationId": "get_new_listings_events_new_listings_get",
         "security": [
           {
@@ -2744,7 +2744,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2758,7 +2758,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2768,10 +2768,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "Request validation failed or the proxy forward-timeout header is invalid.",
+            "description": "The request or forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2788,7 +2788,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2806,7 +2806,7 @@
           "events"
         ],
         "summary": "Start New Listings Async",
-        "description": "Start or reuse a background new-listings request.\n\nArgs:\n    background_tasks: FastAPI scheduler used to run a newly created request\n        after the start response is prepared.\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    response: Response whose HTTP status reflects the returned task state.\n    country: Required Australia or United States identifier. ISO codes,\n        country names, aliases, whitespace, and case are normalized as for\n        the synchronous endpoint.\n\nReturns:\n    A proxy response when proxying is enabled. A new task returns HTTP 202\n    with a ``RUNNING`` task descriptor. A duplicate normalized market reuses\n    its existing task and returns the current running, completed, or failed\n    outcome; Australian and US tasks remain distinct.\n\nRaises:\n    HTTPException: With HTTP 422 when the normalized country is not\n        Australia or the United States. Request validation also returns HTTP\n        422 when ``country`` is omitted.\n\nNotes:\n    Task state and results expire after one hour. A top-level market-source\n    or analysis failure produces a terminal ``FAILED`` task whose poll\n    response is HTTP 500.",
+        "description": "Start or reuse a background new-listings request.\n\nArgs:\n    country: Required Australia or United States identifier. ISO codes,\n        country names, aliases, whitespace, and case are normalized as for\n        the synchronous endpoint.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/events/poll_new_listings_async`` with the\n    task ID to retrieve the listings.",
         "operationId": "start_new_listings_async_events_start_new_listings_async_get",
         "security": [
           {
@@ -2838,7 +2838,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2852,7 +2852,7 @@
             }
           },
           "500": {
-            "description": "The background request or retained task state failed.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2870,10 +2870,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The required country or proxy forward-timeout header is missing, invalid, or unsupported.",
+            "description": "The country is missing or unsupported, or the forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2890,7 +2890,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2928,7 +2928,7 @@
           "events"
         ],
         "summary": "Poll New Listings Async",
-        "description": "Return the public state or result of a new-listings task.\n\nArgs:\n    request: Incoming request used when the endpoint is configured to proxy\n        AI-task traffic.\n    response: Response whose HTTP status is set from the task lifecycle.\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    A proxy response when proxying is enabled. A running task returns HTTP\n    202; a failed task returns HTTP 500; and a completed task returns its\n    ordered listings and per-listing analysis outcomes in ``data``.\n\nNotes:\n    Unknown, expired, or wrong-type task identifiers return HTTP 404. A\n    corrupt stored task returns HTTP 500. Nullable listing and analysis\n    fields are omitted from completed responses.",
+        "description": "Return the public state or result of a new-listings task.\n\nArgs:\n    task_id: Identifier returned by the start endpoint. Surrounding\n        whitespace is ignored.\n\nReturns:\n    Task state in ``extra``, completed listings and analysis outcomes in\n    ``data``, or a failure status and message.",
         "operationId": "poll_new_listings_async_events_poll_new_listings_async_get",
         "security": [
           {
@@ -2960,7 +2960,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -2974,7 +2974,7 @@
             }
           },
           "500": {
-            "description": "The background request or retained task state failed.",
+            "description": "The task could not be completed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2992,10 +2992,10 @@
             }
           },
           "307": {
-            "description": "The request is redirected temporarily to the configured FinHub node."
+            "description": "The request is temporarily redirected. Follow the Location header."
           },
           "422": {
-            "description": "The required country or proxy forward-timeout header is missing, invalid, or unsupported.",
+            "description": "The country is missing or unsupported, or the forwarding-timeout header is invalid.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3012,7 +3012,7 @@
             }
           },
           "502": {
-            "description": "The configured FinHub node could not be reached in forward mode.",
+            "description": "The requested result is unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3050,7 +3050,7 @@
           "stocks"
         ],
         "summary": "Get Stock Quotes",
-        "description": "Return current quotes for a caller-supplied symbol list.\n\nArgs:\n    symbols: Comma-separated Yahoo Finance (``CBA.AX``) or\n        ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as\n        ``AAPL`` default to US stocks. Entries are trimmed, uppercased,\n        and deduplicated in first-seen order.\n\nReturns:\n    Quotes in ``data``, keyed by each trimmed, uppercased input symbol.\n    Symbols omitted by the data provider are absent; no matches produce\n    an empty object.\n\nRaises:\n    HTTPException: HTTP 422 when the list is blank or contains an empty\n        comma-separated entry.\n\nNotes:\n    Missing query input returns HTTP 422 before provider lookup. Provider,\n    conversion, and response-validation failures surface as HTTP 500 error\n    responses.",
+        "description": "Return current quotes for a caller-supplied symbol list.\n\nArgs:\n    symbols: Comma-separated Yahoo Finance (``CBA.AX``) or\n        ``EXCHANGE:CODE`` (``NASDAQ:AAPL``) symbols. Bare codes such as\n        ``AAPL`` default to US stocks. Entries are trimmed, uppercased,\n        and deduplicated in first-seen order. Empty entries are not accepted.\n\nReturns:\n    Quotes in ``data``, keyed by each trimmed, uppercased input symbol.\n    Unavailable symbols are omitted; no matches produce an empty object.",
         "operationId": "get_stock_quotes_stocks_quotes_get",
         "security": [
           {
@@ -3082,7 +3082,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3113,7 +3113,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3131,7 +3131,7 @@
           "stocks"
         ],
         "summary": "Get Symbol Overview",
-        "description": "Return a summary of a supported financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. A bare code such as ``AAPL`` defaults\n        to a US stock.\n\nReturns:\n    The security overview in ``data`` when found; otherwise status 404\n    with no ``data`` for an unsupported or missing security.\n\nNotes:\n    Provider, conversion, and response-validation failures surface as\n    HTTP 500 error responses.",
+        "description": "Return a summary of a supported financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. A bare code such as ``AAPL`` defaults\n        to a US stock.\n\nReturns:\n    The security overview in ``data`` when found; otherwise status 404\n    with no ``data`` for an unsupported or missing security.",
         "operationId": "get_symbol_overview_stocks__symbol__overview_get",
         "security": [
           {
@@ -3163,7 +3163,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3194,7 +3194,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3212,7 +3212,7 @@
           "stocks"
         ],
         "summary": "Get Symbol Info",
-        "description": "Return detailed information for a supported financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n\nReturns:\n    Detailed security information in ``data`` when found; otherwise\n    status 404 with no ``data`` for an unsupported or missing security.\n\nNotes:\n    Provider, conversion, and response-validation failures surface as\n    HTTP 500 error responses.",
+        "description": "Return detailed information for a supported financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n\nReturns:\n    Detailed security information in ``data`` when found; otherwise\n    status 404 with no ``data`` for an unsupported or missing security.",
         "operationId": "get_symbol_info_stocks__symbol__info_get",
         "security": [
           {
@@ -3244,7 +3244,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3275,7 +3275,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3293,7 +3293,7 @@
           "stocks"
         ],
         "summary": "Get Symbol History",
-        "description": "Return recent daily price history for a financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n    days: Requested history length. The default is 100; zero and negative\n        values also use 100.\n\nReturns:\n    Daily observations in ``data``, retaining provider order. Available\n    but empty history is an empty list; an unsupported symbol omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, conversion, and response-validation failures surface as HTTP\n    500 error responses.",
+        "description": "Return recent daily price history for a financial security.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n    days: Requested history length. The default is 100; zero and negative\n        values also use 100.\n\nReturns:\n    Daily observations in ``data``. Available but empty history is an\n    empty list; an unsupported symbol omits\n    ``data``.",
         "operationId": "get_symbol_history_stocks__symbol__history_get",
         "security": [
           {
@@ -3337,7 +3337,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3368,7 +3368,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3386,7 +3386,7 @@
           "stocks"
         ],
         "summary": "Get Symbol Quote At Date",
-        "description": "Return the latest daily quote on or before a requested date.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n    date_str: Valid calendar date in fixed-width ``YYYY-MM-DD`` form.\n\nReturns:\n    The quote in ``data`` when found; otherwise status 404 with no\n    ``data`` for an unsupported symbol or no eligible quote.\n\nRaises:\n    HTTPException: HTTP 422 when ``date_str`` is malformed, not a calendar\n        date, or not zero-padded to the documented width.\n\nNotes:\n    A non-trading date may return the most recent quote within the\n    preceding 14 calendar days. Provider, conversion, and response-validation\n    failures surface as HTTP 500 error responses.",
+        "description": "Return the latest daily quote on or before a requested date.\n\nArgs:\n    symbol: Yahoo Finance (``CBA.AX``) or ``EXCHANGE:CODE``\n        (``NASDAQ:AAPL``) symbol. Bare codes such as ``AAPL`` default to\n        US stocks. Input is trimmed and uppercased before lookup.\n    date_str: Valid calendar date in fixed-width ``YYYY-MM-DD`` form.\n\nReturns:\n    The quote in ``data`` when found; otherwise status 404 with no\n    ``data`` for an unsupported symbol or no eligible quote.\n\nNotes:\n    A non-trading date may return the most recent quote within the\n    preceding 14 calendar days.",
         "operationId": "get_symbol_quote_at_date_stocks__symbol__quote_at__date_str__get",
         "security": [
           {
@@ -3429,7 +3429,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3460,7 +3460,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3510,7 +3510,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3541,7 +3541,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3559,7 +3559,7 @@
           "stocks"
         ],
         "summary": "Get Index Companies",
-        "description": "Return available constituents for a market index.\n\nArgs:\n    index: Case-insensitive index identifier. Supported caches include\n        ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,\n        SP500, SP600, VN30, and VN100.\n\nReturns:\n    Companies in ``data``, retaining their published order. A supported\n    index with no constituents and an unknown index both return an empty list.\n\nNotes:\n    The identifier is trimmed and normalized to uppercase. Unknown indexes\n    do not produce an HTTP or application-level 404.",
+        "description": "Return available constituents for a market index.\n\nArgs:\n    index: Case-insensitive index identifier; surrounding whitespace is\n        ignored. Supported values include\n        ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,\n        SP500, SP600, VN30, and VN100.\n\nReturns:\n    Companies in ``data``, retaining their published order. A supported\n    index with no constituents and an unknown index both return an empty list.",
         "operationId": "get_index_companies_stocks_index__index__companies_get",
         "security": [
           {
@@ -3591,7 +3591,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3622,7 +3622,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3640,7 +3640,7 @@
           "toz"
         ],
         "summary": "Get Gold Quote",
-        "description": "Return the current gold-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    The gold quote in ``data`` when available; otherwise ``data`` is omitted.\n\nNotes:\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return the current gold-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    The gold quote in ``data`` when available; otherwise ``data`` is omitted.",
         "operationId": "get_gold_quote_toz_gold_quote_get",
         "security": [
           {
@@ -3673,7 +3673,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3704,7 +3704,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3722,7 +3722,7 @@
           "toz"
         ],
         "summary": "Get Gold History",
-        "description": "Return recent daily gold-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    Daily gold observations in ``data``, retaining provider order. Available\n    but empty history is an empty list; an unavailable currency omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return recent daily gold-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    Daily gold observations in ``data``. Available but empty history is an\n    empty list; an unavailable currency omits\n    ``data``.",
         "operationId": "get_gold_history_toz_gold_history_get",
         "security": [
           {
@@ -3767,7 +3767,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3798,7 +3798,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3816,7 +3816,7 @@
           "toz"
         ],
         "summary": "Get Silver Quote",
-        "description": "Return the current silver-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    The silver quote in ``data`` when available; otherwise ``data`` is omitted.\n\nNotes:\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return the current silver-futures quote in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n\nReturns:\n    The silver quote in ``data`` when available; otherwise ``data`` is omitted.",
         "operationId": "get_silver_quote_toz_silver_quote_get",
         "security": [
           {
@@ -3849,7 +3849,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3880,7 +3880,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3898,7 +3898,7 @@
           "toz"
         ],
         "summary": "Get Silver History",
-        "description": "Return recent daily silver-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    Daily silver observations in ``data``, retaining provider order. Available\n    but empty history is an empty list; an unavailable currency omits\n    ``data``.\n\nNotes:\n    A non-integer ``days`` value returns HTTP 422 before provider lookup.\n    Provider, currency-conversion, and response-validation failures\n    surface as HTTP 500 error responses.",
+        "description": "Return recent daily silver-futures history in a requested currency.\n\nArgs:\n    currency: Case-insensitive target currency code. Surrounding\n        whitespace is ignored; an omitted or blank value uses USD.\n    days: Requested history length. The default is 30; zero and negative\n        values also use 30.\n\nReturns:\n    Daily silver observations in ``data``. Available but empty history is an\n    empty list; an unavailable currency omits\n    ``data``.",
         "operationId": "get_silver_history_toz_silver_history_get",
         "security": [
           {
@@ -3943,7 +3943,7 @@
             }
           },
           "401": {
-            "description": "The configured API key is missing or invalid.",
+            "description": "The API key is missing or invalid.",
             "content": {
               "application/json": {
                 "example": {
@@ -3974,7 +3974,7 @@
             }
           },
           "500": {
-            "description": "An unexpected dependency or server failure occurred.",
+            "description": "An unexpected error occurred.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3992,7 +3992,7 @@
           "market"
         ],
         "summary": "Get Market Index",
-        "description": "Return bundled constituent data for a supported market index.\n\nArgs:\n    index_id: Case-insensitive market index identifier from\n        ``SUPPORTED_INDEX_IDS``.\n\nReturns:\n    The index JSON document verbatim with an ``application/json`` content\n    type, rather than a FinHub response envelope.\n\nRaises:\n    HTTPException: HTTP 404 when the normalized identifier is unsupported\n        or no document is available for it.\n\nNotes:\n    The identifier is normalized to uppercase. Unavailable data is treated\n    as not found rather than as an empty index.",
+        "description": "Return a constituent snapshot for a supported market index.\n\nArgs:\n    index_id: Supported market index identifier, matched case-insensitively.\n\nReturns:\n    The index JSON document verbatim with an ``application/json`` content\n    type, rather than a FinHub response envelope.\n\nNotes:\n    Unsupported or unavailable indexes return HTTP 404. Constituents may\n    not reflect real-time changes.",
         "operationId": "get_market_index_market_index__index_id__get",
         "parameters": [
           {
@@ -4012,7 +4012,7 @@
             "description": "Successful Response"
           },
           "404": {
-            "description": "The index identifier is unsupported or its bundled document is unavailable.",
+            "description": "The requested index is unsupported or unavailable.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4040,7 +4040,7 @@
           "root"
         ],
         "summary": "Root",
-        "description": "Return the public FinHub welcome response.\n\nReturns:\n    The welcome text ``\"Welcome to the FinHub API!\"`` in ``message``.\n\nNotes:\n    This endpoint is always open, including when API-key authentication is\n    configured for protected route prefixes.",
+        "description": "Return the public FinHub welcome response.\n\nReturns:\n    The welcome text ``\"Welcome to the FinHub API!\"`` in ``message``.\n\nNotes:\n    No API key is required.",
         "operationId": "root__get",
         "responses": {
           "200": {
@@ -4062,7 +4062,7 @@
           "health"
         ],
         "summary": "Health",
-        "description": "Report that the API process is reachable.\n\nReturns:\n    The liveness indicator ``\"ok\"`` in ``message``.\n\nNotes:\n    This liveness endpoint is public and does not check downstream market,\n    crawler, or AI providers.",
+        "description": "Report whether the FinHub API is reachable.\n\nReturns:\n    The liveness indicator ``\"ok\"`` in ``message``.\n\nNotes:\n    This is a liveness check, not an assessment of financial-data availability.",
         "operationId": "health_health_get",
         "responses": {
           "200": {
@@ -4157,7 +4157,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -4189,7 +4189,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -4270,7 +4270,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -4280,7 +4280,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -4327,7 +4327,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -4359,7 +4359,7 @@
             "type": "array",
             "maxItems": 50,
             "title": "Current Allocation",
-            "description": "Submitted whole-share positions, including optional zero-share positions used for routing."
+            "description": "Submitted whole-share positions, including optional zero-share positions."
           },
           "investor_theme": {
             "type": "string",
@@ -4382,7 +4382,7 @@
           "investor_theme"
         ],
         "title": "AnalyzePortfolioRequest",
-        "description": "Request deterministic dispatch to portfolio construction or structured review.\n\nSubmitted tickers must be unique, and positive positions use whole-share\nquantities."
+        "description": "Request a target portfolio or a review of existing holdings.\n\nSubmitted tickers must be unique, and positive positions use whole-share\nquantities."
       },
       "AnalyzePortfolioResponse": {
         "properties": {
@@ -4420,7 +4420,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -4430,7 +4430,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -4462,7 +4462,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -4528,7 +4528,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -4538,7 +4538,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -4657,7 +4657,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -4667,7 +4667,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -4676,7 +4676,7 @@
           "message"
         ],
         "title": "BaseResponse",
-        "description": "Generic API response envelope shared by synchronous endpoints.\n\nEndpoints configured to exclude null values omit unavailable ``data`` and\n``extra`` fields from the serialized response."
+        "description": "Generic API response envelope shared by synchronous endpoints.\n\nUnavailable ``data`` and ``extra`` fields may be omitted."
       },
       "BuildPortfolioAsyncResponse": {
         "properties": {
@@ -4699,7 +4699,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -4771,7 +4771,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -4781,7 +4781,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -4821,7 +4821,7 @@
           "country": {
             "type": "string",
             "title": "Country",
-            "description": "Application-supplied country identifier, or an empty string when unavailable.",
+            "description": "Country identifier, or an empty string when unavailable.",
             "default": ""
           }
         },
@@ -4931,7 +4931,7 @@
           },
           "historical_baseline": {
             "$ref": "#/components/schemas/DividendHistoricalBaseline",
-            "description": "Deterministic historical and technical baseline."
+            "description": "Historical and technical baseline."
           },
           "research": {
             "anyOf": [
@@ -5039,7 +5039,7 @@
             "type": "array",
             "maxItems": 6,
             "title": "References",
-            "description": "Canonical sources cited by research and assessment, in application-supplied order."
+            "description": "Sources cited by the dividend analysis."
           }
         },
         "additionalProperties": false,
@@ -5165,7 +5165,7 @@
             "type": "number",
             "minimum": 0.0,
             "title": "Gross Dividend Yield",
-            "description": "Gross dividend amount divided by the reference price; validated by this model."
+            "description": "Gross dividend amount divided by the reference price."
           },
           "holding_period_days": {
             "type": "integer",
@@ -5282,7 +5282,7 @@
           "div_yield": {
             "type": "number",
             "title": "Div Yield",
-            "description": "Caller-supplied dividend amount-to-price ratio; this legacy model does not recompute it.",
+            "description": "Dividend amount-to-price ratio.",
             "default": 0.0
           },
           "num_samples": {
@@ -5555,7 +5555,7 @@
           "technical_context"
         ],
         "title": "DividendHistoricalBaseline",
-        "description": "Deterministic historical and technical baseline for a dividend event."
+        "description": "Historical and technical baseline for a dividend event."
       },
       "DividendNumericRange": {
         "properties": {
@@ -6053,7 +6053,7 @@
           "peer_trend_60d"
         ],
         "title": "DividendTechnicalContext",
-        "description": "Deterministic market and technical indicators used by dividend analysis."
+        "description": "Market and technical indicators relevant to a dividend event."
       },
       "DividendTransactionCosts": {
         "properties": {
@@ -6227,7 +6227,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -6237,7 +6237,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -6339,7 +6339,7 @@
             "type": "array",
             "minItems": 1,
             "title": "References",
-            "description": "Canonical sources cited throughout the listing analysis, in application-supplied order."
+            "description": "Sources cited throughout the listing analysis."
           }
         },
         "additionalProperties": false,
@@ -7632,7 +7632,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -7673,7 +7673,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -7683,7 +7683,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -7902,7 +7902,7 @@
           "is_inferred": {
             "type": "boolean",
             "title": "Is Inferred",
-            "description": "Whether the application inferred the recurring next-iteration budget from current holdings."
+            "description": "Whether the recurring next-iteration budget is inferred from current holdings rather than supplied."
           },
           "amount": {
             "anyOf": [
@@ -7962,7 +7962,7 @@
               }
             ],
             "title": "Source Text",
-            "description": "Exact investor-theme excerpt or deterministic explanation of an inferred budget."
+            "description": "Investor-theme excerpt or explanation of an inferred budget."
           }
         },
         "additionalProperties": false,
@@ -7976,7 +7976,7 @@
           "source_text"
         ],
         "title": "PortfolioBudget",
-        "description": "Supplied or application-inferred new money available for portfolio actions.\n\n``NotProvided`` carries no budget details. ``Total`` requires a supplied\namount, currency, and source text without a frequency. ``Recurring``\nrequires those details plus a frequency when investor supplied, while an\ninferred recurring budget must not invent a frequency."
+        "description": "Supplied or inferred new money available for portfolio actions.\n\n``NotProvided`` carries no budget details. ``Total`` requires a supplied\namount, currency, and source text without a frequency. ``Recurring``\nrequires those details plus a frequency when investor supplied, while an\ninferred recurring budget must not invent a frequency."
       },
       "PortfolioConstruction": {
         "properties": {
@@ -8039,7 +8039,7 @@
             "type": "array",
             "maxItems": 50,
             "title": "Verified Seed Holdings",
-            "description": "Positive starting holdings verified before construction; empty in Scratch mode."
+            "description": "Verified positive starting holdings; empty in Scratch mode."
           },
           "target_portfolio": {
             "items": {
@@ -8060,7 +8060,7 @@
                 "type": "null"
               }
             ],
-            "description": "Prioritized whole-share implementation plan. Model-valid null is restricted to Scratch; the service returns null only when neither a supplied budget nor positive current holdings are available. Seeded requests without a supplied budget receive an inferred budget and plan. Null is retained when endpoint serialization excludes other null fields."
+            "description": "Prioritized whole-share action plan, or explicit null when neither a budget nor positive current holdings are available. Seeded requests without a budget receive an inferred budget and plan."
           },
           "overall_data_quality": {
             "type": "string",
@@ -8082,7 +8082,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "Data Gaps",
-            "description": "Known limitations across verification, planning, research, and construction."
+            "description": "Known evidence gaps and limitations affecting the portfolio."
           },
           "validation_warnings": {
             "items": {
@@ -8093,7 +8093,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "Validation Warnings",
-            "description": "Application source-verification warnings affecting the result."
+            "description": "Source-attribution warnings and other caveats affecting the result."
           },
           "references": {
             "items": {
@@ -8103,7 +8103,7 @@
             "maxItems": 20,
             "minItems": 1,
             "title": "References",
-            "description": "Canonical sources cited by target portfolio positions, in application-supplied order."
+            "description": "Sources cited by target portfolio positions."
           }
         },
         "additionalProperties": false,
@@ -8124,7 +8124,7 @@
           "references"
         ],
         "title": "PortfolioConstruction",
-        "description": "A research-backed target portfolio with prioritized implementation actions.\n\nAt the model boundary, Scratch is the only mode that may have a null action\nplan; Seeded always requires one. The service produces a null plan only\nwhen neither a supplied budget nor positive current holdings are available.\nScratch requests with a supplied budget receive a plan, while Seeded\nrequests without a supplied budget receive an inferred budget and a plan.\nAny action plan covers every target and seed ticker, and cited source IDs\nmust match the returned source registry. Complete results have no validation\nwarnings; CompleteWithWarnings results have at least one. When the action\nplan is unavailable, full endpoint serialization retains an explicit\n``\"action_plan\": null`` while omitting other null fields."
+        "description": "A research-backed target portfolio with prioritized implementation actions.\n\nScratch uses no positive starting holdings; Seeded uses existing holdings.\nThe action plan is null when neither a budget nor positive current holdings\nare available. Seeded requests without a budget receive an inferred budget\nand a plan.\nAny action plan covers every target and seed ticker, and cited source IDs\nmust match the returned source registry. Complete results have no validation\nwarnings; CompleteWithWarnings results have at least one. An unavailable\naction plan is returned as ``\"action_plan\": null``."
       },
       "PortfolioHolding": {
         "properties": {
@@ -8381,7 +8381,7 @@
               "Swing"
             ],
             "title": "Strategy",
-            "description": "Deterministically extracted portfolio strategy."
+            "description": "Portfolio strategy reflected in the investor theme."
           },
           "country": {
             "type": "string",
@@ -8482,7 +8482,7 @@
             "type": "array",
             "maxItems": 10,
             "title": "Major Rebalance Reasons",
-            "description": "Application-derived reasons for recommending a major rebalance."
+            "description": "Reasons for recommending a major rebalance."
           },
           "action_plan": {
             "anyOf": [
@@ -8493,7 +8493,7 @@
                 "type": "null"
               }
             ],
-            "description": "Structured action plan, or explicit null when an unrequested major rebalance is recommended; null is retained when endpoint serialization excludes other null fields."
+            "description": "Structured action plan, or explicit null when a major rebalance is recommended but an executable rebalance plan was not requested."
           },
           "overall_data_quality": {
             "type": "string",
@@ -8515,7 +8515,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "Data Gaps",
-            "description": "Known limitations across verification, planning, research, assessment, and target design."
+            "description": "Known evidence gaps and limitations affecting the review."
           },
           "validation_warnings": {
             "items": {
@@ -8526,7 +8526,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "Validation Warnings",
-            "description": "Application source-verification or repair warnings affecting the result."
+            "description": "Source-attribution warnings and other caveats affecting the result."
           },
           "references": {
             "items": {
@@ -8536,7 +8536,7 @@
             "maxItems": 100,
             "minItems": 1,
             "title": "References",
-            "description": "Canonical sources cited by the structured review, in application-supplied order."
+            "description": "Sources cited by the review."
           }
         },
         "additionalProperties": false,
@@ -8565,7 +8565,7 @@
           "references"
         ],
         "title": "PortfolioReview",
-        "description": "Structured, research-backed review of a verified existing portfolio.\n\nEvery verified holding is reviewed exactly once, target weights sum to one,\nand cited source IDs match the returned registry. EXIT, introduction, or at\nleast 20 percent one-way turnover recommends rebalancing. An unrequested\nrecommended rebalance has no action plan; otherwise a Growth or Rebalance\nplan matching that recommendation is required. LongTerm holding reviews\nand action plans do not use TRIM. Complete results have no validation\nwarnings; CompleteWithWarnings results have at least one. When an\nunrequested recommended rebalance has no plan, full endpoint serialization\nretains an explicit ``\"action_plan\": null`` while omitting other null\nfields."
+        "description": "Structured, research-backed review of a verified existing portfolio.\n\nEvery verified holding is reviewed exactly once, target weights sum to one,\nand cited source IDs match the returned registry. EXIT, introduction, or at\nleast 20 percent one-way turnover recommends rebalancing. An unrequested\nrecommended rebalance has no action plan; otherwise a Growth or Rebalance\nplan matching that recommendation is required. LongTerm holding reviews\nand action plans do not use TRIM. Complete results have no validation\nwarnings; CompleteWithWarnings results have at least one. An unrequested\nrecommended rebalance returns ``\"action_plan\": null``."
       },
       "PortfolioReviewAction": {
         "properties": {
@@ -8702,7 +8702,7 @@
           "reference_ids"
         ],
         "title": "PortfolioReviewAction",
-        "description": "One application-calculated portfolio action with AI-authored reasoning.\n\nTRIM, EXIT, BUY_MORE, and INTRODUCE require a whole-share quantity, market\nprice, and estimated amount. HOLD and ACCUMULATE carry neither quantity nor\nestimated amount; ACCUMULATE still requires the verified unaffordable\nmarket price. EXIT has zero target allocation and a ``SELL ALL``\ninstruction, while every other action has a positive target allocation."
+        "description": "A recommended portfolio action and its reasoning.\n\nTRIM, EXIT, BUY_MORE, and INTRODUCE require a whole-share quantity, market\nprice, and estimated amount. HOLD and ACCUMULATE carry neither quantity nor\nestimated amount; ACCUMULATE still requires the verified unaffordable\nmarket price. EXIT has zero target allocation and a ``SELL ALL``\ninstruction, while every other action has a positive target allocation."
       },
       "PortfolioReviewActionPlan": {
         "properties": {
@@ -8738,7 +8738,7 @@
             "maxItems": 70,
             "minItems": 1,
             "title": "Actions",
-            "description": "Application-calculated actions ordered from highest to lowest priority."
+            "description": "Recommended actions ordered from highest to lowest priority."
           }
         },
         "additionalProperties": false,
@@ -8907,7 +8907,7 @@
             "type": "number",
             "exclusiveMinimum": 0.0,
             "title": "Total Market Value",
-            "description": "Service-verified total current market value supplied for the snapshot."
+            "description": "Total current market value of the portfolio snapshot."
           },
           "holdings": {
             "items": {
@@ -8917,7 +8917,7 @@
             "maxItems": 50,
             "minItems": 1,
             "title": "Holdings",
-            "description": "Positive verified positions and their service-supplied current allocations."
+            "description": "Verified positive positions and their current allocations."
           },
           "data_gaps": {
             "items": {
@@ -8942,7 +8942,7 @@
           "data_gaps"
         ],
         "title": "PortfolioReviewSnapshot",
-        "description": "Verified current portfolio state used by the review.\n\nTotal market value and holding valuations are service-supplied rather than\nrecomputed by this model. Supplied holding allocations must be unique by\nticker, share one currency, and sum to one."
+        "description": "Verified current portfolio state used by the review.\n\nHoldings have unique tickers, share one currency, and have allocation\nweights that sum to one."
       },
       "PortfolioReviewStrength": {
         "properties": {
@@ -9181,7 +9181,7 @@
             "type": "array",
             "maxItems": 6,
             "title": "References",
-            "description": "Canonical sources cited by the returned risks, in application-supplied order."
+            "description": "Sources cited by the returned risks."
           }
         },
         "additionalProperties": false,
@@ -9222,7 +9222,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -9296,7 +9296,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -9306,7 +9306,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -9450,7 +9450,7 @@
             "type": "number",
             "exclusiveMinimum": 0.0,
             "title": "Total Market Value",
-            "description": "Service-verified total current market value supplied for the snapshot."
+            "description": "Total current market value of the portfolio snapshot."
           },
           "holdings": {
             "items": {
@@ -9460,7 +9460,7 @@
             "maxItems": 50,
             "minItems": 1,
             "title": "Holdings",
-            "description": "Verified positions and their service-supplied current allocations."
+            "description": "Verified positions and their current allocations."
           },
           "data_gaps": {
             "items": {
@@ -9485,7 +9485,7 @@
           "data_gaps"
         ],
         "title": "PortfolioSpotlightSnapshot",
-        "description": "Verified portfolio state used as the basis for spotlight analysis.\n\nTotal market value and holding valuations are service-supplied rather than\nrecomputed by this model. Supplied holding allocations must be unique by\nticker, share one currency, and sum to one."
+        "description": "Verified portfolio state used as the basis for spotlight analysis.\n\nHoldings have unique tickers, share one currency, and have allocation\nweights that sum to one."
       },
       "PortfolioTargetPosition": {
         "properties": {
@@ -9622,14 +9622,14 @@
             "type": "number",
             "exclusiveMinimum": 0.0,
             "title": "Market Value",
-            "description": "Service-verified current market value supplied for the holding."
+            "description": "Current market value of the holding."
           },
           "current_allocation": {
             "type": "number",
             "maximum": 1.0,
             "exclusiveMinimum": 0.0,
             "title": "Current Allocation",
-            "description": "Service-verified current portfolio weight supplied from greater than zero through one."
+            "description": "Current portfolio weight, greater than zero and at most one."
           },
           "target_allocation": {
             "anyOf": [
@@ -9657,7 +9657,7 @@
               }
             ],
             "title": "Allocation Drift",
-            "description": "Service-verified supplied allocation drift, or null without a target."
+            "description": "Allocation drift, or null without a target."
           },
           "unrealized_profit_loss": {
             "anyOf": [
@@ -9669,7 +9669,7 @@
               }
             ],
             "title": "Unrealized Profit Loss",
-            "description": "Service-verified supplied unrealized profit or loss, or null when unavailable."
+            "description": "Unrealized profit or loss, or null when unavailable."
           },
           "tags": {
             "anyOf": [
@@ -9704,7 +9704,7 @@
           "tags"
         ],
         "title": "PortfolioVerifiedHolding",
-        "description": "A portfolio position whose service-verified values are supplied by the caller.\n\nThe model validates field contracts but does not recompute valuation,\nallocation, drift, or profit-and-loss fields. Its normalized exchange must\nmatch the canonical ticker prefix."
+        "description": "A verified portfolio position with valuation and allocation details.\n\nThe exchange matches the canonical ticker prefix."
       },
       "PreciousMetalHistoryResponse": {
         "properties": {
@@ -9731,7 +9731,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -9741,7 +9741,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -9773,7 +9773,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -9783,7 +9783,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -9862,7 +9862,7 @@
           "is_verified": {
             "type": "boolean",
             "title": "Is Verified",
-            "description": "Whether provider citations verified that the response used this source."
+            "description": "Whether attribution of this source to the analysis is verified."
           }
         },
         "additionalProperties": false,
@@ -9878,7 +9878,7 @@
           "is_verified"
         ],
         "title": "ReferenceSource",
-        "description": "A source referenced by a returned AI-generated response.\n\nAttributes:\n    id: Stable source identifier, unique within the containing API response.\n    title: Human-readable title of the source or document.\n    publisher: Publisher or organization responsible for the source.\n    source_type: Generic category used to evaluate and group the source.\n    published_at: Publication date or datetime normalized to UTC, or None when unavailable.\n    accessed_at: Retrieval date or datetime normalized to UTC.\n    url: Canonical HTTPS URL for the source.\n    is_verified: Whether the application verified the source attribution."
+        "description": "A source referenced by a returned AI-generated response.\n\nAttributes:\n    id: Stable source identifier, unique within the containing API response.\n    title: Human-readable title of the source or document.\n    publisher: Publisher or organization responsible for the source.\n    source_type: Generic category used to evaluate and group the source.\n    published_at: Publication date or datetime normalized to UTC, or None when unavailable.\n    accessed_at: Retrieval date or datetime normalized to UTC.\n    url: Canonical HTTPS URL for the source.\n    is_verified: Whether attribution of this source to the analysis is verified."
       },
       "RootResponse": {
         "properties": {
@@ -10006,7 +10006,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -10016,7 +10016,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -10357,7 +10357,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -10367,7 +10367,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -10403,7 +10403,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -10413,7 +10413,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -10896,7 +10896,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -10906,7 +10906,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -11289,7 +11289,7 @@
                 "type": "null"
               }
             ],
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -11299,7 +11299,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -11385,7 +11385,7 @@
           },
           "market_snapshot": {
             "$ref": "#/components/schemas/TickerMarketSnapshot",
-            "description": "Verified deterministic market and historical baseline."
+            "description": "Market and historical baseline."
           },
           "holding_snapshot": {
             "anyOf": [
@@ -11396,7 +11396,7 @@
                 "type": "null"
               }
             ],
-            "description": "Deterministic valuation of the optional supplied holding."
+            "description": "Valuation of the optional supplied holding."
           },
           "research": {
             "$ref": "#/components/schemas/TickerResearch",
@@ -11457,7 +11457,7 @@
             "maxItems": 12,
             "minItems": 1,
             "title": "References",
-            "description": "Canonical registry of sources cited by the analysis, in application-supplied order."
+            "description": "Sources cited by the analysis."
           }
         },
         "additionalProperties": false,
@@ -11608,7 +11608,7 @@
           "break_even_price"
         ],
         "title": "TickerHoldingSnapshot",
-        "description": "Deterministic valuation of an optional current holding.\n\nCost basis, market value, unrealized profit or loss, return percentage, and\nbreak-even price must match the supplied share count and prices."
+        "description": "Valuation of an optional current holding.\n\nCost basis, market value, unrealized profit or loss, return percentage, and\nbreak-even price must match the supplied share count and prices."
       },
       "TickerMarketSnapshot": {
         "properties": {
@@ -12108,7 +12108,7 @@
             "type": "string",
             "format": "date",
             "title": "Period End",
-            "description": "Application-calculated end date validated against the analysis market snapshot."
+            "description": "End date of the forecast period."
           },
           "assessment_status": {
             "type": "string",
@@ -12129,7 +12129,7 @@
               "InsufficientData"
             ],
             "title": "Direction",
-            "description": "Application-calculated direction validated against the price range and market snapshot."
+            "description": "Expected price direction relative to the market snapshot."
           },
           "expected_price_min": {
             "anyOf": [
@@ -12268,7 +12268,7 @@
           "reference_ids"
         ],
         "title": "TickerPriceForecast",
-        "description": "Validated price-range forecast for one fixed horizon.\n\nHorizon baselines are 7, 14, 30, and 90 calendar days for OneWeek,\nTwoWeeks, OneMonth, and ThreeMonths. Forecast assessments contain ordered\nprice and return ranges; insufficient-data assessments contain no ranges\nand identify their data gaps. The containing TickerAnalysis validates each\nperiod end, return range, and direction against its market snapshot."
+        "description": "Price-range forecast for one fixed horizon.\n\nHorizon baselines are 7, 14, 30, and 90 calendar days for OneWeek,\nTwoWeeks, OneMonth, and ThreeMonths. Forecast assessments contain ordered\nprice and return ranges; insufficient-data assessments contain no ranges\nand identify their data gaps."
       },
       "TickerPriceRange": {
         "properties": {
@@ -12715,7 +12715,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -12756,7 +12756,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -12766,7 +12766,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",
@@ -12802,7 +12802,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "$ref": "#/components/schemas/AsyncTaskInfo",
@@ -12978,7 +12978,7 @@
               }
             ],
             "title": "Data",
-            "description": "Endpoint result payload, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
           },
           "extra": {
             "anyOf": [
@@ -12988,7 +12988,7 @@
               }
             ],
             "title": "Extra",
-            "description": "Optional endpoint-specific metadata, omitted by null-excluding endpoints when unavailable."
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
           }
         },
         "type": "object",

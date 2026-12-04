@@ -44,7 +44,7 @@ def normalize_canonical_ticker(value: object) -> object:
 
 
 class PortfolioBudget(BaseModel):
-    """Supplied or application-inferred new money available for portfolio actions.
+    """Supplied or inferred new money available for portfolio actions.
 
     ``NotProvided`` carries no budget details. ``Total`` requires a supplied
     amount, currency, and source text without a frequency. ``Recurring``
@@ -58,7 +58,7 @@ class PortfolioBudget(BaseModel):
         description="Whether no budget is available, or new money is a total amount or recurring contribution."
     )
     is_inferred: bool = Field(
-        description="Whether the application inferred the recurring next-iteration budget from current holdings."
+        description="Whether the recurring next-iteration budget is inferred from current holdings rather than supplied."
     )
     amount: float | None = Field(
         gt=0,
@@ -76,7 +76,7 @@ class PortfolioBudget(BaseModel):
     source_text: str | None = Field(
         min_length=1,
         max_length=500,
-        description="Exact investor-theme excerpt or deterministic explanation of an inferred budget.",
+        description="Investor-theme excerpt or explanation of an inferred budget.",
     )
 
     @model_validator(mode="after")
@@ -167,11 +167,9 @@ class PortfolioHolding(BaseModel):
 
 
 class PortfolioVerifiedHolding(BaseModel):
-    """A portfolio position whose service-verified values are supplied by the caller.
+    """A verified portfolio position with valuation and allocation details.
 
-    The model validates field contracts but does not recompute valuation,
-    allocation, drift, or profit-and-loss fields. Its normalized exchange must
-    match the canonical ticker prefix.
+    The exchange matches the canonical ticker prefix.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -218,13 +216,13 @@ class PortfolioVerifiedHolding(BaseModel):
     market_value: float = Field(
         gt=0,
         allow_inf_nan=False,
-        description="Service-verified current market value supplied for the holding.",
+        description="Current market value of the holding.",
     )
     current_allocation: float = Field(
         gt=0,
         le=1,
         allow_inf_nan=False,
-        description="Service-verified current portfolio weight supplied from greater than zero through one.",
+        description="Current portfolio weight, greater than zero and at most one.",
     )
     target_allocation: float | None = Field(
         ge=0,
@@ -236,11 +234,11 @@ class PortfolioVerifiedHolding(BaseModel):
         ge=-1,
         le=1,
         allow_inf_nan=False,
-        description="Service-verified supplied allocation drift, or null without a target.",
+        description="Allocation drift, or null without a target.",
     )
     unrealized_profit_loss: float | None = Field(
         allow_inf_nan=False,
-        description="Service-verified supplied unrealized profit or loss, or null when unavailable.",
+        description="Unrealized profit or loss, or null when unavailable.",
     )
     tags: str | None = Field(
         max_length=MAX_TAGS_LENGTH,
