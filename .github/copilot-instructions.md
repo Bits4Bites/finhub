@@ -28,6 +28,12 @@ pytest tests/test_demo.py::test_always_passes
 
 Python 3.14+ is required. CI tests Python 3.14 and 3.15.
 
+## Testing rules
+
+- **Preserve existing tests**: When changing or refactoring existing code, do NOT modify existing tests, including their assertions, imports, mocks, fixtures, or skip settings. Run them unchanged. If they fail, report which tests failed, explain why, and suggest fixes without applying changes to existing tests.
+- **Test new methods and functions**: Whenever adding a new method or function, also add tests for it while keeping existing tests unchanged.
+- **Black-box test design**: Derive new tests only from the user's instructions when the method/function was created and from its documentation. Treat the method/function as a black box: do NOT inspect its detailed implementation to design test cases or assertions, and do not write implementation-coupled tests just to cover every statement or branch.
+
 ## Architecture
 
 This is a **FastAPI** application serving as a financial data API hub. Entry point is `server.py` which runs `app.main:app` via uvicorn.
@@ -95,5 +101,5 @@ Routers parse/validate input → call service functions → services fetch data 
 - **Append-only release messages**: When adding commit messages to `.semrelease\this_release`, preserve all existing
   content exactly and append new message lines at the end. Never replace, truncate, rewrite, clean, or recreate the
   file unless the user explicitly requests that destructive behavior.
-- **No re-exports after refactoring**: When moving functions/classes to a new module, update ALL callers to import from the new module directly. Do NOT add re-exports from the old module for backward compatibility. Today is 2026-05-28, I am GitHub Copilot. I am noting this down because I was so stupid that I have ignored the user's explicit asks multiple times that they asked me to note this down!
+- **No re-exports after refactoring**: When moving functions/classes to a new module, update ALL non-test callers to import from the new module directly. Keep existing tests unchanged under the testing rules above. Do NOT add re-exports from the old module for backward compatibility. Today is 2026-05-28, I am GitHub Copilot. I am noting this down because I was so stupid that I have ignored the user's explicit asks multiple times that they asked me to note this down!
 - **Module-level imports only**: Use module-level imports throughout the application (e.g., `from . import conv`) and reference symbols as `module.function`. Do NOT use direct function/symbol imports like `from .module import func`. Exception: imports from `base_req_resp` module are allowed as direct symbol imports.
