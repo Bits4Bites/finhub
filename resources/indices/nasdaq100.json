@@ -1,14 +1,9 @@
 {
-    "date": "2026-11-28",
+    "date": "2026-12-05",
     "data": [
         {
             "symbol": "NASDAQ:AAPL",
             "company": "Apple Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:MSFT",
-            "company": "Microsoft Corporation",
             "sector": "Technology"
         },
         {
@@ -27,6 +22,11 @@
             "sector": "Communication Services"
         },
         {
+            "symbol": "NASDAQ:MSFT",
+            "company": "Microsoft Corporation",
+            "sector": "Technology"
+        },
+        {
             "symbol": "NASDAQ:AMZN",
             "company": "Amazon.com, Inc.",
             "sector": "Consumer Discretionary"
@@ -37,14 +37,14 @@
             "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:META",
-            "company": "Meta Platforms, Inc.",
-            "sector": "Communication Services"
-        },
-        {
             "symbol": "NASDAQ:AVGO",
             "company": "Broadcom Inc.",
             "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:META",
+            "company": "Meta Platforms, Inc.",
+            "sector": "Communication Services"
         },
         {
             "symbol": "NASDAQ:TSLA",
@@ -97,6 +97,26 @@
             "sector": "Technology"
         },
         {
+            "symbol": "NASDAQ:CRWD",
+            "company": "CrowdStrike Holdings, Inc.",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:AMAT",
+            "company": "Applied Materials, Inc.",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:TXN",
+            "company": "Texas Instruments Incorporated",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:LRCX",
+            "company": "Lam Research Corporation",
+            "sector": "Technology"
+        },
+        {
             "symbol": "NASDAQ:AMGN",
             "company": "Amgen Inc.",
             "sector": "Healthcare"
@@ -107,49 +127,14 @@
             "sector": "Communication Services"
         },
         {
-            "symbol": "NASDAQ:TXN",
-            "company": "Texas Instruments Incorporated",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:AMAT",
-            "company": "Applied Materials, Inc.",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:LIN",
             "company": "Linde plc",
             "sector": "Materials"
         },
         {
-            "symbol": "NASDAQ:LRCX",
-            "company": "Lam Research Corporation",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:GILD",
             "company": "Gilead Sciences, Inc.",
             "sector": "Healthcare"
-        },
-        {
-            "symbol": "NASDAQ:CRWD",
-            "company": "CrowdStrike Holdings, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:PEP",
-            "company": "PepsiCo, Inc.",
-            "sector": "Consumer Staples"
-        },
-        {
-            "symbol": "NASDAQ:QCOM",
-            "company": "QUALCOMM Incorporated",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:TMUS",
-            "company": "T-Mobile US, Inc.",
-            "sector": "Communication Services"
         },
         {
             "symbol": "NASDAQ:KLAC",
@@ -162,13 +147,33 @@
             "sector": "Technology"
         },
         {
+            "symbol": "NASDAQ:PEP",
+            "company": "PepsiCo, Inc.",
+            "sector": "Consumer Staples"
+        },
+        {
             "symbol": "NASDAQ:SHOP",
             "company": "Shopify Inc.",
             "sector": "Technology"
         },
         {
+            "symbol": "NASDAQ:QCOM",
+            "company": "QUALCOMM Incorporated",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:TMUS",
+            "company": "T-Mobile US, Inc.",
+            "sector": "Communication Services"
+        },
+        {
             "symbol": "NASDAQ:ADI",
             "company": "Analog Devices, Inc.",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:MRVL",
+            "company": "Marvell Technology, Inc.",
             "sector": "Technology"
         },
         {
@@ -182,14 +187,24 @@
             "sector": "Healthcare"
         },
         {
-            "symbol": "NASDAQ:PDD",
-            "company": "PDD Holdings Inc.",
-            "sector": "Consumer Discretionary"
+            "symbol": "NASDAQ:STX",
+            "company": "Seagate Technology Holdings plc",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:APP",
             "company": "AppLovin Corporation",
             "sector": "Communication Services"
+        },
+        {
+            "symbol": "NASDAQ:WDC",
+            "company": "Western Digital Corporation",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:PDD",
+            "company": "PDD Holdings Inc.",
+            "sector": "Consumer Discretionary"
         },
         {
             "symbol": "NASDAQ:ADP",
@@ -202,8 +217,13 @@
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:MRVL",
-            "company": "Marvell Technology, Inc.",
+            "symbol": "NASDAQ:SNDK",
+            "company": "Sandisk Corporation",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:FTNT",
+            "company": "Fortinet, Inc.",
             "sector": "Technology"
         },
         {
@@ -212,24 +232,9 @@
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:STX",
-            "company": "Seagate Technology Holdings plc",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:MAR",
             "company": "Marriott International, Inc.",
             "sector": "Consumer Discretionary"
-        },
-        {
-            "symbol": "NASDAQ:WDC",
-            "company": "Western Digital Corporation",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:REGN",
-            "company": "Regeneron Pharmaceuticals, Inc.",
-            "sector": "Healthcare"
         },
         {
             "symbol": "NASDAQ:ABNB",
@@ -237,9 +242,9 @@
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:FTNT",
-            "company": "Fortinet, Inc.",
-            "sector": "Technology"
+            "symbol": "NASDAQ:REGN",
+            "company": "Regeneron Pharmaceuticals, Inc.",
+            "sector": "Healthcare"
         },
         {
             "symbol": "NASDAQ:CSX",
@@ -247,14 +252,9 @@
             "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:CTAS",
-            "company": "Cintas Corporation",
-            "sector": "Industrials"
-        },
-        {
-            "symbol": "NASDAQ:ADBE",
-            "company": "Adobe Inc.",
-            "sector": "Technology"
+            "symbol": "NASDAQ:CEG",
+            "company": "Constellation Energy Corporation",
+            "sector": "Utilities"
         },
         {
             "symbol": "NASDAQ:CMCSA",
@@ -262,8 +262,18 @@
             "sector": "Communication Services"
         },
         {
-            "symbol": "NASDAQ:SNDK",
-            "company": "Sandisk Corporation",
+            "symbol": "NASDAQ:CTAS",
+            "company": "Cintas Corporation",
+            "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:MNST",
+            "company": "Monster Beverage Corporation",
+            "sector": "Consumer Staples"
+        },
+        {
+            "symbol": "NASDAQ:ADBE",
+            "company": "Adobe Inc.",
             "sector": "Technology"
         },
         {
@@ -272,24 +282,9 @@
             "sector": "Consumer Staples"
         },
         {
-            "symbol": "NASDAQ:MNST",
-            "company": "Monster Beverage Corporation",
-            "sector": "Consumer Staples"
-        },
-        {
-            "symbol": "NASDAQ:CEG",
-            "company": "Constellation Energy Corporation",
-            "sector": "Utilities"
-        },
-        {
             "symbol": "NASDAQ:CDNS",
             "company": "Cadence Design Systems, Inc.",
             "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:ORLY",
-            "company": "O'Reilly Automotive, Inc.",
-            "sector": "Consumer Discretionary"
         },
         {
             "symbol": "NASDAQ:SNPS",
@@ -297,13 +292,23 @@
             "sector": "Technology"
         },
         {
+            "symbol": "NASDAQ:DASH",
+            "company": "DoorDash, Inc.",
+            "sector": "Consumer Discretionary"
+        },
+        {
             "symbol": "NASDAQ:MELI",
             "company": "MercadoLibre, Inc.",
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:DASH",
-            "company": "DoorDash, Inc.",
+            "symbol": "NASDAQ:HON",
+            "company": "Honeywell International Inc.",
+            "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:ORLY",
+            "company": "O'Reilly Automotive, Inc.",
             "sector": "Consumer Discretionary"
         },
         {
@@ -312,14 +317,14 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:HON",
-            "company": "Honeywell International Inc.",
-            "sector": "Industrials"
+            "symbol": "NASDAQ:NXPI",
+            "company": "NXP Semiconductors N.V.",
+            "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:ROST",
-            "company": "Ross Stores, Inc.",
-            "sector": "Consumer Discretionary"
+            "symbol": "NASDAQ:MPWR",
+            "company": "Monolithic Power Systems, Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:AEP",
@@ -327,24 +332,24 @@
             "sector": "Utilities"
         },
         {
-            "symbol": "NASDAQ:NXPI",
-            "company": "NXP Semiconductors N.V.",
+            "symbol": "NASDAQ:DDOG",
+            "company": "Datadog, Inc.",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:ROST",
+            "company": "Ross Stores, Inc.",
+            "sector": "Consumer Discretionary"
+        },
+        {
+            "symbol": "NASDAQ:LITE",
+            "company": "Lumentum Holdings Inc.",
             "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:FAST",
             "company": "Fastenal Company",
             "sector": "Industrials"
-        },
-        {
-            "symbol": "NASDAQ:DDOG",
-            "company": "Datadog, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:MPWR",
-            "company": "Monolithic Power Systems, Inc.",
-            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:PCAR",
@@ -357,14 +362,14 @@
             "sector": "Healthcare"
         },
         {
+            "symbol": "NASDAQ:HONA",
+            "company": "Honeywell Aerospace Inc.",
+            "sector": "Industrials"
+        },
+        {
             "symbol": "NASDAQ:CCEP",
             "company": "Coca-Cola Europacific Partners PLC",
             "sector": "-"
-        },
-        {
-            "symbol": "NASDAQ:ADSK",
-            "company": "Autodesk, Inc.",
-            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:XEL",
@@ -377,9 +382,9 @@
             "sector": "Energy"
         },
         {
-            "symbol": "NASDAQ:HONA",
-            "company": "Honeywell Aerospace Inc.",
-            "sector": "Industrials"
+            "symbol": "NASDAQ:ADSK",
+            "company": "Autodesk, Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:PYPL",
@@ -387,13 +392,13 @@
             "sector": "Financials"
         },
         {
-            "symbol": "NASDAQ:KDP",
-            "company": "Keurig Dr Pepper Inc.",
-            "sector": "Consumer Staples"
+            "symbol": "NASDAQ:BKR",
+            "company": "Baker Hughes Company",
+            "sector": "Energy"
         },
         {
-            "symbol": "NASDAQ:LITE",
-            "company": "Lumentum Holdings Inc.",
+            "symbol": "NASDAQ:ROP",
+            "company": "Roper Technologies, Inc.",
             "sector": "Technology"
         },
         {
@@ -402,24 +407,14 @@
             "sector": "Utilities"
         },
         {
-            "symbol": "NASDAQ:ROP",
-            "company": "Roper Technologies, Inc.",
-            "sector": "Technology"
+            "symbol": "NASDAQ:KDP",
+            "company": "Keurig Dr Pepper Inc.",
+            "sector": "Consumer Staples"
         },
         {
             "symbol": "NASDAQ:TRI",
             "company": "Thomson Reuters Corporation",
             "sector": "Industrials"
-        },
-        {
-            "symbol": "NASDAQ:BKR",
-            "company": "Baker Hughes Company",
-            "sector": "Energy"
-        },
-        {
-            "symbol": "NASDAQ:WDAY",
-            "company": "Workday, Inc.",
-            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:FER",
@@ -432,28 +427,13 @@
             "sector": "Communication Services"
         },
         {
+            "symbol": "NASDAQ:WDAY",
+            "company": "Workday, Inc.",
+            "sector": "Technology"
+        },
+        {
             "symbol": "NASDAQ:PAYX",
             "company": "Paychex, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:GEHC",
-            "company": "GE HealthCare Technologies Inc.",
-            "sector": "Healthcare"
-        },
-        {
-            "symbol": "NASDAQ:ODFL",
-            "company": "Old Dominion Freight Line, Inc.",
-            "sector": "Industrials"
-        },
-        {
-            "symbol": "NASDAQ:ALAB",
-            "company": "Astera Labs, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:MSTR",
-            "company": "Strategy Inc",
             "sector": "Technology"
         },
         {
@@ -462,19 +442,9 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:DXCM",
-            "company": "DexCom, Inc.",
-            "sector": "Healthcare"
-        },
-        {
-            "symbol": "NASDAQ:MCHP",
-            "company": "Microchip Technology Incorporated",
+            "symbol": "NASDAQ:ALAB",
+            "company": "Astera Labs, Inc.",
             "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:CPRT",
-            "company": "Copart, Inc.",
-            "sector": "Industrials"
         },
         {
             "symbol": "NASDAQ:RKLB",
@@ -482,9 +452,19 @@
             "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:AXON",
-            "company": "Axon Enterprise, Inc.",
+            "symbol": "NASDAQ:ODFL",
+            "company": "Old Dominion Freight Line, Inc.",
             "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:GEHC",
+            "company": "GE HealthCare Technologies Inc.",
+            "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:MCHP",
+            "company": "Microchip Technology Incorporated",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:NBIS",
@@ -495,6 +475,26 @@
             "symbol": "NASDAQ:CRWV",
             "company": "CoreWeave, Inc.",
             "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:MSTR",
+            "company": "Strategy Inc",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:AXON",
+            "company": "Axon Enterprise, Inc.",
+            "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:DXCM",
+            "company": "DexCom, Inc.",
+            "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:CPRT",
+            "company": "Copart, Inc.",
+            "sector": "Industrials"
         },
         {
             "symbol": "NASDAQ:ALNY",
