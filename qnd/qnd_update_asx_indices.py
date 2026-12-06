@@ -4,9 +4,37 @@
 import asyncio
 import json
 from datetime import datetime
+from time import perf_counter
+
+import yfinance as yf
 
 from app.services import crawler_core as crawler_core_service
 
+
+cache: dict[str, dict] = {}
+
+
+async def populate_sector_and_market_cap(data_obj: list[dict]) -> list[dict]:
+    count = 0
+    for row in data_obj:
+        symbol = row.get("symbol") or ""
+        if symbol:
+            exchange, code = symbol.split(":")
+            yf_symbol = f"{code}.AX"
+            info = cache.get(yf_symbol)
+            if info is None:
+                try:
+                    ticker = yf.Ticker(yf_symbol)
+                    info = ticker.info
+                    cache[yf_symbol] = info
+                    count += 1
+                except Exception as e:
+                    print(f"Error fetching data for {yf_symbol}: {e}")
+            if info:
+                row["sector"] = info.get("sector", "")
+                row["market_cap"] = info.get("marketCap", 0)
+    print(f"Fetched fresh data for {count} symbols from Yahoo Finance.")
+    return data_obj
 
 async def update_asx_index(index: str, num_check: int):
     # url = "https://www.dividenddates.com.au/asx-300-list/
@@ -59,7 +87,10 @@ async def update_asx_index(index: str, num_check: int):
     data["symbol"] = data["symbol"].apply(lambda x: f"ASX:{x.upper().strip()}")
     timestamp = datetime.now().strftime("%Y-%m-%d")
     data_obj = data.to_dict(orient="records")
-    # data.to_json(to_file, orient="records")
+    start = perf_counter()
+    await populate_sector_and_market_cap(data_obj)
+    end = perf_counter()
+    print(f"populate_sector_and_market_cap took {end - start:.2f} seconds")
     final_obj = {
         "date": timestamp,
         "data": data_obj,
