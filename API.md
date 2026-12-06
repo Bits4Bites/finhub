@@ -87,6 +87,21 @@ and must be one of the supported values.
 |------------|------|----------|-----------------------------------------------------------------------------------------------------------------------------------------|
 | `index_id` | path | Yes      | Supported values: `ASX20`, `ASX50`, `ASX100`, `ASX200`, `ASX300`, `NASDAQ100`, `SP500`, `SP400`, `SP600`, `HNX30`, `VN30`, and `VN100`. |
 
+**Response:** An `application/json` snapshot object, returned directly without a FinHub
+response envelope or `status`/`message` fields.
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `date` | string | Snapshot date in `YYYY-MM-DD` form, not a live quote timestamp. |
+| `data` | array of objects | Constituents in published order, not a dictionary keyed by ticker. Empty snapshots contain `[]`. |
+| `data[].symbol` | string | Published uppercase `EXCHANGE:CODE` identifier, such as `ASX:CBA`, `NASDAQ:AAPL`, or `HOSE:VIC`. |
+| `data[].company` | string | Company or issuer name. |
+| `data[].sector` | string, optional | Sector or industry label; provided in ASX/US snapshots. |
+| `data[].market_cap` | integer, optional | Market capitalization; provided in `HNX30`, `VN30`, and `VN100` snapshots in Vietnamese dong (VND). |
+
+Optional fields that are not published are omitted, not filled with default values.
+This is constituent membership data, not index prices or performance.
+
 **Example:**
 
 ```bash
