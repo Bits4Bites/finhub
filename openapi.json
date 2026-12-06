@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "FinHub API",
-    "description": "A developer-first financial API hub for stock market data.\n\n## Ticker and symbol inputs\n\nStock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or\n`EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults\nto a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix\nfor non-US stocks. Use Yahoo Finance symbols for the raw provider debug endpoint.\n\n## Response format\n\nAPI results are normally returned with HTTP 200 in a JSON envelope containing\n`status` and `message`. Clients must inspect both fields for the detailed\napplication result; HTTP 200 alone does not indicate application success.\nWhen an endpoint returns a result payload, it is wrapped in `data`. Optional\nendpoint-specific metadata, including background-task state, appears in `extra`.\nUnavailable optional fields may be omitted.\n\nAsync operations can return HTTP 202 while running. Authentication errors,\ninvalid requests, unavailable results, and unexpected errors can use non-200\nHTTP statuses. Some validation errors use a `detail` body. Redirects use HTTP 307.\n`GET /market/index/{index_id}` returns\nraw index JSON without the response envelope.\n\n## Background tasks\n\nUse the matching start and poll APIs with the returned opaque task ID. Task\nstate appears in `extra`, and completed result payloads appear in `data`.\nRunning tasks use HTTP 202. Equivalent requests may reuse an existing task.\nTask state and results expire after one hour; an unavailable task ID returns\nHTTP 404. Submit a new start request when a task is no longer available.\n",
+    "description": "A developer-first financial API hub for stock market data.\n\n## Ticker and symbol inputs\n\nStock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or\n`EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults\nto a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix\nfor non-US stocks.\n\n## Response format\n\nAPI results are normally returned with HTTP 200 in a JSON envelope containing\n`status` and `message`. Clients must inspect both fields for the detailed\napplication result; HTTP 200 alone does not indicate application success.\nWhen an endpoint returns a result payload, it is wrapped in `data`. Optional\nendpoint-specific metadata, including background-task state, appears in `extra`.\nUnavailable optional fields may be omitted.\n\nAsync operations can return HTTP 202 while running. Authentication errors,\ninvalid requests, unavailable results, and unexpected errors can use non-200\nHTTP statuses. Some validation errors use a `detail` body. Redirects use HTTP 307.\n`GET /market/index/{index_id}` returns\nraw index JSON without the response envelope.\n\n## Background tasks\n\nUse the matching start and poll APIs with the returned opaque task ID. Task\nstate appears in `extra`, and completed result payloads appear in `data`.\nRunning tasks use HTTP 202. Equivalent requests may reuse an existing task.\nTask state and results expire after one hour; an unavailable task ID returns\nHTTP 404. Submit a new start request when a task is no longer available.\n",
     "contact": {
       "name": "Thanh Nguyen",
       "url": "https://github.com/btnguyen2k/",
@@ -3424,87 +3424,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StockQuoteAtDateResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "The API key is missing or invalid.",
-            "content": {
-              "application/json": {
-                "example": {
-                  "status": 401,
-                  "message": "Invalid or missing API key"
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Request validation failed.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/HTTPValidationError"
-                    },
-                    {
-                      "$ref": "#/components/schemas/BaseResponse"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "An unexpected error occurred.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/stocks/{symbol}/info_debug": {
-      "get": {
-        "tags": [
-          "stocks"
-        ],
-        "summary": "Get Symbol Info Debug",
-        "description": "Return raw provider metadata for debugging a symbol lookup.\n\nArgs:\n    symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and\n        uppercased before lookup.\n\nReturns:\n    An HTTP 200 response envelope with application status 200 and the raw\n    metadata object. An empty object is preserved; a null result omits\n    ``data``.\n\nNotes:\n    Provider and response-serialization failures surface as HTTP 500 error\n    responses.",
-        "operationId": "get_symbol_info_debug_stocks__symbol__info_debug_get",
-        "security": [
-          {
-            "APIKeyHeader": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "symbol",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "The stock symbol to inspect, accepting YF format or EXCHANGE:CODE format.",
-              "title": "Symbol"
-            },
-            "description": "The stock symbol to inspect, accepting YF format or EXCHANGE:CODE format."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
                 }
               }
             }

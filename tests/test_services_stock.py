@@ -197,7 +197,6 @@ def test_resolve_symbol_defaults_country_and_rejects_unusable_prices():
     "service_call",
     [
         lambda: stock.resolve_symbol("AAPL"),
-        lambda: stock.get_symbol_info_raw("AAPL"),
         lambda: stock.get_symbol_info("AAPL"),
         lambda: stock.get_symbol_overview("AAPL"),
         lambda: stock.get_stock_quote_at_date("AAPL", "2026-01-01"),
@@ -216,7 +215,6 @@ def test_single_symbol_provider_failures_propagate(service_call):
     "service_call",
     [
         lambda: stock.resolve_symbol("AAPL"),
-        lambda: stock.get_symbol_info_raw("AAPL"),
         lambda: stock.get_symbol_info("AAPL"),
         lambda: stock.get_symbol_overview("AAPL"),
         lambda: stock.get_stock_quote_at_date("AAPL", "2026-01-01"),
@@ -269,28 +267,6 @@ def test_history_provider_failures_propagate(service_call):
 
     with _ticker_patch({"AAPL": ticker}), pytest.raises(RuntimeError):
         service_call()
-
-
-def test_get_symbol_info_raw_normalizes_field_names_and_preserves_values():
-    info = {
-        "longName": "Apple Inc.",
-        "marketCap": 3_000_000_000_000,
-        "already_snake": "unchanged",
-    }
-
-    with _ticker_patch({"AAPL": FakeTicker(info)}):
-        result = stock.get_symbol_info_raw("AAPL")
-
-    assert result == {
-        "long_name": "Apple Inc.",
-        "market_cap": 3_000_000_000_000,
-        "already_snake": "unchanged",
-    }
-
-
-def test_get_symbol_info_raw_returns_empty_provider_metadata():
-    with _ticker_patch({"UNKNOWN": FakeTicker({})}):
-        assert stock.get_symbol_info_raw("UNKNOWN") == {}
 
 
 @pytest.mark.parametrize(

@@ -388,16 +388,6 @@ internal static class ContractMappings
         ),
         new(
             "GET",
-            "/stocks/{symbol}/info_debug",
-            null,
-            null,
-            false,
-            typeof(GetSymbolInfoDebugResponse),
-            "BaseResponse",
-            ResponseEnvelopeKind.Synchronous
-        ),
-        new(
-            "GET",
             "/stocks/index/{index}/companies",
             null,
             null,

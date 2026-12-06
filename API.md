@@ -7,7 +7,6 @@ Base URL: `http://localhost:8000`
 Ticker and symbol lookup inputs accept **Yahoo Finance** format (e.g. `CBA.AX`) or
 **`EXCHANGE:CODE`** format (e.g. `NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults to a
 **US stock symbol**. Use an exchange prefix or Yahoo Finance market suffix for non-US stocks.
-Use Yahoo Finance symbols for the raw provider debug endpoint (`/stocks/{symbol}/info_debug`).
 
 ## Response format
 
@@ -202,16 +201,6 @@ Get stock quote at a specific date.
 ```bash
 curl 'http://localhost:8000/stocks/AAPL/quote_at/2026-04-01'
 ```
-
----
-
-### `GET /stocks/{symbol}/info_debug`
-
-Get raw detailed information for a ticker symbol (debug mode).
-
-| Parameter | Type | Required | Description   |
-|-----------|------|----------|---------------|
-| `symbol`  | path | Yes      | Stock symbol. |
 
 ---
 

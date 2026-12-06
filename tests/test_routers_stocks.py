@@ -106,14 +106,17 @@ def test_quotes_reject_missing_or_empty_symbol_entries(symbols):
         ("info", "get_symbol_info", models_stocks.SymbolInfo),
     ],
 )
-def test_symbol_details_normalize_the_path_symbol_and_return_provider_data(
+def test_symbol_details_delegate_symbol_normalization_and_return_service_data(
     monkeypatch,
     path_suffix,
     service_name,
     model_type,
 ):
+    requested_symbols = []
+
     def fake_lookup(symbol):
-        return model_type(_stock_ticker(symbol))
+        requested_symbols.append(symbol)
+        return model_type(_stock_ticker("CBA.AX"))
 
     monkeypatch.setattr(stocks.stocks_service, service_name, fake_lookup)
 
@@ -121,18 +124,19 @@ def test_symbol_details_normalize_the_path_symbol_and_return_provider_data(
 
     assert response.status_code == 200
     assert response.json()["data"]["short_name"] == "CBA.AX"
+    assert requested_symbols == [" cba.ax "]
 
 
 @pytest.mark.parametrize(
-    ("symbol", "expected_symbol"),
+    "symbol",
     [
-        (" hose:vcb ", "HOSE:VCB"),
-        (" hnx:shs ", "HNX:SHS"),
-        (" upcom:acv ", "UPCOM:ACV"),
-        (" vcb.vn ", "VCB.VN"),
+        " hose:vcb ",
+        " hnx:shs ",
+        " upcom:acv ",
+        " vcb.vn ",
     ],
 )
-def test_vietnam_overviews_use_vietnam_service_with_normalized_symbol(monkeypatch, symbol, expected_symbol):
+def test_vietnam_overviews_delegate_symbol_normalization_to_vietnam_service(monkeypatch, symbol):
     requested_symbols = []
 
     def fake_lookup(symbol):
@@ -151,7 +155,7 @@ def test_vietnam_overviews_use_vietnam_service_with_normalized_symbol(monkeypatc
     assert response.status_code == 200
     assert response.json()["status"] == 404
     assert "data" not in response.json()
-    assert requested_symbols == [expected_symbol]
+    assert requested_symbols == [symbol]
 
 
 @pytest.mark.parametrize(
@@ -171,17 +175,21 @@ def test_missing_symbol_details_use_application_level_404(monkeypatch, path_suff
     assert "data" not in response.json()
 
 
-def test_quote_at_date_normalizes_inputs_and_returns_the_selected_observation(monkeypatch):
+def test_quote_at_date_delegates_symbol_normalization_and_returns_the_selected_observation(monkeypatch):
+    requested_quotes = []
+
     def fake_quote(symbol, date_str):
-        return _history_point(symbol, 105.0, f"{symbol}|{date_str}")
+        requested_quotes.append((symbol, date_str))
+        return _history_point("CBA.AX", 105.0, "2025-01-15 00:00:00")
 
     monkeypatch.setattr(stocks.stocks_service, "get_stock_quote_at_date", fake_quote)
 
     response = client.get("/stocks/cba.ax/quote_at/2025-01-15")
 
     assert response.status_code == 200
-    assert response.json()["data"]["timestamp_str"] == "CBA.AX|2025-01-15"
+    assert response.json()["data"]["timestamp_str"] == "2025-01-15 00:00:00"
     assert response.json()["data"]["close"] == 105.0
+    assert requested_quotes == [("cba.ax", "2025-01-15")]
 
 
 @pytest.mark.parametrize(
@@ -258,9 +266,12 @@ def test_quote_at_date_uses_the_inclusive_preceding_fourteen_day_window(
 
 
 @pytest.mark.parametrize(("days", "expected_days"), [(None, 100), (30, 30), (0, 100), (-7, 100)])
-def test_history_normalizes_symbol_and_documented_day_defaults(monkeypatch, days, expected_days):
+def test_history_delegates_symbol_normalization_and_applies_documented_day_defaults(monkeypatch, days, expected_days):
+    requested_histories = []
+
     def fake_history(symbol, requested_days):
-        return [_history_point(symbol, float(requested_days))]
+        requested_histories.append((symbol, requested_days))
+        return [_history_point("CBA.AX", 105.0, "2025-01-01 00:00:00")]
 
     monkeypatch.setattr(stocks.stocks_service, "get_symbol_history", fake_history)
     params = {} if days is None else {"days": days}
@@ -268,8 +279,9 @@ def test_history_normalizes_symbol_and_documented_day_defaults(monkeypatch, days
     response = client.get("/stocks/cba.ax/history", params=params)
 
     assert response.status_code == 200
-    assert response.json()["data"][0]["timestamp_str"] == "CBA.AX"
-    assert response.json()["data"][0]["close"] == expected_days
+    assert response.json()["data"][0]["timestamp_str"] == "2025-01-01 00:00:00"
+    assert response.json()["data"][0]["close"] == 105.0
+    assert requested_histories == [("cba.ax", expected_days)]
 
 
 @pytest.mark.parametrize(("provider_value", "has_data"), [([], True), (None, False)])
@@ -334,21 +346,10 @@ def test_unknown_or_empty_index_returns_an_empty_company_list(monkeypatch, load_
     assert response.json()["data"] == []
 
 
-@pytest.mark.parametrize("provider_value", [{"long_name": "Apple Inc."}, {}, None])
-def test_info_debug_preserves_raw_provider_outcomes(monkeypatch, provider_value):
-    monkeypatch.setattr(
-        stocks.stocks_service,
-        "get_symbol_info_raw",
-        lambda symbol: {**provider_value, "requested_symbol": symbol} if isinstance(provider_value, dict) else None,
-    )
-
+def test_removed_info_debug_endpoint_returns_http_404():
     response = client.get("/stocks/aapl/info_debug")
 
-    assert response.status_code == 200
-    if provider_value is None:
-        assert "data" not in response.json()
-    else:
-        assert response.json()["data"]["requested_symbol"] == "AAPL"
+    assert response.status_code == 404
 
 
 @pytest.mark.parametrize(
@@ -359,7 +360,6 @@ def test_info_debug_preserves_raw_provider_outcomes(monkeypatch, provider_value)
         ("get_symbol_info", "/stocks/AAPL/info", None),
         ("get_symbol_history", "/stocks/AAPL/history", None),
         ("get_stock_quote_at_date", "/stocks/AAPL/quote_at/2025-01-15", None),
-        ("get_symbol_info_raw", "/stocks/AAPL/info_debug", None),
     ],
 )
 def test_stock_provider_failures_return_public_500_envelopes(monkeypatch, target, path, params):

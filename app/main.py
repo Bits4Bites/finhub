@@ -90,7 +90,7 @@ app = FastAPI(
 Stock lookup and analysis inputs accept Yahoo Finance format (`CBA.AX`) or
 `EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE`, such as `AAPL`, defaults
 to a US stock symbol. Use an exchange prefix or Yahoo Finance market suffix
-for non-US stocks. Use Yahoo Finance symbols for the raw provider debug endpoint.
+for non-US stocks.
 
 ## Response format
 

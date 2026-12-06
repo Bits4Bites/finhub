@@ -6,7 +6,6 @@ This module uses yfinance to fetch AU/US stock market data.
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
 
 import yfinance as yf
 
@@ -66,33 +65,6 @@ def _positive_finite_number(value: object) -> float | None:
         return None
     number = float(value)
     return number if math.isfinite(number) and number > 0 else None
-
-
-def get_symbol_info_raw(symbol: str) -> dict[str, Any]:
-    """Fetch provider metadata using Python-friendly field names.
-
-    Args:
-        symbol: The Yahoo Finance symbol to query.
-
-    Returns:
-        Provider metadata keyed by field name, not by stock symbol. Each
-        uppercase letter in a field name is lowercased and prefixed with an
-        underscore, such as ``regularMarketPrice`` becoming
-        ``regular_market_price``. Existing lowercase letters and underscores
-        are preserved.
-
-    Notes:
-        Metadata values are preserved unchanged. Provider failures propagate.
-    """
-    ticker = yf.Ticker(symbol)
-    info = ticker.info
-    keys = list(info.keys())
-    result = dict[str, Any]()
-    for key in keys:
-        # convert camelCase to snake_case
-        snake_key = "".join(["_" + c.lower() if c.isupper() else c for c in key])
-        result[snake_key] = info[key]
-    return result
 
 
 def get_symbol_info(symbol: str) -> models_stocks.SymbolInfo | None:

@@ -3,62 +3,7 @@
 import logging
 from unittest.mock import patch
 
-import pytest
-
 from app import services
-from app.services import stocks as services_stock
-
-# ===========================================================================
-# Tests for get_symbol_info_raw
-# ===========================================================================
-
-
-class TestGetSymbolInfoRaw:
-    """Tests for get_symbol_info_raw function."""
-
-    @patch("app.services.stocks.yf.Ticker")
-    def test_converts_camel_case_to_snake_case(self, mock_ticker_cls):
-        mock_ticker_cls.return_value.info = {
-            "longName": "Apple Inc.",
-            "marketCap": 3_000_000_000_000,
-            "regularMarketPrice": 195.0,
-        }
-
-        result = services_stock.get_symbol_info_raw("AAPL")
-        assert "long_name" in result
-        assert result["long_name"] == "Apple Inc."
-        assert "market_cap" in result
-        assert "regular_market_price" in result
-
-    @patch("app.services.stocks.yf.Ticker")
-    def test_handles_empty_info(self, mock_ticker_cls):
-        mock_ticker_cls.return_value.info = {}
-        result = services_stock.get_symbol_info_raw("INVALID")
-        assert result == {}
-
-    @patch("app.services.stocks.yf.Ticker")
-    def test_preserves_lowercase_keys(self, mock_ticker_cls):
-        mock_ticker_cls.return_value.info = {"symbol": "AAPL", "exchange": "NMS"}
-        result = services_stock.get_symbol_info_raw("AAPL")
-        assert "symbol" in result
-        assert "exchange" in result
-
-    @patch("app.services.stocks.yf.Ticker")
-    def test_provider_metadata_failure_propagates(self, mock_ticker_cls):
-        failure = RuntimeError("metadata unavailable")
-
-        class FailingTicker:
-            @property
-            def info(self):
-                raise failure
-
-        mock_ticker_cls.return_value = FailingTicker()
-
-        with pytest.raises(RuntimeError) as error_info:
-            services_stock.get_symbol_info_raw("AAPL")
-
-        assert error_info.value is failure
-
 
 # ===========================================================================
 # Tests for read_file_as_single_string

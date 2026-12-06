@@ -195,33 +195,15 @@ def get_symbol_quote_at_date(
             detail="date must be a valid date in YYYY-MM-DD format",
         ) from exc
 
-    quote = stocks_service.get_stock_quote_at_date(symbol.strip().upper(), date_str)
+    # symbol = symbol.strip().upper()
+    quote = (
+        stocks_vn_service.get_stock_quote_at_date(symbol, date_str)
+        if vfutils.is_vn_symbol(symbol)
+        else stocks_service.get_stock_quote_at_date(symbol, date_str)
+    )
     if quote is None:
         return schemas.StockQuoteAtDateResponse(status=404, message="Symbol or quote not found")
     return schemas.StockQuoteAtDateResponse(status=200, message="ok", data=quote)
-
-
-@router.get("/{symbol}/info_debug", response_model=schemas.BaseResponse, response_model_exclude_none=True)
-def get_symbol_info_debug(
-    symbol: str = Path(description="The stock symbol to inspect, accepting YF format or EXCHANGE:CODE format."),
-) -> schemas.BaseResponse:
-    """Return raw provider metadata for debugging a symbol lookup.
-
-    Args:
-        symbol: Yahoo or ``EXCHANGE:CODE`` symbol. It is trimmed and
-            uppercased before lookup.
-
-    Returns:
-        An HTTP 200 response envelope with application status 200 and the raw
-        metadata object. An empty object is preserved; a null result omits
-        ``data``.
-
-    Notes:
-        Provider and response-serialization failures surface as HTTP 500 error
-        responses.
-    """
-    info = stocks_service.get_symbol_info_raw(symbol.strip().upper())
-    return schemas.BaseResponse(status=200, message="ok", data=info)
 
 
 @router.get("/index/{index}/companies", response_model=schemas.IndexCompaniesResponse, response_model_exclude_none=True)

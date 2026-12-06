@@ -76,7 +76,6 @@ GET /stocks/{symbol}/overview
 GET /stocks/{symbol}/info
 GET /stocks/{symbol}/history
 GET /stocks/{symbol}/quote_at/{date_str}
-GET /stocks/{symbol}/info_debug
 GET /stocks/index/{index}/companies
 ```
 
