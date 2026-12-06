@@ -113,7 +113,11 @@ def get_symbol_info(
         status 404 with no ``data`` for an unsupported or missing security.
 
     """
-    info = stocks_service.get_symbol_info(symbol.strip().upper())
+    info = (
+        stocks_vn_service.get_symbol_info(symbol.strip().upper())
+        if vfutils.is_vn_symbol(symbol.strip().upper())
+        else stocks_service.get_symbol_info(symbol.strip().upper())
+    )
     if info is None:
         return schemas.SymbolInfoResponse(status=404, message="Symbol not found")
     return schemas.SymbolInfoResponse(status=200, message="ok", data=info)
