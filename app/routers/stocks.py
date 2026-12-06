@@ -81,7 +81,7 @@ def get_symbol_overview(
         with no ``data`` for an unsupported or missing security.
 
     """
-    symbol = symbol.strip().upper()
+    # symbol = symbol.strip().upper()
     overview = (
         stocks_vn_service.get_symbol_overview(symbol)
         if vfutils.is_vn_symbol(symbol)
@@ -113,10 +113,11 @@ def get_symbol_info(
         status 404 with no ``data`` for an unsupported or missing security.
 
     """
+    # symbol = symbol.strip().upper()
     info = (
-        stocks_vn_service.get_symbol_info(symbol.strip().upper())
-        if vfutils.is_vn_symbol(symbol.strip().upper())
-        else stocks_service.get_symbol_info(symbol.strip().upper())
+        stocks_vn_service.get_symbol_info(symbol)
+        if vfutils.is_vn_symbol(symbol)
+        else stocks_service.get_symbol_info(symbol)
     )
     if info is None:
         return schemas.SymbolInfoResponse(status=404, message="Symbol not found")
@@ -148,7 +149,12 @@ def get_symbol_history(
         ``data``.
     """
     normalized_days = 100 if days <= 0 else days
-    hist = stocks_service.get_symbol_history(symbol.strip().upper(), normalized_days)
+    # symbol = symbol.strip().upper()
+    hist = (
+        stocks_vn_service.get_symbol_history(symbol, normalized_days)
+        if vfutils.is_vn_symbol(symbol)
+        else stocks_service.get_symbol_history(symbol, normalized_days)
+    )
     return schemas.StockHistoryResponse(status=200, message="ok", data=hist)
 
 
