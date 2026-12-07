@@ -103,7 +103,7 @@ def get_index_members(
     country: str = Path(
         description=(
             "Country label for the index, such as AU, US, or VN. "
-            "The index identifier selects the members; this label does not filter results."
+            "This is only a placeholder for now, not used to filter results."
         )
     ),
     index: str = Path(
@@ -117,16 +117,15 @@ def get_index_members(
     """Return member company profiles for a market index.
 
     Args:
-        country: Country label, such as ``AU``, ``US``, or ``VN``. The index
-            identifier determines membership; this label does not filter results.
+        country: Country label, such as ``AU``, ``US``, or ``VN``.
+            This is only a placeholder for now, not used to filter results.
         index: Case-insensitive index identifier; surrounding whitespace is
             ignored. Supported values include
             ASX20, ASX50, ASX100, ASX200, ASX300, NASDAQ100, SP400,
             SP500, SP600, VN30, VN100, and HNX30.
 
     Returns:
-        Member profiles in ``data`` as a list in published order, not a
-        symbol-keyed mapping. Each profile contains:
+        Member profiles in ``data`` as a list. Each profile contains:
         - ``symbol``: Uppercase ``EXCHANGE:CODE`` identifier, for example
           ``ASX:CBA``, ``NASDAQ:AAPL``, or ``HOSE:VCB``.
         - ``name``: Company or issuer name; defaults to the member symbol.
@@ -134,16 +133,10 @@ def get_index_members(
         - ``market_cap``: Integer market capitalization in the reported market
           currency, or 0 when unavailable. No currency code is included.
         - ``country``: The member's country code, such as ``AU``, ``US``, or ``VN``;
-          it is not copied from the requested country label.
+          (Note: it is not copied from the requested country label).
 
         Unsupported or unavailable indexes produce application status
         404 and ``data=[]``. No snapshot date is included.
-
-    Notes:
-        Use country labels such as ``AU-ASX20``, ``US-NASDAQ100``, or ``VN-VN30``
-        in the URL. This is constituent membership data, not live index prices;
-        membership and capitalization may not reflect real-time changes.
-        Capitalization values are not converted to a common currency.
     """
     normalized_index = index.strip().upper()
     members = []
