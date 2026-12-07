@@ -80,6 +80,8 @@ Invalid values return HTTP `422`. An unavailable result or request timeout can r
 
 ### `GET /market/index/{index_id}`
 
+> **Deprecated.** This endpoint remains available for existing clients.
+
 Get a market-index constituent snapshot. No API key is required. The index ID is case-insensitive
 and must be one of the supported values.
 
@@ -220,6 +222,8 @@ curl 'http://localhost:8000/stocks/AAPL/quote_at/2026-04-01'
 ---
 
 ### `GET /stocks/index/{index}/companies`
+
+> **Deprecated.** This endpoint remains available for existing clients.
 
 Get list of companies for a given market index.
 

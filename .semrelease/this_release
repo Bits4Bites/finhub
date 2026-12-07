@@ -4,3 +4,4 @@
 #!VERSION=0.19.0
 - build(deps): update dependencies
 - feat(stocks): support full VN exchanges (HOSE, HNX, UPCOM)
+- feat(stocks/index,market/index): deprecate index constituent endpoints

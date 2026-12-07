@@ -55,6 +55,8 @@ Static market-index snapshots cover:
 GET /market/index/{index_id}
 ```
 
+**Deprecated:** This endpoint remains available for existing clients.
+
 ```csharp
 using System.Text.Json;
 using FinHub.Client.Schemas.MarketIndex;
@@ -78,6 +80,8 @@ GET /stocks/{symbol}/history
 GET /stocks/{symbol}/quote_at/{date_str}
 GET /stocks/index/{index}/companies
 ```
+
+**Deprecated:** `/stocks/index/{index}/companies` remains available for existing clients.
 
 ```csharp
 using System.Text.Json;

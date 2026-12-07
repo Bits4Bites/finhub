@@ -25,6 +25,7 @@ SUPPORTED_INDEX_IDS = frozenset(
 
 @router.get(
     "/index/{index_id}",
+    deprecated=True,
     response_class=Response,
     responses={
         404: {
@@ -42,6 +43,8 @@ def get_market_index(
     ),
 ) -> Response:
     """Return the constituent companies/securities in a market-index snapshot.
+
+    Deprecated: This endpoint remains available for existing clients.
 
     Args:
         index_id: Supported market index identifier, matched case-insensitively.

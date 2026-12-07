@@ -206,11 +206,18 @@ def get_symbol_quote_at_date(
     return schemas.StockQuoteAtDateResponse(status=200, message="ok", data=quote)
 
 
-@router.get("/index/{index}/companies", response_model=schemas.IndexCompaniesResponse, response_model_exclude_none=True)
+@router.get(
+    "/index/{index}/companies",
+    response_model=schemas.IndexCompaniesResponse,
+    response_model_exclude_none=True,
+    deprecated=True,
+)
 def get_index_companies(
     index: str = Path(description="The index to fetch companies for."),
 ) -> schemas.IndexCompaniesResponse:
     """Return available constituents for a market index.
+
+    Deprecated: This endpoint remains available for existing clients.
 
     Args:
         index: Case-insensitive index identifier; surrounding whitespace is
