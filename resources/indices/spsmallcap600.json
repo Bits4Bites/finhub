@@ -1,3020 +1,3623 @@
 {
-    "date": "2026-11-28",
+    "date": "2026-12-07",
     "data": [
         {
             "symbol": "NYSE:AAMI",
             "company": "Acadian Asset Management Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3200902912
         },
         {
             "symbol": "NYSE:AAP",
             "company": "Advance Auto Parts, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2595992064
         },
         {
             "symbol": "NYSE:AAT",
             "company": "American Assets Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1557887616
         },
         {
             "symbol": "NASDAQ:ABCB",
             "company": "Ameris Bancorp",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 5119014912
         },
         {
             "symbol": "NYSE:ABG",
             "company": "Asbury Automotive Group",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3504373504
         },
         {
             "symbol": "NYSE:ABM",
             "company": "ABM Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3260729856
         },
         {
             "symbol": "NYSE:ABR",
             "company": "Arbor Realty Trust",
-            "sector": "Financials"
+            "sector": "Real Estate",
+            "market_cap": 184399248
         },
         {
             "symbol": "NYSE:ACA",
             "company": "Arcosa, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 7324280320
         },
         {
             "symbol": "NASDAQ:ACAD",
             "company": "Acadia Pharmaceuticals",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3088453888
         },
         {
             "symbol": "NASDAQ:ACHC",
             "company": "Acadia Healthcare",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3556905216
         },
         {
             "symbol": "NASDAQ:ACIW",
             "company": "ACI Worldwide",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 4797314560
         },
         {
             "symbol": "NASDAQ:ACLS",
             "company": "Axcelis Technologies, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3261938176
         },
         {
             "symbol": "NASDAQ:ACMR",
             "company": "ACM Research, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2913864448
         },
         {
             "symbol": "NASDAQ:ACT",
             "company": "Enact Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 5986692608
         },
         {
             "symbol": "NASDAQ:ADAM",
             "company": "Adamas Trust, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 439784096
         },
         {
             "symbol": "NASDAQ:ADEA",
             "company": "Adeia, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1723941248
         },
         {
             "symbol": "NYSE:ADIG",
             "company": "ADI Global Distribution",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 749381184
         },
         {
             "symbol": "NASDAQ:ADMA",
             "company": "ADMA Biologics, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2877451520
         },
         {
             "symbol": "NYSE:ADNT",
             "company": "Adient",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1141307264
         },
         {
             "symbol": "NYSE:ADT",
             "company": "ADT Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Industrials",
+            "market_cap": 7263350272
         },
         {
             "symbol": "NASDAQ:ADUS",
             "company": "Addus HomeCare Corp.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2286307840
         },
         {
             "symbol": "NYSE:AEO",
             "company": "American Eagle Outfitters",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3510661376
         },
         {
             "symbol": "NASDAQ:AESI",
             "company": "Atlas Energy Solutions, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 781608640
         },
         {
             "symbol": "NASDAQ:AGNT",
             "company": "eXp World Holdings, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 410137888
         },
         {
             "symbol": "NYSE:AGO",
             "company": "Assured Guaranty Ltd.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3118190848
         },
         {
             "symbol": "NYSE:AGX",
             "company": "Argan, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4351698432
         },
         {
             "symbol": "NASDAQ:AGYS",
             "company": "Agilysys, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3328336128
         },
         {
             "symbol": "NASDAQ:AHCO",
             "company": "AdaptHealth Corp.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1077184896
         },
         {
             "symbol": "NASDAQ:AIN",
             "company": "Albany International Corp.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1950938624
         },
         {
             "symbol": "NYSE:AIR",
             "company": "AAR Corp.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4507781120
         },
         {
             "symbol": "NYSE:AKR",
             "company": "Acadia Realty Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3003993088
         },
         {
             "symbol": "NYSE:ALG",
             "company": "Alamo Group",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1842744448
         },
         {
             "symbol": "NASDAQ:ALGT",
             "company": "Allegiant Travel Company",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2528124416
         },
         {
             "symbol": "NASDAQ:ALHC",
             "company": "Alignment Healthcare, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1381171456
         },
         {
             "symbol": "NASDAQ:ALKS",
             "company": "Alkermes plc",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 8931514368
         },
         {
             "symbol": "NASDAQ:ALRM",
             "company": "Alarm.Com, Inc.",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 3356432128
         },
         {
             "symbol": "NYSE:AMN",
             "company": "Amn Healthcare Services, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1392506496
         },
         {
             "symbol": "NASDAQ:AMPH",
             "company": "Amphstar Pharmaceuticals, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1236485888
         },
         {
             "symbol": "NYSE:AMR",
             "company": "Alpha Metallurgical Resources, Inc.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1762430208
         },
         {
             "symbol": "NASDAQ:AMRX",
             "company": "Amneal Pharmaceuticals",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 8010008576
         },
         {
             "symbol": "NASDAQ:AMSF",
             "company": "Amerisafe, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 328775776
         },
         {
             "symbol": "NYSE:AMTM",
             "company": "Amentum",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 6292020736
         },
         {
             "symbol": "NASDAQ:ANDE",
             "company": "The Andersons, Inc.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1487884160
         },
         {
             "symbol": "NASDAQ:ANIP",
             "company": "ANI Pharmaceuticals, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1670640000
         },
         {
             "symbol": "NYSE:AORT",
             "company": "Artivion",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 973843776
         },
         {
             "symbol": "NASDAQ:AOSL",
             "company": "Alpha and Omega Semiconductor, Ltd.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 767257472
         },
         {
             "symbol": "NYSE:APAM",
             "company": "Artisan Partners Asset Management, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2582964736
         },
         {
             "symbol": "NYSE:APLE",
             "company": "Apple Hospitality REIT, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 4752745472
         },
         {
             "symbol": "NASDAQ:APOG",
             "company": "Apogee Enterprises, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1002257472
         },
         {
             "symbol": "NASDAQ:ARCB",
             "company": "ArcBest Corp.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3035825152
         },
         {
             "symbol": "NYSE:ARLO",
             "company": "Arlo Technologies",
-            "sector": "Information Technology"
+            "sector": "Industrials",
+            "market_cap": 1517265024
         },
         {
             "symbol": "NYSE:AROC",
             "company": "Archrock, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 5008111616
         },
         {
             "symbol": "NYSE:ARR",
             "company": "Armour Residential REIT",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1740912896
         },
         {
             "symbol": "NASDAQ:ASO",
             "company": "Academy Sports + Outdoors",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4091301632
         },
         {
             "symbol": "NASDAQ:ASTE",
             "company": "Astec Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 856520192
         },
         {
             "symbol": "NASDAQ:ASTH",
             "company": "Astrana Health, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1620145920
         },
         {
             "symbol": "NYSE:ATEN",
             "company": "A10 Networks, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2714887424
         },
         {
             "symbol": "NYSE:ATMU",
             "company": "Atmus Filtration Technologies Inc.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4613229568
         },
         {
             "symbol": "NYSE:AUB",
             "company": "Atlantic Union Bankshares, Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4983873536
         },
         {
             "symbol": "NYSE:AVA",
             "company": "Avista Corporation",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 3323457536
         },
         {
             "symbol": "NYSE:AWI",
             "company": "Armstrong World Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 7717517824
         },
         {
             "symbol": "NYSE:AWR",
             "company": "American States Water Company",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 3564045056
         },
         {
             "symbol": "NYSE:AX",
             "company": "Axos Financial, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4733936128
         },
         {
             "symbol": "NASDAQ:AZTA",
             "company": "Azenta, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2075266432
         },
         {
             "symbol": "NYSE:AZZ",
             "company": "AZZ, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3911804928
         },
         {
             "symbol": "NYSE:BANC",
             "company": "Banc Of California, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2487816192
         },
         {
             "symbol": "NASDAQ:BANF",
             "company": "Bancfirst Corp",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3961665024
         },
         {
             "symbol": "NASDAQ:BANR",
             "company": "Banner Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2455101952
         },
         {
             "symbol": "NYSE:BBT",
             "company": "Beacon Financial Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2428292864
         },
         {
             "symbol": "NYSE:BCC",
             "company": "Boise Cascade",
-            "sector": "Industrials"
+            "sector": "Basic Materials",
+            "market_cap": 2235382784
         },
         {
             "symbol": "NASDAQ:BCPC",
             "company": "Balchem Corporation",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 5197181440
         },
         {
             "symbol": "NYSE:BFAM",
             "company": "Bright Horizons Family Solutions Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2352455424
         },
         {
             "symbol": "NYSE:BFH",
             "company": "Bread Financial Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3241890048
         },
         {
             "symbol": "NYSE:BFS",
             "company": "Saul Centers, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 964536512
         },
         {
             "symbol": "NASDAQ:BGC",
             "company": "BGC Group, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 5256308736
         },
         {
             "symbol": "NYSE:BHE",
             "company": "Benchmark Electronics, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2141628544
         },
         {
             "symbol": "NASDAQ:BJRI",
             "company": "BJ's Restaurants, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1460720640
         },
         {
             "symbol": "NYSE:BKE",
             "company": "The Buckle, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2103764096
         },
         {
             "symbol": "NYSE:BKU",
             "company": "BankUnited, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2787099392
         },
         {
             "symbol": "NASDAQ:BL",
             "company": "BlackLine Systems, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1488257792
         },
         {
             "symbol": "NASDAQ:BLFS",
             "company": "BioLife Solutions, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1888929920
         },
         {
             "symbol": "NASDAQ:BLKB",
             "company": "Blackbaud",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1894427776
         },
         {
             "symbol": "NYSE:BMI",
             "company": "Badger Meter, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 4782830080
         },
         {
             "symbol": "NYSE:BNL",
             "company": "Broadstone Net Lease, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3669132288
         },
         {
             "symbol": "NYSE:BOH",
             "company": "Bank of Hawaii",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2488583168
         },
         {
             "symbol": "NYSE:BOOT",
             "company": "Boot Barn Holdings, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4156722944
         },
         {
             "symbol": "NYSE:BOX",
             "company": "Box, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 6928643072
         },
         {
             "symbol": "NYSE:BRC",
             "company": "Brady Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3592480000
         },
         {
             "symbol": "NYSE:BTU",
             "company": "Peabody Energy, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1939428992
         },
         {
             "symbol": "NYSE:BXMT",
             "company": "Blackstone Mortgage Trust, Inc.",
-            "sector": "Financials"
+            "sector": "Real Estate",
+            "market_cap": 1817567744
         },
         {
             "symbol": "NASDAQ:CACC",
             "company": "Credit Acceptance",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4919711744
         },
         {
             "symbol": "NYSE:CAG",
             "company": "Conagra Brands",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 6927241216
         },
         {
             "symbol": "NASDAQ:CAKE",
             "company": "The Cheesecake Factory, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 5410807808
         },
         {
             "symbol": "NASDAQ:CALM",
             "company": "Cal-Maine Foods, Inc.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 3176321536
         },
         {
             "symbol": "NYSE:CALX",
             "company": "Calix",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2101276288
         },
         {
             "symbol": "NYSE:CALY",
             "company": "Callaway Golf Company",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3191707648
         },
         {
             "symbol": "NASDAQ:CARG",
             "company": "CarGurus",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 2917884928
         },
         {
             "symbol": "NASDAQ:CASH",
             "company": "Pathward Financial, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1460616960
         },
         {
             "symbol": "NASDAQ:CATY",
             "company": "Cathay General Bancorp",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3880781568
         },
         {
             "symbol": "NASDAQ:CBRL",
             "company": "Cracker Barrel",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1682971904
         },
         {
             "symbol": "NYSE:CBU",
             "company": "Community Bank System, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3148518400
         },
         {
             "symbol": "NYSE:CC",
             "company": "Chemours",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1839531520
         },
         {
             "symbol": "NASDAQ:CCOI",
             "company": "Cogent Communications Holdings, Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 135690304
         },
         {
             "symbol": "NYSE:CCS",
             "company": "Century Communities, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Real Estate",
+            "market_cap": 1421462016
         },
         {
             "symbol": "NYSE:CE",
             "company": "Celanese",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 5212158464
         },
         {
             "symbol": "NASDAQ:CENT",
             "company": "Central Garden & Pet Company",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 2214591232
         },
         {
             "symbol": "NASDAQ:CENTA",
             "company": "Central Garden & Pet Company (Class A)",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1963089792
         },
         {
             "symbol": "NASDAQ:CENX",
             "company": "Century Aluminum Company",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 3043053824
         },
         {
             "symbol": "NASDAQ:CERT",
             "company": "Certara, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1700858880
         },
         {
             "symbol": "NASDAQ:CFFN",
             "company": "Capitol Federal Savings Bank",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 946985792
         },
         {
             "symbol": "NASDAQ:CHCO",
             "company": "City Holding Company",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1896754432
         },
         {
             "symbol": "NASDAQ:CHEF",
             "company": "Chefs' Warehouse, Inc.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 4704858624
         },
         {
             "symbol": "NASDAQ:CLSK",
             "company": "CleanSpark, Inc.",
-            "sector": "Information Technology"
+            "sector": "Financial Services",
+            "market_cap": 1294733312
         },
         {
             "symbol": "NYSE:CNK",
             "company": "Cinemark Holdings, Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 4493052416
         },
         {
             "symbol": "NASDAQ:CNMD",
             "company": "CONMED Corporation",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1376913536
         },
         {
             "symbol": "NYSE:CNR",
             "company": "Core Natural Resources, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3620087040
         },
         {
             "symbol": "NYSE:CNS",
             "company": "Cohen &amp; Steers, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3558129408
         },
         {
             "symbol": "NASDAQ:CNXC",
             "company": "Concentrix",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 1983482496
         },
         {
             "symbol": "NASDAQ:CNXN",
             "company": "PC Connection, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2121834368
         },
         {
             "symbol": "NASDAQ:COCO",
             "company": "The Vita Coco Company",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 3528258560
         },
         {
             "symbol": "NASDAQ:COHU",
             "company": "Cohu, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2098957824
         },
         {
             "symbol": "NASDAQ:COLL",
             "company": "Collegium Pharmaceutical, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 752957504
         },
         {
             "symbol": "NYSE:CON",
             "company": "Concentra Group Holdings Parent, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 5591924736
         },
         {
             "symbol": "NASDAQ:CORT",
             "company": "Corcept Therapeutics Incorporated",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 8104262656
         },
         {
             "symbol": "NYSE:COTY",
             "company": "Coty",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 3939603456
         },
         {
             "symbol": "NYSE:CPB",
             "company": "The Campbell's Company",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 6992591360
         },
         {
             "symbol": "NASDAQ:CPF",
             "company": "Central Pacific Financial Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 907576256
         },
         {
             "symbol": "NYSE:CPK",
             "company": "Chesapeake Utilities Corp.",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 3371509248
         },
         {
             "symbol": "NYSE:CRC",
             "company": "California Resources Corporation",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3884134400
         },
         {
             "symbol": "NYSE:CRGY",
             "company": "Crescent Energy Company",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 5106998272
         },
         {
             "symbol": "NYSE:CRI",
             "company": "Carter's, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1282402944
         },
         {
             "symbol": "NASDAQ:CRK",
             "company": "Comstock Resources, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3684851456
         },
         {
             "symbol": "NASDAQ:CRSR",
             "company": "Corsair Gaming",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1324133632
         },
         {
             "symbol": "NASDAQ:CRVL",
             "company": "CorVel Corporation",
-            "sector": "Health Care"
+            "sector": "Financial Services",
+            "market_cap": 4667038208
         },
         {
             "symbol": "NYSE:CSR",
             "company": "Centerspace Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1977598720
         },
         {
             "symbol": "NASDAQ:CSW",
             "company": "CSW Industrials, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4928862208
         },
         {
             "symbol": "NYSE:CTS",
             "company": "CTS Corporation",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1737499392
         },
         {
             "symbol": "NYSE:CUBI",
             "company": "Customers Bancorp, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2395705856
         },
         {
             "symbol": "NASDAQ:CURB",
             "company": "Curbline Properties Corp.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3562585856
         },
         {
             "symbol": "NASDAQ:CVBF",
             "company": "CVB Financial Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3602246912
         },
         {
             "symbol": "NASDAQ:CVCO",
             "company": "Cavco Industries, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 5333580800
         },
         {
             "symbol": "NYSE:CVI",
             "company": "CVR Energy, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3505717504
         },
         {
             "symbol": "NYSE:CVSA",
             "company": "Covista Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 3925115904
         },
         {
             "symbol": "NYSE:CWEN",
             "company": "Clearway Energy, Inc. (Class C)",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 3967268352
         },
         {
             "symbol": "NYSE:CWEN.A",
             "company": "Clearway Energy, Inc. (Class A)",
-            "sector": "Utilities"
+            "sector": "",
+            "market_cap": 0
         },
         {
             "symbol": "NYSE:CWK",
             "company": "Cushman &amp; Wakefield plc",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3274839296
         },
         {
             "symbol": "NASDAQ:CWST",
             "company": "Casella Waste Systems, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 6322408960
         },
         {
             "symbol": "NYSE:CWT",
             "company": "California Water Service Group",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 3191634176
         },
         {
             "symbol": "NYSE:CXM",
             "company": "Sprinklr, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1497030016
         },
         {
             "symbol": "NYSE:CXW",
             "company": "CoreCivic",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2793022976
         },
         {
             "symbol": "NASDAQ:CZR",
             "company": "Caesars Entertainment",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 5985815040
         },
         {
             "symbol": "NYSE:DAN",
             "company": "Dana Incorporated",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2000279168
         },
         {
             "symbol": "NASDAQ:DAVE",
             "company": "Dave, Inc.",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 2906200832
         },
         {
             "symbol": "NYSE:DBD",
             "company": "Diebold Nixdorf",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1767981568
         },
         {
             "symbol": "NYSE:DCH",
             "company": "Dauch Corporation",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 998057600
         },
         {
             "symbol": "NASDAQ:DCOM",
             "company": "Dime Community Bancshares, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1658661760
         },
         {
             "symbol": "NYSE:DEA",
             "company": "Easterly Government Properties, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1051664576
         },
         {
             "symbol": "NYSE:DEI",
             "company": "Douglas Emmett",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1791896448
         },
         {
             "symbol": "NYSE:DFH",
             "company": "Dream Finders Homes, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 917120768
         },
         {
             "symbol": "NYSE:DFIN",
             "company": "Donnelley Financial Solutions, Inc.",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 1567373056
         },
         {
             "symbol": "NASDAQ:DGII",
             "company": "Digi International Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2255557888
         },
         {
             "symbol": "NASDAQ:DIOD",
             "company": "Diodes Incorporated",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3847051520
         },
         {
             "symbol": "NYSE:DLX",
             "company": "Deluxe Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 966256256
         },
         {
             "symbol": "NYSE:DMC",
             "company": "Del Monte Corporation",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1180577536
         },
         {
             "symbol": "NYSE:DNOW",
             "company": "NOW Inc",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2520220928
         },
         {
             "symbol": "NASDAQ:DORM",
             "company": "Dorman Products, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4099670528
         },
         {
             "symbol": "NYSE:DRH",
             "company": "DiamondRock Hospitality Company",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3088315392
         },
         {
             "symbol": "NYSE:DV",
             "company": "DoubleVerify Holdings Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 2127595648
         },
         {
             "symbol": "NYSE:DXC",
             "company": "DXC Technology",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2450217728
         },
         {
             "symbol": "NASDAQ:DXPE",
             "company": "DXP Enterprises, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2515458560
         },
         {
             "symbol": "NYSE:EAT",
             "company": "Brinker International, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 9231203328
         },
         {
             "symbol": "NASDAQ:EBC",
             "company": "Eastern Bankshares, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4693202944
         },
         {
             "symbol": "NYSE:ECG",
             "company": "Everus Construction Group, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4514072064
         },
         {
             "symbol": "NASDAQ:ECPG",
             "company": "Encore Capital Group, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2138591488
         },
         {
             "symbol": "NYSE:EFC",
             "company": "Ellington Financial, Inc.",
-            "sector": "Financials"
+            "sector": "Real Estate",
+            "market_cap": 1495953024
         },
         {
             "symbol": "NYSE:EFOR",
             "company": "Everforth Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1593447040
         },
         {
             "symbol": "NASDAQ:EGBN",
             "company": "Eagle Bancorp Inc",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 966924608
         },
         {
             "symbol": "NYSE:EIG",
             "company": "Employers Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 780943104
         },
         {
             "symbol": "NYSE:EMN",
             "company": "Eastman Chemical Company",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 6993359360
         },
         {
             "symbol": "NYSE:ENOV",
             "company": "Enovis",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1626416640
         },
         {
             "symbol": "NASDAQ:ENPH",
             "company": "Enphase Energy",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2895036416
         },
         {
             "symbol": "NYSE:ENR",
             "company": "Energizer",
-            "sector": "Consumer Staples"
+            "sector": "Industrials",
+            "market_cap": 1885599744
         },
         {
             "symbol": "NYSE:ENVA",
             "company": "Enova International, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4055725568
         },
         {
             "symbol": "NYSE:EPAC",
             "company": "Enerpac Tool Group",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1914728064
         },
         {
             "symbol": "NYSE:EPAM",
             "company": "EPAM Systems",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 8445382656
         },
         {
             "symbol": "NYSE:EPC",
             "company": "Edgewell Personal Care",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1326899968
         },
         {
             "symbol": "NYSE:EPRT",
             "company": "Essential Properties Realty Trust, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 6342753280
         },
         {
             "symbol": "NYSE:ESE",
             "company": "ESCO Technologies Inc.",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 6860858880
         },
         {
             "symbol": "NYSE:ESI",
             "company": "Element Solutions",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 7928265728
         },
         {
             "symbol": "NASDAQ:ETSY",
             "company": "Etsy",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 6963711488
         },
         {
             "symbol": "NYSE:EVTC",
             "company": "EVERTEC, Inc.",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 1848074368
         },
         {
             "symbol": "NASDAQ:EXTR",
             "company": "Extreme Networks, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3765178880
         },
         {
             "symbol": "NASDAQ:EYE",
             "company": "National Vision Holdings",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1460635776
         },
         {
             "symbol": "NASDAQ:EZPW",
             "company": "EZCORP, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1490764288
         },
         {
             "symbol": "NASDAQ:FA",
             "company": "First Advantage Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3955316224
         },
         {
             "symbol": "NYSE:FBK",
             "company": "FB Financial Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2426212608
         },
         {
             "symbol": "NASDAQ:FBNC",
             "company": "First Bancorp (Southern Pines NC)",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2415645184
         },
         {
             "symbol": "NYSE:FBP",
             "company": "First BanCorp (Puerto Rico)",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3454991872
         },
         {
             "symbol": "NYSE:FBRT",
             "company": "Franklin BSP Realty Trust, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 440416256
         },
         {
             "symbol": "NYSE:FCF",
             "company": "First Commonwealth Financial, Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1888151808
         },
         {
             "symbol": "NYSE:FCPT",
             "company": "Four Corners Property Trust, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2547907840
         },
         {
             "symbol": "NASDAQ:FELE",
             "company": "Franklin Electric",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4466074624
         },
         {
             "symbol": "NASDAQ:FFBC",
             "company": "First Financial Bancorp",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3115584000
         },
         {
             "symbol": "NYSE:FG",
             "company": "F&G Annuities & Life, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2836251904
         },
         {
             "symbol": "NASDAQ:FHB",
             "company": "First Hawaiian, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2748781824
         },
         {
             "symbol": "NASDAQ:FIBK",
             "company": "First Interstate BancSystem, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3193120000
         },
         {
             "symbol": "NASDAQ:FIVN",
             "company": "Five9, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1970610816
         },
         {
             "symbol": "NASDAQ:FIZZ",
             "company": "National Beverage Corp.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 3667722240
         },
         {
             "symbol": "NYSE:FLO",
             "company": "Flowers Foods",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 960728960
         },
         {
             "symbol": "NYSE:FMC",
             "company": "FMC Corporation",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 637789440
         },
         {
             "symbol": "NASDAQ:FORM",
             "company": "FormFactor, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 6245527552
         },
         {
             "symbol": "NASDAQ:FOXF",
             "company": "Fox Factory",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 732195648
         },
         {
             "symbol": "NASDAQ:FRPT",
             "company": "Freshpet",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 3181166336
         },
         {
             "symbol": "NYSE:FSS",
             "company": "Federal Signal Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 7115739648
         },
         {
             "symbol": "NASDAQ:FTDR",
             "company": "Frontdoor, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 6458755584
         },
         {
             "symbol": "NASDAQ:FTRE",
             "company": "Fortrea",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2129755008
         },
         {
             "symbol": "NYSE:FUL",
             "company": "H.B. Fuller Company",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 2702760192
         },
         {
             "symbol": "NASDAQ:FULT",
             "company": "Fulton Financial Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4101573888
         },
         {
             "symbol": "NYSE:FUN",
             "company": "Six Flags",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1237948928
         },
         {
             "symbol": "NYSE:GBX",
             "company": "The Greenbrier Companies, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1150783104
         },
         {
             "symbol": "NYSE:GEO",
             "company": "GEO Group, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4507970560
         },
         {
             "symbol": "NYSE:GFF",
             "company": "Griffon Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4813943296
         },
         {
             "symbol": "NASDAQ:GIII",
             "company": "G-III Apparel Group, Ltd.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1285437696
         },
         {
             "symbol": "NYSE:GKOS",
             "company": "Glaukos Corp.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 15768270848
         },
         {
             "symbol": "NYSE:GNL",
             "company": "Global Net Lease, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1408348288
         },
         {
             "symbol": "NYSE:GNW",
             "company": "Genworth Financial, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2794181376
         },
         {
             "symbol": "NASDAQ:GO",
             "company": "Grocery Outlet",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1085857152
         },
         {
             "symbol": "NYSE:GOLF",
             "company": "Acushnet Company",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4870413824
         },
         {
             "symbol": "NYSE:GPI",
             "company": "Group 1 Automotive, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2935692544
         },
         {
             "symbol": "NYSE:GPOR",
             "company": "Gulfport Energy Corporation",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 2794457088
         },
         {
             "symbol": "NYSE:GRBK",
             "company": "Green Brick Partners, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2378359808
         },
         {
             "symbol": "NASDAQ:GSHD",
             "company": "Goosehead Insurance, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1610005504
         },
         {
             "symbol": "NASDAQ:GT",
             "company": "Goodyear Tire and Rubber Company",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1004954176
         },
         {
             "symbol": "NYSE:GTES",
             "company": "Gates Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5944421888
         },
         {
             "symbol": "NASDAQ:GTM",
             "company": "ZoomInfo",
-            "sector": "Communication Services"
+            "sector": "Technology",
+            "market_cap": 950752448
         },
         {
             "symbol": "NYSE:GTY",
             "company": "Getty Realty Corp.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1915710848
         },
         {
             "symbol": "NYSE:GVA",
             "company": "Granite Construction, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5717079552
         },
         {
             "symbol": "NASDAQ:HAFC",
             "company": "Hanmi Financial Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 869846912
         },
         {
             "symbol": "NYSE:HASI",
             "company": "Hannon Armstrong Sustainable Infrastructure Capital, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4950194176
         },
         {
             "symbol": "NYSE:HAYW",
             "company": "Hayward Holdings, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3557219328
         },
         {
             "symbol": "NYSE:HCC",
             "company": "Warrior Met Coal, Inc.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 4387325440
         },
         {
             "symbol": "NYSE:HCI",
             "company": "HCI Group, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2295574016
         },
         {
             "symbol": "NASDAQ:HCSG",
             "company": "Healthcare Services Group, Inc.",
-            "sector": "Industrials"
+            "sector": "Healthcare",
+            "market_cap": 1760649728
         },
         {
             "symbol": "NYSE:HE",
             "company": "Hawaiian Electric Industries, Inc.",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 1357642112
         },
         {
             "symbol": "NASDAQ:HFWA",
             "company": "Heritage Financial Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1048100672
         },
         {
             "symbol": "NYSE:HIW",
             "company": "Highwoods Properties",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3290221056
         },
         {
             "symbol": "NASDAQ:HLIT",
             "company": "Harmonic Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1133600512
         },
         {
             "symbol": "NYSE:HLX",
             "company": "Helix Energy Solutions Group, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1562253952
         },
         {
             "symbol": "NYSE:HMN",
             "company": "Horace Mann Educators Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2066050816
         },
         {
             "symbol": "NYSE:HNI",
             "company": "HNI Corporation",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3635347968
         },
         {
             "symbol": "NASDAQ:HOPE",
             "company": "Hope Bancorp, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1484552832
         },
         {
             "symbol": "NYSE:HP",
             "company": "Helmerich &amp; Payne, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3562833920
         },
         {
             "symbol": "NASDAQ:HRMY",
             "company": "Harmony Biosciences Holdings, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2135762688
         },
         {
             "symbol": "NASDAQ:HSTM",
             "company": "HealthStream, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 799826816
         },
         {
             "symbol": "NYSE:HTH",
             "company": "Hilltop Holdings Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1956949376
         },
         {
             "symbol": "NASDAQ:HTLD",
             "company": "Heartland Express, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 798081984
         },
         {
             "symbol": "NASDAQ:HTO",
             "company": "H2O America",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 2915084800
         },
         {
             "symbol": "NASDAQ:HUBG",
             "company": "Hub Group, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1317858176
         },
         {
             "symbol": "NASDAQ:HWKN",
             "company": "Hawkins, Inc.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 3323611136
         },
         {
             "symbol": "NYSE:HZO",
             "company": "MarineMax, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1189466112
         },
         {
             "symbol": "NASDAQ:IART",
             "company": "Integra Lifesciences Holdings",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1019192832
         },
         {
             "symbol": "NYSE:IBP",
             "company": "Installed Building Products, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 6771511296
         },
         {
             "symbol": "NASDAQ:ICHR",
             "company": "Ichor Holdings, Ltd.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1019445120
         },
         {
             "symbol": "NASDAQ:ICUI",
             "company": "ICU Medical",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 4221704960
         },
         {
             "symbol": "NYSE:IIPR",
             "company": "Innovative Industrial Properties, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1275703680
         },
         {
             "symbol": "NASDAQ:INDB",
             "company": "Independent Bank Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3581358592
         },
         {
             "symbol": "NASDAQ:INDV",
             "company": "Indivior",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 4282319616
         },
         {
             "symbol": "NASDAQ:INSP",
             "company": "Inspire Medical Systems, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1746946688
         },
         {
             "symbol": "NASDAQ:INSW",
             "company": "International Seaways, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 5412235776
         },
         {
             "symbol": "NASDAQ:INVA",
             "company": "Innoviva, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1357656320
         },
         {
             "symbol": "NYSE:INVX",
             "company": "Innovex International, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1670671360
         },
         {
             "symbol": "NASDAQ:IOSP",
             "company": "Innospec, Inc.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1951315072
         },
         {
             "symbol": "NASDAQ:IPAR",
             "company": "Inter Parfums, Inc.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 4519091712
         },
         {
             "symbol": "NASDAQ:IRDM",
             "company": "Iridium Communications",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 4845476864
         },
         {
             "symbol": "NYSE:ITGR",
             "company": "Integer Holdings Corporation",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 4316641792
         },
         {
             "symbol": "NASDAQ:ITRI",
             "company": "Itron, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 4577713152
         },
         {
             "symbol": "NYSE:IVT",
             "company": "InvenTrust Properties",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2449302528
         },
         {
             "symbol": "NYSE:JBGS",
             "company": "JBG Smith",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 982700416
         },
         {
             "symbol": "NASDAQ:JBLU",
             "company": "JetBlue",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1475445760
         },
         {
             "symbol": "NASDAQ:JBSS",
             "company": "John B. Sanfilippo & Son, Inc.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 695995968
         },
         {
             "symbol": "NYSE:JBTM",
             "company": "JBT Marel Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 6484847616
         },
         {
             "symbol": "NASDAQ:JJSF",
             "company": "J&amp;J Snack Foods Corp.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1738827776
         },
         {
             "symbol": "NYSE:JOE",
             "company": "St. Joe Company",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3702943232
         },
         {
             "symbol": "NYSE:JXN",
             "company": "Jackson Financial, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 8244185600
         },
         {
             "symbol": "NYSE:KAI",
             "company": "Kadant Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3395423232
         },
         {
             "symbol": "NASDAQ:KALU",
             "company": "Kaiser Aluminum Corporation",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1691232256
         },
         {
             "symbol": "NYSE:KFY",
             "company": "Korn/Ferry International",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3974612224
         },
         {
             "symbol": "NYSE:KGS",
             "company": "Kodiak Gas Services, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 4780961792
         },
         {
             "symbol": "NASDAQ:KLIC",
             "company": "Kulicke and Soffa Industries, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3193585920
         },
         {
             "symbol": "NYSE:KMPR",
             "company": "Kemper Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1839607040
         },
         {
             "symbol": "NYSE:KMT",
             "company": "Kennametal",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1753352448
         },
         {
             "symbol": "NYSE:KMX",
             "company": "CarMax, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 7040362496
         },
         {
             "symbol": "NYSE:KN",
             "company": "Knowles Corporation",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2801723136
         },
         {
             "symbol": "NYSE:KNTK",
             "company": "Kinetik Holdings, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 10177146880
         },
         {
             "symbol": "NYSE:KOP",
             "company": "Koppers Holdings, Inc.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 597537984
         },
         {
             "symbol": "NYSE:KRMN",
             "company": "Karman Holdings",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4160233216
         },
         {
             "symbol": "NYSE:KSS",
             "company": "Kohl's Corp.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2969424640
         },
         {
             "symbol": "NYSE:KTB",
             "company": "Kontoor Brands",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4480368128
         },
         {
             "symbol": "NYSE:KWR",
             "company": "Quaker Chemical Corporation",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 2628134912
         },
         {
             "symbol": "NASDAQ:LAUR",
             "company": "Laureate Education, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 4585496064
         },
         {
             "symbol": "NYSE:LAZ",
             "company": "Lazard",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4129446400
         },
         {
             "symbol": "NYSE:LBRT",
             "company": "Liberty Energy, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 2296103168
         },
         {
             "symbol": "NYSE:LCII",
             "company": "LCI Industries",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2547419392
         },
         {
             "symbol": "NYSE:LEG",
             "company": "Leggett &amp; Platt",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1256618752
         },
         {
             "symbol": "NYSE:LEU",
             "company": "Centrus Energy Corp.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1721640576
         },
         {
             "symbol": "NASDAQ:LFST",
             "company": "Lifestance Health",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 5470987776
         },
         {
             "symbol": "NASDAQ:LGIH",
             "company": "LGI Homes",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 917317440
         },
         {
             "symbol": "NASDAQ:LIF",
             "company": "Life360",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3262854912
         },
         {
             "symbol": "NASDAQ:LGND",
             "company": "Ligand Pharmaceuticals, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 6109111808
         },
         {
             "symbol": "NASDAQ:LKFN",
             "company": "Lakeland Financial",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1423033216
         },
         {
             "symbol": "NASDAQ:LKQ",
             "company": "LKQ Corporation",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4856138752
         },
         {
             "symbol": "NASDAQ:LMAT",
             "company": "LeMaitre Vascular",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1677625472
         },
         {
             "symbol": "NYSE:LNC",
             "company": "Lincoln Financial",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 7740698112
         },
         {
             "symbol": "NASDAQ:LNN",
             "company": "Lindsay Corporation",
-            "sector": "Materials"
+            "sector": "Industrials",
+            "market_cap": 1036192896
         },
         {
             "symbol": "NYSE:LPG",
             "company": "Dorian LPG Ltd.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1994355200
         },
         {
             "symbol": "NASDAQ:LQDA",
             "company": "Liquidia Corporation",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 5537040896
         },
         {
             "symbol": "NASDAQ:LQDT",
             "company": "Liquidity Services, Inc.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1070318080
         },
         {
             "symbol": "NYSE:LRN",
             "company": "Stride, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 3514443008
         },
         {
             "symbol": "NYSE:LTC",
             "company": "LTC Properties, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2434223104
         },
         {
             "symbol": "NYSE:LTH",
             "company": "Life Time Group Holdings, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 11131350016
         },
         {
             "symbol": "NYSE:LUMN",
             "company": "Lumen Technologies",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 3984979968
         },
         {
             "symbol": "NYSE:LW",
             "company": "Lamb Weston",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 7245873664
         },
         {
             "symbol": "NYSE:LXP",
             "company": "Lexington Realty Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3607254016
         },
         {
             "symbol": "NASDAQ:LYFT",
             "company": "Lyft, Inc.",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 6359993856
         },
         {
             "symbol": "NASDAQ:LZ",
             "company": "LegalZoom.com, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 710184448
         },
         {
             "symbol": "NYSE:LZB",
             "company": "La-Z-Boy, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1055094592
         },
         {
             "symbol": "NYSE:MAC",
             "company": "Macerich",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 7228906496
         },
         {
             "symbol": "NYSE:MAN",
             "company": "ManpowerGroup",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2144371712
         },
         {
             "symbol": "NASDAQ:MARA",
             "company": "MARA Holdings, Inc.",
-            "sector": "Information Technology"
+            "sector": "Financial Services",
+            "market_cap": 1966087424
         },
         {
             "symbol": "NASDAQ:MATW",
             "company": "Matthews International Corporation",
-            "sector": "Consumer Discretionary"
+            "sector": "Industrials",
+            "market_cap": 547791168
         },
         {
             "symbol": "NASDAQ:MATX",
             "company": "Matson, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 6057654272
         },
         {
             "symbol": "NASDAQ:MBC",
             "company": "MasterBrand, Inc.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1384119296
         },
         {
             "symbol": "NASDAQ:MBGL",
             "company": "Mobility Global, Inc.",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 7164473344
         },
         {
             "symbol": "NASDAQ:MBIN",
             "company": "Merchants Bancorp",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2167926016
         },
         {
             "symbol": "NYSE:MC",
             "company": "Moelis &amp; Company",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3892718080
         },
         {
             "symbol": "NASDAQ:MCRI",
             "company": "Monarch Casino & Resort, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1874176000
         },
         {
             "symbol": "NYSE:MCY",
             "company": "Mercury General",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4355207680
         },
         {
             "symbol": "NYSE:MD",
             "company": "Pediatrix Medical Group",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2389053952
         },
         {
             "symbol": "NYSE:MDU",
             "company": "MDU Resources Group, Inc.",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 4035542528
         },
         {
             "symbol": "NASDAQ:MFP",
             "company": "Midera Food Processing, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2187643904
         },
         {
             "symbol": "NASDAQ:MGEE",
             "company": "MGE Energy, Inc.",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 3004700160
         },
         {
             "symbol": "NYSE:MGY",
             "company": "Magnolia Oil & Gas, Corp.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 6235883520
         },
         {
             "symbol": "NYSE:MHK",
             "company": "Mohawk Industries",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 8817683456
         },
         {
             "symbol": "NASDAQ:MHO",
             "company": "M/I Homes, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3268328192
         },
         {
             "symbol": "NASDAQ:MIR",
             "company": "Mirion Technologies, Inc.",
-            "sector": "Information Technology"
+            "sector": "Industrials",
+            "market_cap": 4829057024
         },
         {
             "symbol": "NASDAQ:MKTX",
             "company": "MarketAxess",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 5836231168
         },
         {
             "symbol": "NASDAQ:MLKN",
             "company": "MillerKnoll, Inc.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1316828032
         },
         {
             "symbol": "NYSE:MMI",
             "company": "Marcus &amp; Millichap, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 845943360
         },
         {
             "symbol": "NASDAQ:MMSI",
             "company": "Merit Medical Systems, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 4959767040
         },
         {
             "symbol": "NYSE:MPT",
             "company": "Medical Properties Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 1142465920
         },
         {
             "symbol": "NASDAQ:MRCY",
             "company": "Mercury Systems",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5283782656
         },
         {
             "symbol": "NYSE:MRP",
             "company": "Millrose Properties, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 4215956480
         },
         {
             "symbol": "NASDAQ:MRTN",
             "company": "Marten Transport, Ltd.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 997019264
         },
         {
             "symbol": "NASDAQ:MSEX",
             "company": "Middlesex Water Company",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 1125399168
         },
         {
             "symbol": "NYSE:MSGK",
             "company": "MSG Knickerbockers Corp.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 7780312576
         },
         {
             "symbol": "NASDAQ:MTCH",
             "company": "Match Group",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 9547136000
         },
         {
             "symbol": "NYSE:MTH",
             "company": "Meritage Homes Corporation",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4047711232
         },
         {
             "symbol": "NASDAQ:MTRN",
             "company": "Materion Corp.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 4369443840
         },
         {
             "symbol": "NASDAQ:MTUS",
             "company": "Metallus Inc",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 710065536
         },
         {
             "symbol": "NYSE:MTX",
             "company": "Minerals Technologies",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1837376128
         },
         {
             "symbol": "NYSE:MWA",
             "company": "Mueller Water Products",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3714009344
         },
         {
             "symbol": "NYSE:MXL",
             "company": "MaxLinear, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 4222400512
         },
         {
             "symbol": "NASDAQ:MYRG",
             "company": "MYR Group, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4579450880
         },
         {
             "symbol": "NYSE:NABL",
             "company": "N-able, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1003766848
         },
         {
             "symbol": "NYSE:NATL",
             "company": "NCR Atleos",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 3686642432
         },
         {
             "symbol": "NASDAQ:NAVI",
             "company": "Navient",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 531022848
         },
         {
             "symbol": "NASDAQ:NBHC",
             "company": "National Bank Holdings Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1428956416
         },
         {
             "symbol": "NASDAQ:NBTB",
             "company": "NBT Bancorp, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2538021888
         },
         {
             "symbol": "NYSE:NE",
             "company": "Noble Corporation",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 6241180160
         },
         {
             "symbol": "NASDAQ:NEO",
             "company": "NeoGenomics Laboratories, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2294075136
         },
         {
             "symbol": "NASDAQ:NEOG",
             "company": "Neogen",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2416647680
         },
         {
             "symbol": "NYSE:NGVT",
             "company": "Ingevity, Corp.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1996778624
         },
         {
             "symbol": "NYSE:NHC",
             "company": "National Healthcare, Corp.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3031042816
         },
         {
             "symbol": "NYSE:NHI",
             "company": "National Health Investors, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3082170624
         },
         {
             "symbol": "NYSE:NIC",
             "company": "Nicolet Bankshares",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3380300544
         },
         {
             "symbol": "NASDAQ:NMIH",
             "company": "NMI Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2827252480
         },
         {
             "symbol": "NYSE:NOG",
             "company": "Northern Oil and Gas, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 2353035776
         },
         {
             "symbol": "NYSE:NPK",
             "company": "National Presto Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1157656064
         },
         {
             "symbol": "NYSE:NPO",
             "company": "EnPro Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5803418624
         },
         {
             "symbol": "NASDAQ:NSIT",
             "company": "Insight Enterprises, Inc.",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 4912183296
         },
         {
             "symbol": "NYSE:NSP",
             "company": "Insperity",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1964235136
         },
         {
             "symbol": "NASDAQ:NSSC",
             "company": "Napco Security Technologies",
-            "sector": "Information Technology"
+            "sector": "Industrials",
+            "market_cap": 1134932480
         },
         {
             "symbol": "NASDAQ:NTCT",
             "company": "NETSCOUT Systems, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2615287040
         },
         {
             "symbol": "NASDAQ:NTST",
             "company": "NETSTREIT Corp.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2423664896
         },
         {
             "symbol": "NASDAQ:NWBI",
             "company": "Northwest Bancshares, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2036014464
         },
         {
             "symbol": "NASDAQ:NWL",
             "company": "Newell Brands",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 2756219904
         },
         {
             "symbol": "NYSE:NWN",
             "company": "NW Natural",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 2196236544
         },
         {
             "symbol": "NYSE:NX",
             "company": "Quanex Building Products Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 845493568
         },
         {
             "symbol": "NYSE:NXRT",
             "company": "NexPoint Residential Trust, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 757543808
         },
         {
             "symbol": "NYSE:OFG",
             "company": "OFG Bancorp",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1911755648
         },
         {
             "symbol": "NYSE:OGN",
             "company": "Organon &amp; Co.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3660944896
         },
         {
             "symbol": "NYSE:OI",
             "company": "O-I Glass, Inc.",
-            "sector": "Materials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 740465024
         },
         {
             "symbol": "NYSE:OII",
             "company": "Oceaneering International, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3446711808
         },
         {
             "symbol": "NASDAQ:OMCL",
             "company": "Omnicell",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1571190272
         },
         {
             "symbol": "NASDAQ:OPLN",
             "company": "OPENLANE, Inc.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4190004992
         },
         {
             "symbol": "NASDAQ:OSIS",
             "company": "OSI Systems, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3214834944
         },
         {
             "symbol": "NASDAQ:OSW",
             "company": "OneSpaWorld Holdings Limited",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3287445248
         },
         {
             "symbol": "NASDAQ:OTTR",
             "company": "Otter Tail Corporation",
-            "sector": "Utilities"
+            "sector": "Industrials",
+            "market_cap": 3258500864
         },
         {
             "symbol": "NYSE:OUT",
             "company": "Outfront Media",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 5741291520
         },
         {
             "symbol": "NASDAQ:PAHC",
             "company": "Phibro Animal Health",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1367868032
         },
         {
             "symbol": "NASDAQ:PARR",
             "company": "Par Pacific Holdings, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3337629440
         },
         {
             "symbol": "NYSE:PAYC",
             "company": "Paycom",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 11558628352
         },
         {
             "symbol": "NASDAQ:PAYO",
             "company": "Payoneer Global Inc.",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 2458025728
         },
         {
             "symbol": "NASDAQ:PATK",
             "company": "Patrick Industries, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2755747072
         },
         {
             "symbol": "NYSE:PBH",
             "company": "Prestige Consumer Healthcare",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2477920512
         },
         {
             "symbol": "NYSE:PBI",
             "company": "Pitney Bowes, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2040095872
         },
         {
             "symbol": "NASDAQ:PCRX",
             "company": "Pacira BioSciences, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1455997952
         },
         {
             "symbol": "NASDAQ:PDFS",
             "company": "PDF Solutions, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1475842432
         },
         {
             "symbol": "NYSE:PEB",
             "company": "Pebblebrook Hotel Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2468439296
         },
         {
             "symbol": "NASDAQ:PECO",
             "company": "Phillips Edison &amp; Company",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 5704075776
         },
         {
             "symbol": "NASDAQ:PENG",
             "company": "Penguin Solutions, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2655008768
         },
         {
             "symbol": "NASDAQ:PENN",
             "company": "Penn Entertainment",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2494435328
         },
         {
             "symbol": "NASDAQ:PFBC",
             "company": "Preferred Bank",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1106175232
         },
         {
             "symbol": "NYSE:PFS",
             "company": "Provident Financial Services, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2712719616
         },
         {
             "symbol": "NASDAQ:PGNY",
             "company": "Progyny, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2792706816
         },
         {
             "symbol": "NYSE:PHIN",
             "company": "PHINIA, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2563205888
         },
         {
             "symbol": "NASDAQ:PI",
             "company": "Impinj, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 5687420928
         },
         {
             "symbol": "NYSE:PIPR",
             "company": "Piper Sandler Companies",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4351985152
         },
         {
             "symbol": "NYSE:PJT",
             "company": "PJT Partners, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 5739075072
         },
         {
             "symbol": "NASDAQ:PLAB",
             "company": "Photronics, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1553395456
         },
         {
             "symbol": "NASDAQ:PLMR",
             "company": "Palomar Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4461989888
         },
         {
             "symbol": "NASDAQ:PLUS",
             "company": "ePlus, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2701773056
         },
         {
             "symbol": "NASDAQ:PLXS",
             "company": "Plexus Corp.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 5337478656
         },
         {
             "symbol": "NYSE:PMT",
             "company": "PennyMac Mortgage Investment Trust",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 660993856
         },
         {
             "symbol": "NASDAQ:POOL",
             "company": "Pool Corporation",
-            "sector": "Consumer Discretionary"
+            "sector": "Industrials",
+            "market_cap": 7846716416
         },
         {
             "symbol": "NASDAQ:POWI",
             "company": "Power Integrations",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2400692480
         },
         {
             "symbol": "NASDAQ:POWL",
             "company": "Powell Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 6156013056
         },
         {
             "symbol": "NASDAQ:PPLI",
             "company": "People Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 3251663872
         },
         {
             "symbol": "NASDAQ:PRDO",
             "company": "Perdoceo Education Corp.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 1733592448
         },
         {
             "symbol": "NYSE:PRG",
             "company": "PROG Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Industrials",
+            "market_cap": 1748221056
         },
         {
             "symbol": "NYSE:PRGO",
             "company": "Perrigo",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2313827328
         },
         {
             "symbol": "NASDAQ:PRGS",
             "company": "Progress Software Corporation",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1553628032
         },
         {
             "symbol": "NASDAQ:PRIM",
             "company": "Primoris Services Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3535181824
         },
         {
             "symbol": "NYSE:PRK",
             "company": "Park National Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3062198016
         },
         {
             "symbol": "NASDAQ:PRKS",
             "company": "United Parks &amp; Resorts",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1732520960
         },
         {
             "symbol": "NASDAQ:PRLB",
             "company": "Protolabs",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1630926592
         },
         {
             "symbol": "NYSE:PRSU",
             "company": "Pursuit Attractions &amp; Hospitality, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1366695552
         },
         {
             "symbol": "NASDAQ:PRVA",
             "company": "Privia Health Group, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3415246336
         },
         {
             "symbol": "NASDAQ:PSMT",
             "company": "PriceSmart",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 5387387904
         },
         {
             "symbol": "NASDAQ:PTCT",
             "company": "PTC Therapeutics, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 5244910080
         },
         {
             "symbol": "NASDAQ:PTEN",
             "company": "Patterson-UTI Energy, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 4215342592
         },
         {
             "symbol": "NASDAQ:PTGX",
             "company": "Protagonist Therapeutics, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 9543795712
         },
         {
             "symbol": "NASDAQ:PTON",
             "company": "Peloton Interactive, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2643892992
         },
         {
             "symbol": "NASDAQ:PZZA",
             "company": "Papa John's Pizza",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 620487808
         },
         {
             "symbol": "NASDAQ:QDEL",
             "company": "QuidelOrtho",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 612024320
         },
         {
             "symbol": "NASDAQ:QNST",
             "company": "QuinStreet, Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 1122368512
         },
         {
             "symbol": "NASDAQ:QRVO",
             "company": "Qorvo",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 10071849984
         },
         {
             "symbol": "NASDAQ:QTWO",
             "company": "Q2 Holdings, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 4052869120
         },
         {
             "symbol": "NYSE:RAMP",
             "company": "LiveRamp Holdings, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2340606976
         },
         {
             "symbol": "NYSE:RAL",
             "company": "Ralliant Corp",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 8420248064
         },
         {
             "symbol": "NYSE:RCUS",
             "company": "Arcus Biosciences, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2878372096
         },
         {
             "symbol": "NYSE:RDN",
             "company": "Radian Group, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4688301056
         },
         {
             "symbol": "NASDAQ:RDNT",
             "company": "RadNet, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 5719057408
         },
         {
             "symbol": "NASDAQ:RELY",
             "company": "Remitly",
-            "sector": "Financials"
+            "sector": "Technology",
+            "market_cap": 5172683776
         },
         {
             "symbol": "NYSE:RES",
             "company": "RPC, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1205360128
         },
         {
             "symbol": "NASDAQ:REYN",
             "company": "Reynolds Consumer Products",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Cyclical",
+            "market_cap": 5482854400
         },
         {
             "symbol": "NYSE:REX",
             "company": "REX American Resources Corporation",
-            "sector": "Energy"
+            "sector": "Basic Materials",
+            "market_cap": 1140578560
         },
         {
             "symbol": "NYSE:REZI",
             "company": "Resideo Technologies, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3288344576
         },
         {
             "symbol": "NYSE:RHI",
             "company": "Robert Half",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3814596864
         },
         {
             "symbol": "NYSE:RHP",
             "company": "Ryman Hospitality Properties",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 9728252928
         },
         {
             "symbol": "NYSE:RITM",
             "company": "Rithm Capital",
-            "sector": "Financials"
+            "sector": "Real Estate",
+            "market_cap": 4696203264
         },
         {
             "symbol": "NYSE:RNG",
             "company": "RingCentral, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 6241137152
         },
         {
             "symbol": "NASDAQ:RNST",
             "company": "Renasant Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3432744448
         },
         {
             "symbol": "NASDAQ:ROAD",
             "company": "Construction Partners, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4334702592
         },
         {
             "symbol": "NASDAQ:ROCK",
             "company": "Gibraltar Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 917928192
         },
         {
             "symbol": "NYSE:ROG",
             "company": "Rogers Corporation",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2186703616
         },
         {
             "symbol": "NASDAQ:RRR",
             "company": "Red Rock Resorts, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 4661419520
         },
         {
             "symbol": "NYSE:RSI",
             "company": "Rush Street Interactive, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3139392256
         },
         {
             "symbol": "NASDAQ:RUN",
             "company": "Sunrun",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 1717920640
         },
         {
             "symbol": "NASDAQ:RUSHA",
             "company": "Rush Enterprises",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 5551138816
         },
         {
             "symbol": "NYSE:RXO",
             "company": "RXO, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 4872654336
         },
         {
             "symbol": "NYSE:SAFE",
             "company": "Safehold, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 650174144
         },
         {
             "symbol": "NYSE:SABR",
             "company": "Sabre",
-            "sector": "Consumer Discretionary"
+            "sector": "Technology",
+            "market_cap": 747009152
         },
         {
             "symbol": "NASDAQ:SAFT",
             "company": "Safety Insurance Group, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1525155328
         },
         {
             "symbol": "NYSE:SAH",
             "company": "Sonic Automotive, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1822352128
         },
         {
             "symbol": "NASDAQ:SBCF",
             "company": "Seacoast Banking Corporation of Florida",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2912794112
         },
         {
             "symbol": "NYSE:SBH",
             "company": "Sally Beauty Holdings, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1647655680
         },
         {
             "symbol": "NASDAQ:SBSI",
             "company": "Southside Bancshares, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 953896064
         },
         {
             "symbol": "NASDAQ:SCHL",
             "company": "Scholastic Corporation",
-            "sector": "Consumer Discretionary"
+            "sector": "Communication Services",
+            "market_cap": 714286400
         },
         {
             "symbol": "NYSE:SCL",
             "company": "Stepan Company",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1539591168
         },
         {
             "symbol": "NASDAQ:SCSC",
             "company": "ScanSource, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 885562432
         },
         {
             "symbol": "NASDAQ:SDGR",
             "company": "Schr\u00f6dinger, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1912231296
         },
         {
             "symbol": "NASDAQ:SEDG",
             "company": "SolarEdge",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1310108672
         },
         {
             "symbol": "NYSE:SEI",
             "company": "Solaris Energy Infrastructure, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 7260892672
         },
         {
             "symbol": "NASDAQ:SEZL",
             "company": "Sezzle",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 5096901632
         },
         {
             "symbol": "NASDAQ:SFBS",
             "company": "ServisFirst Bancshares, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4094762496
         },
         {
             "symbol": "NASDAQ:SFNC",
             "company": "Simmons First National Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2969311488
         },
         {
             "symbol": "NASDAQ:SHAK",
             "company": "Shake Shack, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3185241344
         },
         {
             "symbol": "NASDAQ:SHEN",
             "company": "Shenandoah Telecommunications Co",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 520990784
         },
         {
             "symbol": "NYSE:SHO",
             "company": "Sunstone Hotel Investors, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2367871488
         },
         {
             "symbol": "NASDAQ:SHOO",
             "company": "Steven Madden, Ltd.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2532394240
         },
         {
             "symbol": "NYSE:SIG",
             "company": "Signet Jewelers",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3797362944
         },
         {
             "symbol": "NYSE:SKT",
             "company": "Tanger Factory Outlet Centers, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 4574729728
         },
         {
             "symbol": "NYSE:SKY",
             "company": "Champion Homes, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 5322451456
         },
         {
             "symbol": "NASDAQ:SKYW",
             "company": "SkyWest, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3048057344
         },
         {
             "symbol": "NYSE:SLG",
             "company": "SL Green Realty",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 3706489856
         },
         {
             "symbol": "NYSE:SLVM",
             "company": "Sylvamo Corp.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 1438472064
         },
         {
             "symbol": "NYSE:SM",
             "company": "SM Energy Company",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 6956571136
         },
         {
             "symbol": "NYSE:SMP",
             "company": "Standard Motor Products, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 999125888
         },
         {
             "symbol": "NASDAQ:SMPL",
             "company": "Simply Good Foods Company",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 1112701824
         },
         {
             "symbol": "NYSE:SNDR",
             "company": "Schneider National",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5122671104
         },
         {
             "symbol": "NASDAQ:SNEX",
             "company": "StoneX Group Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4512495104
         },
         {
             "symbol": "NASDAQ:SONO",
             "company": "Sonos, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Technology",
+            "market_cap": 2175172864
         },
         {
             "symbol": "NYSE:SPHR",
             "company": "Sphere Entertainment",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 5082230784
         },
         {
             "symbol": "NASDAQ:SPNT",
             "company": "SiriusPoint Ltd.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3100114176
         },
         {
             "symbol": "NASDAQ:SPSC",
             "company": "SPS Commerce, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2839172864
         },
         {
             "symbol": "NASDAQ:SRPT",
             "company": "Sarepta Therapeutics",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1634274304
         },
         {
             "symbol": "NASDAQ:STAA",
             "company": "STAAR Surgical Company",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1312275584
         },
         {
             "symbol": "NASDAQ:STBA",
             "company": "S&T Bancorp, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1709370368
         },
         {
             "symbol": "NYSE:STC",
             "company": "Stewart Information Services Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1389574656
         },
         {
             "symbol": "NASDAQ:STEP",
             "company": "StepStone Group",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 6154246144
         },
         {
             "symbol": "NASDAQ:STRA",
             "company": "Strategic Education, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 1131305984
         },
         {
             "symbol": "NASDAQ:SUPN",
             "company": "Supernus, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 6507996160
         },
         {
             "symbol": "NYSE:SXI",
             "company": "Standex International Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2680366592
         },
         {
             "symbol": "NYSE:SXT",
             "company": "Sensient Technologies",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 5418108928
         },
         {
             "symbol": "NYSE:TALO",
             "company": "Talos Energy, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 2392375040
         },
         {
             "symbol": "NASDAQ:TBBK",
             "company": "The Bancorp, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1832406016
         },
         {
             "symbol": "NYSE:TDC",
             "company": "Teradata",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3293142016
         },
         {
             "symbol": "NYSE:TDS",
             "company": "Telephone and Data Systems, Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 3765468416
         },
         {
             "symbol": "NYSE:TDW",
             "company": "Tidewater, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 3812741632
         },
         {
             "symbol": "NASDAQ:TFIN",
             "company": "Triumph Bancorp, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1291522304
         },
         {
             "symbol": "NYSE:TFX",
             "company": "Teleflex",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 6700373504
         },
         {
             "symbol": "NYSE:TGTX",
             "company": "TG Therapeutics, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 10652899328
         },
         {
             "symbol": "NASDAQ:THRM",
             "company": "Gentherm Incorporated",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1614513792
         },
         {
             "symbol": "NASDAQ:TILE",
             "company": "Interface, Inc.",
-            "sector": "Industrials"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1811466368
         },
         {
             "symbol": "NASDAQ:TMDX",
             "company": "TransMedics Group, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3416772352
         },
         {
             "symbol": "NYSE:TMP",
             "company": "Tompkins Financial Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1333874176
         },
         {
             "symbol": "NYSE:TNC",
             "company": "Tennant Company",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1300742144
         },
         {
             "symbol": "NASDAQ:TNDM",
             "company": "Tandem Diabetes Care",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1089481984
         },
         {
             "symbol": "NYSE:TPC",
             "company": "Tutor Perini Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5163338752
         },
         {
             "symbol": "NYSE:TR",
             "company": "Tootsie Roll Industries, Inc.",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 2748502272
         },
         {
             "symbol": "NASDAQ:TRIP",
             "company": "TripAdvisor",
-            "sector": "Communication Services"
+            "sector": "Consumer Cyclical",
+            "market_cap": 887383232
         },
         {
             "symbol": "NASDAQ:TRMK",
             "company": "Trustmark Corp.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2446811136
         },
         {
             "symbol": "NYSE:TRN",
             "company": "Trinity Industries, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2410476800
         },
         {
             "symbol": "NYSE:TRNO",
             "company": "Terreno Realty Corporation",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 7220254208
         },
         {
             "symbol": "NASDAQ:TRST",
             "company": "TrustCo Bank Corp NY",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 900927104
         },
         {
             "symbol": "NASDAQ:TRUP",
             "company": "Trupanion",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1651027968
         },
         {
             "symbol": "NYSE:UA",
             "company": "Under Armour (Class C)",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1975909376
         },
         {
             "symbol": "NYSE:UAA",
             "company": "Under Armour (Class A)",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2061818624
         },
         {
             "symbol": "NASDAQ:UCB",
             "company": "United Community Banks, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 4076941312
         },
         {
             "symbol": "NASDAQ:UCTT",
             "company": "Ultra Clean Holdings, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1772128000
         },
         {
             "symbol": "NYSE:UE",
             "company": "Urban Edge Properties",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2867909376
         },
         {
             "symbol": "NASDAQ:UFCS",
             "company": "United Fire Group, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1255089536
         },
         {
             "symbol": "NASDAQ:UFPT",
             "company": "UFP Technologies, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2384057344
         },
         {
             "symbol": "NYSE:UNF",
             "company": "UniFirst Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3662741504
         },
         {
             "symbol": "NASDAQ:UNFI",
             "company": "United Natural Foods Inc",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 3049498880
         },
         {
             "symbol": "NASDAQ:UNIT",
             "company": "Uniti Group",
-            "sector": "Communication Services"
+            "sector": "Real Estate",
+            "market_cap": 949452864
         },
         {
             "symbol": "NASDAQ:UPBD",
             "company": "Upbound Group, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Technology",
+            "market_cap": 1767145088
         },
         {
             "symbol": "NASDAQ:UPWK",
             "company": "Upwork, Inc.",
-            "sector": "Industrials"
+            "sector": "Communication Services",
+            "market_cap": 968483904
         },
         {
             "symbol": "NASDAQ:URBN",
             "company": "Urban Outfitters, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 6018545664
         },
         {
             "symbol": "NASDAQ:USLM",
             "company": "United States Lime & Minerals, Inc.",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 3301452800
         },
         {
             "symbol": "NASDAQ:USPH",
             "company": "U.S. Physical Therapy, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1479410432
         },
         {
             "symbol": "NYSE:UTI",
             "company": "Universal Technical Institute",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Defensive",
+            "market_cap": 1101976064
         },
         {
             "symbol": "NYSE:UTL",
             "company": "Unitil Corporation",
-            "sector": "Utilities"
+            "sector": "Utilities",
+            "market_cap": 1027289984
         },
         {
             "symbol": "NYSE:UVV",
             "company": "Universal Corporation",
-            "sector": "Consumer Staples"
+            "sector": "Consumer Defensive",
+            "market_cap": 903853248
         },
         {
             "symbol": "NYSE:VAC",
             "company": "Marriott Vacations Worldwide",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3802606848
         },
         {
             "symbol": "NASDAQ:VCEL",
             "company": "Vericel",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3216916736
         },
         {
             "symbol": "NASDAQ:VCTR",
             "company": "Victory Capital Holdings, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 7966058496
         },
         {
             "symbol": "NASDAQ:VCYT",
             "company": "Veracyte, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 2433775616
         },
         {
             "symbol": "NASDAQ:VECO",
             "company": "Veeco Instruments Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 2420538880
         },
         {
             "symbol": "NYSE:VGNT",
             "company": "Versigent PLC",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 3202886912
         },
         {
             "symbol": "NASDAQ:VIR",
             "company": "Vir Biotechnology, Inc.",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 1888785664
         },
         {
             "symbol": "NYSE:VIRT",
             "company": "Virtu Financial, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 13217174528
         },
         {
             "symbol": "NASDAQ:VRRM",
             "company": "Verra Mobility Corporation",
-            "sector": "Industrials"
+            "sector": "Technology",
+            "market_cap": 206732704
         },
         {
             "symbol": "NASDAQ:VRTS",
             "company": "Virtus Investment Partners, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 742194432
         },
         {
             "symbol": "NASDAQ:VSAT",
             "company": "Viasat, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 9936744448
         },
         {
             "symbol": "NASDAQ:VSEC",
             "company": "VSE Corporation",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 5417491456
         },
         {
             "symbol": "NYSE:VSH",
             "company": "Vishay Intertechnology",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 3785529088
         },
         {
             "symbol": "NASDAQ:VSNT",
             "company": "Versant Media Group, Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 4810215424
         },
         {
             "symbol": "NYSE:VSTS",
             "company": "Vestis",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2186096384
         },
         {
             "symbol": "NYSE:VSXY",
             "company": "Victoria's Secret",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 6063567872
         },
         {
             "symbol": "NYSE:VTOL",
             "company": "Bristow Group Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1189485440
         },
         {
             "symbol": "NYSE:VVX",
             "company": "V2X, Inc.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2530391552
         },
         {
             "symbol": "NYSE:VYX",
             "company": "NCR Voyix",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 1327355264
         },
         {
             "symbol": "NASDAQ:WABC",
             "company": "Westamerica Bank",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1308233088
         },
         {
             "symbol": "NASDAQ:WAFD",
             "company": "WaFd, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1884212608
         },
         {
             "symbol": "NASDAQ:WAY",
             "company": "Waystar Holding Corp",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 5413901312
         },
         {
             "symbol": "NYSE:WD",
             "company": "Walker &amp; Dunlop, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 1515697536
         },
         {
             "symbol": "NASDAQ:WDFC",
             "company": "WD-40 Company",
-            "sector": "Consumer Staples"
+            "sector": "Basic Materials",
+            "market_cap": 3125939456
         },
         {
             "symbol": "NASDAQ:WEN",
             "company": "The Wendy's Company",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1856968576
         },
         {
             "symbol": "NASDAQ:WERN",
             "company": "Werner Enterprises",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 1613257600
         },
         {
             "symbol": "NYSE:WGO",
             "company": "Winnebago Industries, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 879062208
         },
         {
             "symbol": "NYSE:WHD",
             "company": "Cactus, Inc.",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 5076131328
         },
         {
             "symbol": "NASDAQ:WINA",
             "company": "Winmark",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 891898688
         },
         {
             "symbol": "NYSE:WKC",
             "company": "World Kinect Corporation",
-            "sector": "Energy"
+            "sector": "Energy",
+            "market_cap": 1908978432
         },
         {
             "symbol": "NYSE:WLY",
             "company": "John Wiley &amp; Sons",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 2390254080
         },
         {
             "symbol": "NYSE:WOR",
             "company": "Worthington Enterprises",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 2893515520
         },
         {
             "symbol": "NYSE:WRBY",
             "company": "Warby Parker",
-            "sector": "Consumer Discretionary"
+            "sector": "Healthcare",
+            "market_cap": 3002196992
         },
         {
             "symbol": "NASDAQ:WRLD",
             "company": "World Acceptance Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 568277632
         },
         {
             "symbol": "NYSE:WS",
             "company": "Worthington Steel",
-            "sector": "Materials"
+            "sector": "Basic Materials",
+            "market_cap": 2041006592
         },
         {
             "symbol": "NASDAQ:WSBC",
             "company": "WesBanco",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3351800576
         },
         {
             "symbol": "NASDAQ:WSC",
             "company": "WillScot Holdings Corp.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 3372074752
         },
         {
             "symbol": "NASDAQ:WSFS",
             "company": "WSFS Financial Corporation",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3754239744
         },
         {
             "symbol": "NASDAQ:WT",
             "company": "WisdomTree Investments, Inc.",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 3197230336
         },
         {
             "symbol": "NYSE:WU",
             "company": "Western Union",
-            "sector": "Financials"
+            "sector": "Financial Services",
+            "market_cap": 2056447232
         },
         {
             "symbol": "NYSE:WWW",
             "company": "Wolverine World Wide, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 2066125568
         },
         {
             "symbol": "NYSE:XHR",
             "company": "Xenia Hotels &amp; Resorts, Inc.",
-            "sector": "Real Estate"
+            "sector": "Real Estate",
+            "market_cap": 2220908544
         },
         {
             "symbol": "NASDAQ:XNCR",
             "company": "Xencor Inc",
-            "sector": "Health Care"
+            "sector": "Healthcare",
+            "market_cap": 3043609856
         },
         {
             "symbol": "NASDAQ:XPEL",
             "company": "XPEL, Inc.",
-            "sector": "Consumer Discretionary"
+            "sector": "Consumer Cyclical",
+            "market_cap": 1083890560
         },
         {
             "symbol": "NYSE:YELP",
             "company": "Yelp, Inc.",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 1053892608
         },
         {
             "symbol": "NYSE:YOU",
             "company": "Clear Secure, Inc.",
-            "sector": "Information Technology"
+            "sector": "Technology",
+            "market_cap": 8521442304
         },
         {
             "symbol": "NASDAQ:ZD",
             "company": "Ziff Davis",
-            "sector": "Communication Services"
+            "sector": "Communication Services",
+            "market_cap": 1733897472
         },
         {
             "symbol": "NASDAQ:ZWS",
             "company": "Zurn Elkay Water Solutions Corp.",
-            "sector": "Industrials"
+            "sector": "Industrials",
+            "market_cap": 7752765952
         }
     ]
 }
