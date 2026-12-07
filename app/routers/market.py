@@ -137,6 +137,11 @@ def get_index_members(
 
         Unsupported or unavailable indexes produce application status
         404 and ``data=[]``. No snapshot date is included.
+
+    Notes:
+        The constituent membership data is cached and may not reflect real-time changes.
+        Capitalization values (if available) are in the reported market currency
+        (e.g. AUD for ASX300, USD for NASDAQ100, VND for VN100).
     """
     normalized_index = index.strip().upper()
     members = []
