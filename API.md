@@ -78,9 +78,63 @@ Invalid values return HTTP `422`. An unavailable result or request timeout can r
 
 ## Market
 
+### `GET /market/index/{country}-{index}/members`
+
+Get the member company profiles for a market index. No API key is required.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `country` | path | Yes | Country label, such as `AU`, `US`, or `VN`. The index identifier selects membership; this label does not filter results. |
+| `index` | path | Yes | Case-insensitive index identifier; surrounding whitespace is ignored. Supported values include `ASX20`, `ASX50`, `ASX100`, `ASX200`, `ASX300`, `HNX30`, `NASDAQ100`, `SP400`, `SP500`, `SP600`, `VN30`, and `VN100`. |
+
+The result in `data` is a list of member profiles in published order, not a dictionary keyed by ticker.
+
+| Member field | Type | Meaning |
+|--------------|------|---------|
+| `symbol` | string | Uppercase `EXCHANGE:CODE` identifier, such as `ASX:CBA`, `NASDAQ:AAPL`, or `HOSE:VCB`. |
+| `name` | string | Company or issuer name; defaults to the member symbol. |
+| `sector` | string | Sector or industry label; defaults to the member symbol. |
+| `market_cap` | integer | Market capitalization in the reported market currency, or `0` when unavailable. No currency code is included. |
+| `country` | string | The member's country code, such as `AU`, `US`, or `VN`; not a copy of the requested country label. |
+
+Unsupported, unavailable, or empty indexes return application status `404`, message `not found`,
+and `data: []`. The snapshot `date` is not included. This is membership data, not live index prices;
+membership and capitalization may not reflect real-time changes. Capitalization values are not
+converted to a common currency.
+
+**Example:**
+
+```bash
+curl 'http://localhost:8000/market/index/US-NASDAQ100/members'
+```
+
+Example response with one member shown:
+
+```json
+{
+  "status": 200,
+  "message": "ok",
+  "data": [
+    {
+      "symbol": "NASDAQ:AAPL",
+      "name": "Apple Inc.",
+      "sector": "Technology",
+      "market_cap": 5060000000000,
+      "country": "US"
+    }
+  ]
+}
+```
+
 ### `GET /market/index/{index_id}`
 
-> **Deprecated.** This endpoint remains available for existing clients.
+> **Deprecated.** Clients should migrate to `GET /market/index/{country}-{index}/members`,
+> for example `/market/index/AU-ASX20/members`. This endpoint remains available for existing clients.
+
+The replacement uses the standard response envelope and member profile fields: `company` becomes
+`name`, and the snapshot `date` is not included. Empty or unavailable membership is reported with
+application status `404` and `data: []`; clients must inspect the envelope's `status` rather than
+rely on HTTP `404` for unavailable membership.
 
 Get a market-index constituent snapshot. No API key is required. The index ID is case-insensitive
 and must be one of the supported values.
@@ -98,10 +152,12 @@ response envelope or `status`/`message` fields.
 | `data` | array of objects | Constituents in published order, not a dictionary keyed by ticker. Empty snapshots contain `[]`. |
 | `data[].symbol` | string | Published uppercase `EXCHANGE:CODE` identifier, such as `ASX:CBA`, `NASDAQ:AAPL`, or `HOSE:VIC`. |
 | `data[].company` | string | Company or issuer name. |
-| `data[].sector` | string, optional | Sector or industry label; provided in ASX/US snapshots. |
-| `data[].market_cap` | integer, optional | Market capitalization; provided in `HNX30`, `VN30`, and `VN100` snapshots in Vietnamese dong (VND). |
+| `data[].sector` | string, optional | Sector or industry label, when published. |
+| `data[].market_cap` | integer, optional | Market capitalization in the reported market currency, when published. No currency code is included. |
 
-Optional fields that are not published are omitted, not filled with default values.
+Optional fields vary by index and snapshot: records may include `sector`, `market_cap`, or both.
+Fields that are not published are omitted, not filled with default values. Capitalization values
+are not converted to a common currency.
 This is constituent membership data, not index prices or performance.
 
 **Example:**
@@ -223,7 +279,11 @@ curl 'http://localhost:8000/stocks/AAPL/quote_at/2026-04-01'
 
 ### `GET /stocks/index/{index}/companies`
 
-> **Deprecated.** This endpoint remains available for existing clients.
+> **Deprecated.** Clients should migrate to `GET /market/index/{country}-{index}/members`,
+> for example `/market/index/US-NASDAQ100/members`. This endpoint remains available for existing clients.
+
+The replacement retains the member profile fields but reports unsupported, unavailable, or empty
+indexes with application status `404` and `data: []`, instead of this endpoint's application status `200`.
 
 Get list of companies for a given market index.
 

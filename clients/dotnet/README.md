@@ -49,13 +49,28 @@ dictionary, matching the OpenAPI default.
 
 ## Market indices
 
+Index member profiles are available from:
+
+```http
+GET /market/index/{country}-{index}/members
+```
+
+Use labels such as `AU-ASX20`, `US-NASDAQ100`, or `VN-VN30`. The index identifier selects membership;
+the country label does not filter results. The standard response envelope contains member profiles in
+`Data`, with uppercase `EXCHANGE:CODE` symbols and `Name`, `Sector`, `MarketCap`, and `Country` fields.
+Deserialize this response with the existing `FinHub.Client.Schemas.Stocks.GetIndexCompaniesResponse`
+contract. Unsupported, unavailable, or empty indexes use application status `404` with an empty `Data` list.
+
 Static market-index snapshots cover:
 
 ```http
 GET /market/index/{index_id}
 ```
 
-**Deprecated:** This endpoint remains available for existing clients.
+**Deprecated:** Clients should migrate to `GET /market/index/{country}-{index}/members`, such as
+`/market/index/AU-ASX20/members`. The replacement uses the standard response envelope and member
+profiles (`name` instead of `company`), does not include `date`, and reports empty or unavailable
+membership with application status `404` and an empty `data` list. This endpoint remains available.
 
 ```csharp
 using System.Text.Json;
@@ -81,7 +96,10 @@ GET /stocks/{symbol}/quote_at/{date_str}
 GET /stocks/index/{index}/companies
 ```
 
-**Deprecated:** `/stocks/index/{index}/companies` remains available for existing clients.
+**Deprecated:** Clients of `/stocks/index/{index}/companies` should migrate to
+`GET /market/index/{country}-{index}/members`, such as `/market/index/US-NASDAQ100/members`.
+The member profile fields are retained; unsupported, unavailable, or empty indexes use application
+status `404` and an empty `data` list instead of application status `200`. The old endpoint remains available.
 
 ```csharp
 using System.Text.Json;

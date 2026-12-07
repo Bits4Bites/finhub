@@ -217,7 +217,12 @@ def get_index_companies(
 ) -> schemas.IndexCompaniesResponse:
     """Return available constituents for a market index.
 
-    Deprecated: This endpoint remains available for existing clients.
+    Deprecated:
+        Clients should migrate to ``GET /market/index/{country}-{index}/members``,
+        for example ``GET /market/index/US-NASDAQ100/members``. This endpoint
+        remains available for existing clients. The replacement retains the
+        member profile fields but reports unsupported, unavailable, or empty
+        indexes with application status 404 and ``data=[]``.
 
     Args:
         index: Case-insensitive index identifier; surrounding whitespace is

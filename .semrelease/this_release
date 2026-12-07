@@ -5,3 +5,4 @@
 - build(deps): update dependencies
 - feat(stocks): support full VN exchanges (HOSE, HNX, UPCOM)
 - feat(stocks/index,market/index): deprecate index constituent endpoints
+- feat(market/index/members): add index members endpoint
