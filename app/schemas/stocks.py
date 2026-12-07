@@ -4,6 +4,10 @@ from ..models import stocks as models_stocks
 from .base_req_resp import BaseResponse
 
 
+class StockQuoteResponse(BaseResponse[models_market_data.StockQuote]):
+    """Response envelope containing a single stock or index quote."""
+
+
 class StockQuotesResponse(BaseResponse[dict[str, models_market_data.StockQuote]]):
     """Quotes in ``data`` keyed by trimmed, uppercase input symbols.
 

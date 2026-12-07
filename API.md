@@ -78,6 +78,27 @@ Invalid values return HTTP `422`. An unavailable result or request timeout can r
 
 ## Market
 
+### `GET /market/index/{country}-{index}/quote`
+
+Get the latest available index quote. This is a draft endpoint with Vietnamese index coverage only.
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `country` | path | Yes | Country label, such as `VN`. Country-specific matching is not enforced in this draft. |
+| `index` | path | Yes | `VN30`, `VN100`, `VNINDEX`, `HNX30`, `HNX`, or `UPCOM`. Matching ignores case and surrounding whitespace. Other markets are not supported. |
+
+The result in `data` is a single quote object, not a symbol-keyed dictionary.
+It contains `market_price`, `market_open`, `market_day_high`,
+`market_day_low`, and `market_volume`. Price values are **index points**, not currency amounts;
+`currency` is omitted. Before a final close is available, the latest level may use an available opening value.
+Unsupported indexes and unavailable quotes return application status `404` with `data` omitted.
+
+Observation timestamps, price changes, percentage changes, and 52-week ranges are not returned in this draft.
+
+```bash
+curl 'http://localhost:8000/market/index/VN-VN30/quote'
+```
+
 ### `GET /market/index/{country}-{index}/members`
 
 Get the member company profiles for a market index. No API key is required.

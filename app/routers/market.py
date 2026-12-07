@@ -154,3 +154,49 @@ def get_index_members(
         if len(members) > 0
         else schemas_stocks.IndexCompaniesResponse(status=404, message=msg_404, data=members)
     )
+
+
+@router.get(
+    "/index/{country}-{index}/quote",
+    response_model=schemas_stocks.StockQuoteResponse,
+    response_model_exclude_none=True,
+)
+async def get_index_quote(
+    country: str = Path(
+        description=("Country label in the URL, such as VN. Country-specific matching is not enforced in this draft.")
+    ),
+    index: str = Path(
+        description=(
+            "Case-insensitive index identifier; surrounding whitespace is ignored. "
+            "This draft supports VN30, VN100, VNINDEX, HNX30, HNX, and UPCOM."
+        )
+    ),
+) -> schemas_stocks.StockQuoteResponse:
+    """Return the latest available index quote for the draft VN index coverage.
+
+    Args:
+        country: Country label, such as ``VN``. It does not restrict index
+            matching in this draft.
+        index: VN30, VN100, VNINDEX, HNX30, HNX, or UPCOM. Matching ignores
+            case and surrounding whitespace. Other markets are not supported.
+
+    Returns:
+        A single quote object in ``data``, not a symbol-keyed dictionary. It
+        contains ``market_price``, ``market_open``, ``market_day_high``,
+        ``market_day_low``, and ``market_volume``. Price values are index points,
+        not currency amounts; ``currency`` is omitted. Before a final close is
+        available, the latest level may use an available opening value.
+        Unsupported indexes and unavailable quotes produce application status
+        404 with ``data`` omitted.
+
+    Notes:
+        This draft does not return observation timestamps, price changes,
+        percentage changes, or 52-week ranges.
+    """
+    # TODO: Validate country/index pairing and add AU/US index quote coverage.
+    quote = await services_market.get_index_quote(index)
+    if quote is None:
+        return schemas_stocks.StockQuoteResponse(status=404, message="Index not supported or unavailable.")
+
+    # TODO: Expose observation time and an explicit points unit in an index quote schema.
+    return schemas_stocks.StockQuoteResponse(status=200, message="ok", data=quote)

@@ -3906,6 +3906,62 @@
         }
       }
     },
+    "/market/index/{country}-{index}/quote": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Get Index Quote",
+        "description": "Return the latest available index quote for the draft VN index coverage.\n\nArgs:\n    country: Country label, such as ``VN``. It does not restrict index\n        matching in this draft.\n    index: VN30, VN100, VNINDEX, HNX30, HNX, or UPCOM. Matching ignores\n        case and surrounding whitespace. Other markets are not supported.\n\nReturns:\n    A single quote object in ``data``, not a symbol-keyed dictionary. It\n    contains ``market_price``, ``market_open``, ``market_day_high``,\n    ``market_day_low``, and ``market_volume``. Price values are index points,\n    not currency amounts; ``currency`` is omitted. Before a final close is\n    available, the latest level may use an available opening value.\n    Unsupported indexes and unavailable quotes produce application status\n    404 with ``data`` omitted.\n\nNotes:\n    This draft does not return observation timestamps, price changes,\n    percentage changes, or 52-week ranges.",
+        "operationId": "get_index_quote_market_index__country___index__quote_get",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Country label in the URL, such as VN. Country-specific matching is not enforced in this draft.",
+              "title": "Country"
+            },
+            "description": "Country label in the URL, such as VN. Country-specific matching is not enforced in this draft."
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Case-insensitive index identifier; surrounding whitespace is ignored. This draft supports VN30, VN100, VNINDEX, HNX30, HNX, and UPCOM.",
+              "title": "Index"
+            },
+            "description": "Case-insensitive index identifier; surrounding whitespace is ignored. This draft supports VN30, VN100, VNINDEX, HNX30, HNX, and UPCOM."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockQuoteResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/market/index/{country}-{index}/members": {
       "get": {
         "tags": [
@@ -10354,6 +10410,48 @@
         ],
         "title": "StockQuoteAtDateResponse",
         "description": "Response envelope containing a historical quote for one date."
+      },
+      "StockQuoteResponse": {
+        "properties": {
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Application status code for the response."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Human-readable response summary."
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StockQuote"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Optional endpoint result payload; may be omitted when unavailable."
+          },
+          "extra": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra",
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "StockQuoteResponse",
+        "description": "Response envelope containing a single stock or index quote."
       },
       "StockQuotesResponse": {
         "properties": {
