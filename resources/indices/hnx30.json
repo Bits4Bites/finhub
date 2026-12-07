@@ -1,155 +1,185 @@
 {
-    "date": "2026-11-28",
+    "date": "2026-12-07",
     "data": [
         {
-            "symbol": "HNX:KSF",
-            "company": "Sunshine Group JSC",
-            "market_cap": 59210000000000
+            "symbol": "HNX:BVS",
+            "company": "CTCP Chứng khoán Bảo Việt",
+            "sector": "Tài chính",
+            "industry_group": "Dịch vụ tài chính"
         },
         {
-            "symbol": "HNX:NVB",
-            "company": "National Citizen Commercial Joint Stock Bank",
-            "market_cap": 42410000000000
-        },
-        {
-            "symbol": "HNX:KSV",
-            "company": "Vinacomin - Minerals Holding Corporation",
-            "market_cap": 29010000000000
-        },
-        {
-            "symbol": "HNX:THD",
-            "company": "Thaiholdings JSC",
-            "market_cap": 21330000000000
-        },
-        {
-            "symbol": "HNX:PVS",
-            "company": "PetroVietnam Technical Services Corporation",
-            "market_cap": 16879999999999
-        },
-        {
-            "symbol": "HNX:PVI",
-            "company": "PVI Holdings",
-            "market_cap": 15430000000000
-        },
-        {
-            "symbol": "HNX:IDC",
-            "company": "IDICO Corporation - JSC",
-            "market_cap": 14650000000000
-        },
-        {
-            "symbol": "HNX:MBS",
-            "company": "MB Securities JSC",
-            "market_cap": 14610000000000
-        },
-        {
-            "symbol": "HNX:HUT",
-            "company": "Tasco JSC",
-            "market_cap": 13140000000000
-        },
-        {
-            "symbol": "HNX:BAB",
-            "company": "Bac A Commercial Joint Stock Bank",
-            "market_cap": 11640000000000
-        },
-        {
-            "symbol": "HNX:SHS",
-            "company": "SaiGon - Hanoi Securities JSC",
-            "market_cap": 11150000000000
-        },
-        {
-            "symbol": "HNX:NTP",
-            "company": "Tien Phong Plastic JSC",
-            "market_cap": 10800000000000
-        },
-        {
-            "symbol": "HNX:DTK",
-            "company": "Vinacomin - Power Holding Corporation",
-            "market_cap": 7350000000000
+            "symbol": "HNX:CAP",
+            "company": "CTCP lâm nông sản thực phẩm Yên Bái",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
         },
         {
             "symbol": "HNX:CEO",
-            "company": "C.E.O Group JSC",
-            "market_cap": 6260000000000
+            "company": "CTCP Tập đoàn C.E.O",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
         },
         {
-            "symbol": "HNX:SCG",
-            "company": "SCG Construction Group JSC",
-            "market_cap": 5470000000000
+            "symbol": "HNX:DP3",
+            "company": "CTCP Dược phẩm Trung ương 3",
+            "sector": "Chăm sóc sức khỏe",
+            "industry_group": "Dược phẩm"
         },
         {
-            "symbol": "HNX:VIF",
-            "company": "Viet Nam Forestry Corporation - Joint Stock company",
-            "market_cap": 4870000000000
+            "symbol": "HNX:DTD",
+            "company": "CTCP Đầu tư Phát triển Thành Đạt",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
         },
         {
-            "symbol": "HNX:DHT",
-            "company": "Ha Tay Pharmaceutical JSC",
-            "market_cap": 4860000000000
+            "symbol": "HNX:DVM",
+            "company": "CTCP Dược liệu Việt Nam",
+            "sector": "Chăm sóc sức khỏe",
+            "industry_group": "Dược phẩm"
         },
         {
-            "symbol": "HNX:VCS",
-            "company": "Vicostone JSC",
-            "market_cap": 4530000000000
+            "symbol": "HNX:DXP",
+            "company": "CTCP Cảng Đoạn Xá",
+            "sector": "Công nghiệp",
+            "industry_group": "Vận tải"
         },
         {
-            "symbol": "HNX:PGS",
-            "company": "Southern Gas Trading JSC",
-            "market_cap": 3600000000000
+            "symbol": "HNX:HUT",
+            "company": "CTCP Tasco",
+            "sector": "Công nghiệp",
+            "industry_group": "Hàng hóa công nghiệp"
         },
         {
-            "symbol": "HNX:VNR",
-            "company": "Vietnam National Reinsurance Corporation",
-            "market_cap": 3580000000000
+            "symbol": "HNX:IDC",
+            "company": "Tổng Công ty IDICO – CTCP",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
         },
         {
-            "symbol": "HNX:VC3",
-            "company": "Nam Mekong Group JSC",
-            "market_cap": 3500000000000
+            "symbol": "HNX:IDV",
+            "company": "CTCP Phát triển Hạ tầng Vĩnh Phúc",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
         },
         {
-            "symbol": "HNX:IPA",
-            "company": "Ipa Investments Group JSC",
-            "market_cap": 3020000000000
+            "symbol": "HNX:L14",
+            "company": "CTCP Licogi 14",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
         },
         {
-            "symbol": "HNX:PRE",
-            "company": "Hanoi Reinsurance JSC",
-            "market_cap": 2860000000000
+            "symbol": "HNX:L18",
+            "company": "CTCP Đầu tư và Xây dựng Số 18",
+            "sector": "Công nghiệp",
+            "industry_group": "Hàng hóa công nghiệp"
         },
         {
-            "symbol": "HNX:TET",
-            "company": "Pristie Real Estate JSC",
-            "market_cap": 2800000000000
+            "symbol": "HNX:LAS",
+            "company": "CTCP Supe Phốt phát và Hóa chất Lâm Thao",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
         },
         {
-            "symbol": "HNX:DNP",
-            "company": "DongNai Plastic Construction Joint-stock Company",
-            "market_cap": 2780000000000
+            "symbol": "HNX:LHC",
+            "company": "CTCP Đầu tư và Xây dựng Thủy lợi Lâm Đồng",
+            "sector": "Công nghiệp",
+            "industry_group": "Hàng hóa công nghiệp"
         },
         {
-            "symbol": "HNX:CDN",
-            "company": "Danang Port JSC",
-            "market_cap": 2480000000000
+            "symbol": "HNX:MBS",
+            "company": "CTCP Chứng khoán MB",
+            "sector": "Tài chính",
+            "industry_group": "Dịch vụ tài chính"
         },
         {
-            "symbol": "HNX:PTI",
-            "company": "Post & Telecommunication Joint Stock Insurance Corporation",
-            "market_cap": 2049999999999
+            "symbol": "HNX:NDN",
+            "company": "CTCP Đầu tư Phát triển Nhà Đà Nẵng",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
+        },
+        {
+            "symbol": "HNX:NTP",
+            "company": "CTCP Nhựa Thiếu niên Tiền Phong",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
+        },
+        {
+            "symbol": "HNX:PLC",
+            "company": "Tổng Công ty Hóa dầu Petrolimex - CTCP",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
+        },
+        {
+            "symbol": "HNX:PSD",
+            "company": "CTCP Dịch vụ Phân phối Tổng hợp Dầu khí",
+            "sector": "Hàng tiêu dùng",
+            "industry_group": "Phân phối, bán lẻ"
+        },
+        {
+            "symbol": "HNX:PVB",
+            "company": "CTCP Bọc ống Dầu khí Việt Nam",
+            "sector": "Năng lượng",
+            "industry_group": "Năng lượng"
+        },
+        {
+            "symbol": "HNX:PVC",
+            "company": "Tổng Công ty Hóa chất và Dịch vụ Dầu khí - CTCP",
+            "sector": "Năng lượng",
+            "industry_group": "Năng lượng"
+        },
+        {
+            "symbol": "HNX:PVS",
+            "company": "Tổng CTCP Dịch vụ Kỹ thuật Dầu khí Việt Nam",
+            "sector": "Năng lượng",
+            "industry_group": "Năng lượng"
+        },
+        {
+            "symbol": "HNX:SHS",
+            "company": "CTCP Chứng khoán Sài Gòn - Hà Nội",
+            "sector": "Tài chính",
+            "industry_group": "Dịch vụ tài chính"
+        },
+        {
+            "symbol": "HNX:SLS",
+            "company": "CTCP Mía Đường Sơn La",
+            "sector": "Hàng tiêu dùng thiết yếu",
+            "industry_group": "Thực phẩm, đồ uống"
+        },
+        {
+            "symbol": "HNX:TMB",
+            "company": "CTCP Kinh doanh Than Miền Bắc - Vinacomin",
+            "sector": "Năng lượng",
+            "industry_group": "Năng lượng"
         },
         {
             "symbol": "HNX:TNG",
-            "company": "TNG Investment and Trading JSC",
-            "market_cap": 2020000000000
+            "company": "CTCP Đầu tư và Thương mại TNG",
+            "sector": "Hàng tiêu dùng",
+            "industry_group": "Hàng tiêu dùng"
         },
         {
-            "symbol": "HNX:BVS",
-            "company": "Bao Viet Securities JSC",
-            "market_cap": 1790000000000
+            "symbol": "HNX:TVD",
+            "company": "CTCP Than Vàng Danh - Vinacomin",
+            "sector": "Năng lượng",
+            "industry_group": "Năng lượng"
         },
         {
-            "symbol": "HNX:VIT",
-            "company": "Viglacera Tien Son JSC",
-            "market_cap": 1760000000000
+            "symbol": "HNX:VC3",
+            "company": "CTCP Tập đoàn Nam Mê Kông",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
+        },
+        {
+            "symbol": "HNX:VCS",
+            "company": "CTCP Vicostone",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
+        },
+        {
+            "symbol": "HNX:VFS",
+            "company": "CTCP Chứng khoán Nhất Việt",
+            "sector": "Tài chính",
+            "industry_group": "Dịch vụ tài chính"
         }
     ]
 }
