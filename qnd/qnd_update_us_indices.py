@@ -17,22 +17,26 @@ cache: dict[str, dict] = {}
 async def populate_sector_and_market_cap(data_obj: list[dict]) -> list[dict]:
     count = 0
     for row in data_obj:
-        symbol = row.get("symbol") or ""
-        if symbol:
-            exchange, code = symbol.split(":")
-            yf_symbol = code
-            info = cache.get(yf_symbol)
-            if info is None:
-                try:
-                    ticker = yf.Ticker(yf_symbol)
-                    info = ticker.info
-                    cache[yf_symbol] = info
-                    count += 1
-                except Exception as e:
-                    print(f"Error fetching data for {yf_symbol}: {e}")
-            if info:
-                row["sector"] = info.get("sector", "")
-                row["market_cap"] = info.get("marketCap", 0)
+        try:
+            symbol = row.get("symbol") or ""
+            if symbol:
+                exchange, code = symbol.split(":")
+                yf_symbol = code
+                info = cache.get(yf_symbol)
+                if info is None:
+                    try:
+                        ticker = yf.Ticker(yf_symbol)
+                        info = ticker.info
+                        cache[yf_symbol] = info
+                        count += 1
+                    except Exception as e:
+                        print(f"Error fetching data for {yf_symbol}: {e}")
+                if info:
+                    row["sector"] = info.get("sector", "")
+                    row["market_cap"] = info.get("marketCap", 0)
+        except Exception as e:
+            print(f"Exception occurred while processing row: {row}")
+            raise
     print(f"Fetched fresh data for {count} symbols from Yahoo Finance.")
     return data_obj
 
@@ -152,7 +156,7 @@ async def update_us_index(index: str, num_check: int):
     data_obj = data.to_dict(orient="records")
     if url.startswith("https://en.wikipedia.org/"):
         start = perf_counter()
-        await populate_sector_and_market_cap(data_obj)
+        data_obj = await populate_sector_and_market_cap(data_obj)
         end = perf_counter()
         print(f"populate_sector_and_market_cap took {end - start:.2f} seconds")
     final_obj = {
