@@ -3,13 +3,16 @@
 
 import asyncio
 import json
+import re
+import urllib.parse
 from datetime import datetime
 from time import perf_counter
 
+import bs4
 import yfinance as yf
 
 from app.services import crawler_core as crawler_core_service
-
+from app.utils import conv
 
 cache: dict[str, dict] = {}
 
@@ -31,13 +34,20 @@ async def populate_sector_and_market_cap(data_obj: list[dict]) -> list[dict]:
                         count += 1
                     except Exception as e:
                         print(f"Error fetching data for {yf_symbol}: {e}")
+                        print(f"Row data: {row}")
                 if info:
                     row["sector"] = info.get("sector", "")
                     row["market_cap"] = info.get("marketCap", 0)
         except Exception as e:
             print(f"Exception occurred while processing row: {row}")
             raise
-    print(f"Fetched fresh data for {count} symbols from Yahoo Finance.")
+
+        if count % 50 == 0 and count > 0:
+            print(f"Fetched fresh data for {count} symbols from Yahoo Finance...")
+
+    if count % 50 != 0:
+        print(f"Fetched fresh data for {count} symbols from Yahoo Finance...")
+
     return data_obj
 
 
@@ -109,9 +119,9 @@ async def update_us_index(index: str, num_check: int):
         if old_col in data.columns:
             data = data.rename(columns={old_col: new_col})
 
-    # Specific transformation
-    # for symbol column, sometimes where are extra letters at the beginning, so we only keep the last part after the last space
-    data["symbol"] = data["symbol"].apply(lambda x: x.split()[-1].strip() if isinstance(x, str) else x)
+    # Remove display prefixes only from plain-text ticker cells, preserving raw HTML links.
+    if not raw_cell_content:
+        data["symbol"] = data["symbol"].apply(lambda x: x.split()[-1].strip() if isinstance(x, str) else x)
 
     # Specific transformation
     # if column "market_cap" exists, convert it to float. Notes:
@@ -119,6 +129,7 @@ async def update_us_index(index: str, num_check: int):
     # - value of this column may end with a letter, which indicates the unit,
     #   e.g. T for trillion, B for billion, M for million, K for thousand
     if "market_cap" in data.columns:
+
         def convert_market_cap(value):
             if isinstance(value, str):
                 value = value.replace("$", "").replace(",", "").strip()
@@ -142,12 +153,36 @@ async def update_us_index(index: str, num_check: int):
     # Specific transformation
     if url.startswith("https://en.wikipedia.org/"):
         data["company"] = data["company"].str.replace(r"<[^>]+>", "", regex=True).str.strip()
-        data["exchange"] = data["symbol"].apply(
-            lambda x: "NYSE" if "nyse.com" in x else "NASDAQ" if "nasdaq.com" in x else "ERROR"
-        )
-        data["symbol"] = data["symbol"].str.extract(r">([^<]+)<")
-        data["symbol"] = data["exchange"] + ":" + data["symbol"]
-        data = data.drop(columns=["exchange"])
+        exchange_domains = {"nyse.com": "NYSE", "nasdaq.com": "NASDAQ", "cboe.com": "CBOE"}
+        symbols = []
+        for company, raw_cell in data[["company", "symbol"]].itertuples(index=False, name=None):
+            if not isinstance(raw_cell, str):
+                raise ValueError(f"Invalid symbol cell for {company!r}: {raw_cell!r}")
+            cell = bs4.BeautifulSoup(raw_cell, "html.parser")
+            for citation in cell.find_all("sup"):
+                citation.decompose()
+
+            exchange = ""
+            quote_link = None
+            for link in cell.find_all("a", href=True):
+                hostname = urllib.parse.urlsplit(link["href"]).hostname or ""
+                exchange = next(
+                    (
+                        code
+                        for domain, code in exchange_domains.items()
+                        if hostname == domain or hostname.endswith(f".{domain}")
+                    ),
+                    "",
+                )
+                if exchange:
+                    quote_link = link
+                    break
+
+            symbol = (quote_link if quote_link is not None else cell).get_text(strip=True)
+            if not re.fullmatch(r"[A-Z][A-Z0-9]*(?:[.-][A-Z0-9]+)*", symbol):
+                raise ValueError(f"Invalid stock symbol for {company!r}: {symbol!r}")
+            symbols.append(f"{exchange or 'ERROR'}:{symbol}")
+        data["symbol"] = symbols
 
     if symbol_prefix:
         data["symbol"] = data["symbol"].apply(lambda x: symbol_prefix + x.strip())
@@ -169,7 +204,7 @@ async def update_us_index(index: str, num_check: int):
 
     if url.startswith("https://en.wikipedia.org/"):
         print(f"Fetched {len(data)} rows from {url}.")
-        print(data.to_string(index=False))
+        # print(data.to_string(index=False))
         return
 
 
