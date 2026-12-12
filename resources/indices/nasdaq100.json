@@ -1,14 +1,9 @@
 {
-    "date": "2026-12-05",
+    "date": "2026-12-12",
     "data": [
         {
             "symbol": "NASDAQ:AAPL",
             "company": "Apple Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:NVDA",
-            "company": "NVIDIA Corporation",
             "sector": "Technology"
         },
         {
@@ -17,13 +12,18 @@
             "sector": "Communication Services"
         },
         {
+            "symbol": "NASDAQ:MSFT",
+            "company": "Microsoft Corporation",
+            "sector": "Technology"
+        },
+        {
             "symbol": "NASDAQ:GOOG",
             "company": "Alphabet Inc.",
             "sector": "Communication Services"
         },
         {
-            "symbol": "NASDAQ:MSFT",
-            "company": "Microsoft Corporation",
+            "symbol": "NASDAQ:NVDA",
+            "company": "NVIDIA Corporation",
             "sector": "Technology"
         },
         {
@@ -37,14 +37,14 @@
             "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:AVGO",
-            "company": "Broadcom Inc.",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:META",
             "company": "Meta Platforms, Inc.",
             "sector": "Communication Services"
+        },
+        {
+            "symbol": "NASDAQ:AVGO",
+            "company": "Broadcom Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:TSLA",
@@ -72,6 +72,11 @@
             "sector": "Technology"
         },
         {
+            "symbol": "NASDAQ:CSCO",
+            "company": "Cisco Systems, Inc.",
+            "sector": "Technology"
+        },
+        {
             "symbol": "NASDAQ:COST",
             "company": "Costco Wholesale Corporation",
             "sector": "Consumer Staples"
@@ -79,11 +84,6 @@
         {
             "symbol": "NASDAQ:PLTR",
             "company": "Palantir Technologies Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:CSCO",
-            "company": "Cisco Systems, Inc.",
             "sector": "Technology"
         },
         {
@@ -97,8 +97,18 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:CRWD",
-            "company": "CrowdStrike Holdings, Inc.",
+            "symbol": "NASDAQ:NFLX",
+            "company": "Netflix, Inc.",
+            "sector": "Communication Services"
+        },
+        {
+            "symbol": "NASDAQ:AMGN",
+            "company": "Amgen Inc.",
+            "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:TXN",
+            "company": "Texas Instruments Incorporated",
             "sector": "Technology"
         },
         {
@@ -107,9 +117,14 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:TXN",
-            "company": "Texas Instruments Incorporated",
+            "symbol": "NASDAQ:CRWD",
+            "company": "CrowdStrike Holdings, Inc.",
             "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:LIN",
+            "company": "Linde plc",
+            "sector": "Materials"
         },
         {
             "symbol": "NASDAQ:LRCX",
@@ -117,19 +132,9 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:AMGN",
-            "company": "Amgen Inc.",
-            "sector": "Healthcare"
-        },
-        {
-            "symbol": "NASDAQ:NFLX",
-            "company": "Netflix, Inc.",
-            "sector": "Communication Services"
-        },
-        {
-            "symbol": "NASDAQ:LIN",
-            "company": "Linde plc",
-            "sector": "Materials"
+            "symbol": "NASDAQ:SHOP",
+            "company": "Shopify Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:GILD",
@@ -142,18 +147,18 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:ARM",
-            "company": "Arm Holdings plc",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:PEP",
             "company": "PepsiCo, Inc.",
             "sector": "Consumer Staples"
         },
         {
-            "symbol": "NASDAQ:SHOP",
-            "company": "Shopify Inc.",
+            "symbol": "NASDAQ:TMUS",
+            "company": "T-Mobile US, Inc.",
+            "sector": "Communication Services"
+        },
+        {
+            "symbol": "NASDAQ:ARM",
+            "company": "Arm Holdings plc",
             "sector": "Technology"
         },
         {
@@ -162,33 +167,8 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:TMUS",
-            "company": "T-Mobile US, Inc.",
-            "sector": "Communication Services"
-        },
-        {
             "symbol": "NASDAQ:ADI",
             "company": "Analog Devices, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:MRVL",
-            "company": "Marvell Technology, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:ISRG",
-            "company": "Intuitive Surgical, Inc.",
-            "sector": "Healthcare"
-        },
-        {
-            "symbol": "NASDAQ:VRTX",
-            "company": "Vertex Pharmaceuticals Incorporated",
-            "sector": "Healthcare"
-        },
-        {
-            "symbol": "NASDAQ:STX",
-            "company": "Seagate Technology Holdings plc",
             "sector": "Technology"
         },
         {
@@ -197,8 +177,13 @@
             "sector": "Communication Services"
         },
         {
-            "symbol": "NASDAQ:WDC",
-            "company": "Western Digital Corporation",
+            "symbol": "NASDAQ:ISRG",
+            "company": "Intuitive Surgical, Inc.",
+            "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:MRVL",
+            "company": "Marvell Technology, Inc.",
             "sector": "Technology"
         },
         {
@@ -207,8 +192,23 @@
             "sector": "Consumer Discretionary"
         },
         {
+            "symbol": "NASDAQ:VRTX",
+            "company": "Vertex Pharmaceuticals Incorporated",
+            "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:FTNT",
+            "company": "Fortinet, Inc.",
+            "sector": "Technology"
+        },
+        {
             "symbol": "NASDAQ:ADP",
             "company": "Automatic Data Processing, Inc.",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:STX",
+            "company": "Seagate Technology Holdings plc",
             "sector": "Technology"
         },
         {
@@ -217,24 +217,14 @@
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:SNDK",
-            "company": "Sandisk Corporation",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:FTNT",
-            "company": "Fortinet, Inc.",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:BKNG",
             "company": "Booking Holdings Inc.",
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:MAR",
-            "company": "Marriott International, Inc.",
-            "sector": "Consumer Discretionary"
+            "symbol": "NASDAQ:WDC",
+            "company": "Western Digital Corporation",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:ABNB",
@@ -247,14 +237,14 @@
             "sector": "Healthcare"
         },
         {
-            "symbol": "NASDAQ:CSX",
-            "company": "CSX Corporation",
-            "sector": "Industrials"
+            "symbol": "NASDAQ:MAR",
+            "company": "Marriott International, Inc.",
+            "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:CEG",
-            "company": "Constellation Energy Corporation",
-            "sector": "Utilities"
+            "symbol": "NASDAQ:SNDK",
+            "company": "Sandisk Corporation",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:CMCSA",
@@ -267,13 +257,18 @@
             "sector": "Industrials"
         },
         {
+            "symbol": "NASDAQ:CSX",
+            "company": "CSX Corporation",
+            "sector": "Industrials"
+        },
+        {
             "symbol": "NASDAQ:MNST",
             "company": "Monster Beverage Corporation",
             "sector": "Consumer Staples"
         },
         {
-            "symbol": "NASDAQ:ADBE",
-            "company": "Adobe Inc.",
+            "symbol": "NASDAQ:SNPS",
+            "company": "Synopsys, Inc.",
             "sector": "Technology"
         },
         {
@@ -287,28 +282,18 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:SNPS",
-            "company": "Synopsys, Inc.",
+            "symbol": "NASDAQ:ADBE",
+            "company": "Adobe Inc.",
             "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:CEG",
+            "company": "Constellation Energy Corporation",
+            "sector": "Utilities"
         },
         {
             "symbol": "NASDAQ:DASH",
             "company": "DoorDash, Inc.",
-            "sector": "Consumer Discretionary"
-        },
-        {
-            "symbol": "NASDAQ:MELI",
-            "company": "MercadoLibre, Inc.",
-            "sector": "Consumer Discretionary"
-        },
-        {
-            "symbol": "NASDAQ:HON",
-            "company": "Honeywell International Inc.",
-            "sector": "Industrials"
-        },
-        {
-            "symbol": "NASDAQ:ORLY",
-            "company": "O'Reilly Automotive, Inc.",
             "sector": "Consumer Discretionary"
         },
         {
@@ -317,9 +302,24 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:NXPI",
-            "company": "NXP Semiconductors N.V.",
-            "sector": "Technology"
+            "symbol": "NASDAQ:MELI",
+            "company": "MercadoLibre, Inc.",
+            "sector": "Consumer Discretionary"
+        },
+        {
+            "symbol": "NASDAQ:ORLY",
+            "company": "O'Reilly Automotive, Inc.",
+            "sector": "Consumer Discretionary"
+        },
+        {
+            "symbol": "NASDAQ:HON",
+            "company": "Honeywell International Inc.",
+            "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:AEP",
+            "company": "American Electric Power Company, Inc.",
+            "sector": "Utilities"
         },
         {
             "symbol": "NASDAQ:MPWR",
@@ -327,9 +327,9 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:AEP",
-            "company": "American Electric Power Company, Inc.",
-            "sector": "Utilities"
+            "symbol": "NASDAQ:NXPI",
+            "company": "NXP Semiconductors N.V.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:DDOG",
@@ -342,14 +342,14 @@
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:LITE",
-            "company": "Lumentum Holdings Inc.",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:FAST",
             "company": "Fastenal Company",
             "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:LITE",
+            "company": "Lumentum Holdings Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:PCAR",
@@ -362,24 +362,14 @@
             "sector": "Healthcare"
         },
         {
+            "symbol": "NASDAQ:CCEP",
+            "company": "Coca-Cola Europacific Partners PLC",
+            "sector": "Consumer Staples"
+        },
+        {
             "symbol": "NASDAQ:HONA",
             "company": "Honeywell Aerospace Inc.",
             "sector": "Industrials"
-        },
-        {
-            "symbol": "NASDAQ:CCEP",
-            "company": "Coca-Cola Europacific Partners PLC",
-            "sector": "-"
-        },
-        {
-            "symbol": "NASDAQ:XEL",
-            "company": "Xcel Energy Inc.",
-            "sector": "Utilities"
-        },
-        {
-            "symbol": "NASDAQ:FANG",
-            "company": "Diamondback Energy, Inc.",
-            "sector": "Energy"
         },
         {
             "symbol": "NASDAQ:ADSK",
@@ -387,9 +377,24 @@
             "sector": "Technology"
         },
         {
+            "symbol": "NASDAQ:XEL",
+            "company": "Xcel Energy Inc.",
+            "sector": "Utilities"
+        },
+        {
             "symbol": "NASDAQ:PYPL",
             "company": "PayPal Holdings, Inc.",
             "sector": "Financials"
+        },
+        {
+            "symbol": "NASDAQ:FANG",
+            "company": "Diamondback Energy, Inc.",
+            "sector": "Energy"
+        },
+        {
+            "symbol": "NASDAQ:ROP",
+            "company": "Roper Technologies, Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:BKR",
@@ -397,9 +402,9 @@
             "sector": "Energy"
         },
         {
-            "symbol": "NASDAQ:ROP",
-            "company": "Roper Technologies, Inc.",
-            "sector": "Technology"
+            "symbol": "NASDAQ:TRI",
+            "company": "Thomson Reuters Corporation",
+            "sector": "Industrials"
         },
         {
             "symbol": "NASDAQ:EXC",
@@ -410,11 +415,6 @@
             "symbol": "NASDAQ:KDP",
             "company": "Keurig Dr Pepper Inc.",
             "sector": "Consumer Staples"
-        },
-        {
-            "symbol": "NASDAQ:TRI",
-            "company": "Thomson Reuters Corporation",
-            "sector": "Industrials"
         },
         {
             "symbol": "NASDAQ:FER",
@@ -437,24 +437,14 @@
             "sector": "Technology"
         },
         {
-            "symbol": "NASDAQ:TER",
-            "company": "Teradyne, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:ALAB",
-            "company": "Astera Labs, Inc.",
-            "sector": "Technology"
-        },
-        {
             "symbol": "NASDAQ:RKLB",
             "company": "Rocket Lab Corporation",
             "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:ODFL",
-            "company": "Old Dominion Freight Line, Inc.",
-            "sector": "Industrials"
+            "symbol": "NASDAQ:TER",
+            "company": "Teradyne, Inc.",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:GEHC",
@@ -462,23 +452,13 @@
             "sector": "Healthcare"
         },
         {
-            "symbol": "NASDAQ:MCHP",
-            "company": "Microchip Technology Incorporated",
-            "sector": "Technology"
+            "symbol": "NASDAQ:ODFL",
+            "company": "Old Dominion Freight Line, Inc.",
+            "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:NBIS",
-            "company": "Nebius Group N.V.",
-            "sector": "Communication Services"
-        },
-        {
-            "symbol": "NASDAQ:CRWV",
-            "company": "CoreWeave, Inc.",
-            "sector": "Technology"
-        },
-        {
-            "symbol": "NASDAQ:MSTR",
-            "company": "Strategy Inc",
+            "symbol": "NASDAQ:ALAB",
+            "company": "Astera Labs, Inc.",
             "sector": "Technology"
         },
         {
@@ -487,9 +467,9 @@
             "sector": "Industrials"
         },
         {
-            "symbol": "NASDAQ:DXCM",
-            "company": "DexCom, Inc.",
-            "sector": "Healthcare"
+            "symbol": "NASDAQ:MCHP",
+            "company": "Microchip Technology Incorporated",
+            "sector": "Technology"
         },
         {
             "symbol": "NASDAQ:CPRT",
@@ -497,9 +477,29 @@
             "sector": "Industrials"
         },
         {
+            "symbol": "NASDAQ:DXCM",
+            "company": "DexCom, Inc.",
+            "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:MSTR",
+            "company": "Strategy Inc",
+            "sector": "Technology"
+        },
+        {
+            "symbol": "NASDAQ:NBIS",
+            "company": "Nebius Group N.V.",
+            "sector": "Communication Services"
+        },
+        {
             "symbol": "NASDAQ:ALNY",
             "company": "Alnylam Pharmaceuticals, Inc.",
             "sector": "Healthcare"
+        },
+        {
+            "symbol": "NASDAQ:CRWV",
+            "company": "CoreWeave, Inc.",
+            "sector": "Technology"
         }
     ]
 }

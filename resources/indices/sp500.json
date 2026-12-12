@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-05",
+    "date": "2026-12-12",
     "data": [
         {
             "symbol": "NYSE:MMM",
@@ -35,11 +35,6 @@
             "symbol": "NASDAQ:AMD",
             "company": "Advanced Micro Devices",
             "sector": "Information Technology"
-        },
-        {
-            "symbol": "NYSE:AES",
-            "company": "AES Corporation",
-            "sector": "Utilities"
         },
         {
             "symbol": "NYSE:AFL",
@@ -310,11 +305,6 @@
             "symbol": "NYSE:BBY",
             "company": "Best Buy",
             "sector": "Consumer Discretionary"
-        },
-        {
-            "symbol": "NASDAQ:TECH",
-            "company": "Bio-Techne",
-            "sector": "Health Care"
         },
         {
             "symbol": "NASDAQ:BIIB",
@@ -1972,6 +1962,11 @@
             "sector": "Financials"
         },
         {
+            "symbol": "NYSE:RKT",
+            "company": "Rocket Companies",
+            "sector": "Financials"
+        },
+        {
             "symbol": "NYSE:ROK",
             "company": "Rockwell Automation",
             "sector": "Industrials"
@@ -2040,6 +2035,11 @@
             "symbol": "NYSE:NOW",
             "company": "ServiceNow",
             "sector": "Information Technology"
+        },
+        {
+            "symbol": "NYSE:SN",
+            "company": "SharkNinja",
+            "sector": "Consumer Discretionary"
         },
         {
             "symbol": "NYSE:SHW",

@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-05",
+    "date": "2026-12-12",
     "data": [
         {
             "symbol": "NYSE:AA",
@@ -153,7 +153,7 @@
         },
         {
             "symbol": "NYSE:ASH",
-            "company": "Ashland Global",
+            "company": "Ashland Inc.[2]",
             "sector": "Materials"
         },
         {
@@ -193,7 +193,7 @@
         },
         {
             "symbol": "NYSE:AYI",
-            "company": "Acuity Brands",
+            "company": "Acuity Inc.[3]",
             "sector": "Industrials"
         },
         {
@@ -1128,7 +1128,7 @@
         },
         {
             "symbol": "NASDAQ:MKSI",
-            "company": "MKS Instruments",
+            "company": "MKS Inc.[18]",
             "sector": "Information Technology"
         },
         {
@@ -1362,6 +1362,11 @@
             "sector": "Information Technology"
         },
         {
+            "symbol": "NYSE:PAYC",
+            "company": "Paycom",
+            "sector": "Industrials"
+        },
+        {
             "symbol": "NYSE:PB",
             "company": "Prosperity Bancshares",
             "sector": "Financials"
@@ -1412,7 +1417,7 @@
             "sector": "Consumer Discretionary"
         },
         {
-            "symbol": "NASDAQ:PNFP",
+            "symbol": "NYSE:PNFP",
             "company": "Pinnacle Financial Partners",
             "sector": "Financials"
         },
@@ -1495,6 +1500,11 @@
             "symbol": "NYSE:RH",
             "company": "RH",
             "sector": "Consumer Discretionary"
+        },
+        {
+            "symbol": "NYSE:RIG",
+            "company": "Transocean",
+            "sector": "Energy"
         },
         {
             "symbol": "NYSE:RLI",
@@ -1642,11 +1652,6 @@
             "sector": "Information Technology"
         },
         {
-            "symbol": "NYSE:SN",
-            "company": "SharkNinja",
-            "sector": "Consumer Discretionary"
-        },
-        {
             "symbol": "NYSE:SNX",
             "company": "TD Synnex",
             "sector": "Information Technology"
@@ -1715,11 +1720,6 @@
             "symbol": "NASDAQ:SYNA",
             "company": "Synaptics",
             "sector": "Information Technology"
-        },
-        {
-            "symbol": "NASDAQ:TCBI",
-            "company": "Texas Capital Bancshares",
-            "sector": "Financials"
         },
         {
             "symbol": "NYSE:TEX",
@@ -1792,6 +1792,11 @@
             "sector": "Information Technology"
         },
         {
+            "symbol": "ERROR:[",
+            "company": "Texas Capital Bancshares",
+            "sector": "Financials"
+        },
+        {
             "symbol": "NYSE:TXNM",
             "company": "TXNM Energy",
             "sector": "Utilities"
@@ -1840,11 +1845,6 @@
             "symbol": "NASDAQ:UTHR",
             "company": "United Therapeutics",
             "sector": "Health Care"
-        },
-        {
-            "symbol": "NYSE:VAL",
-            "company": "Valaris",
-            "sector": "Energy"
         },
         {
             "symbol": "NASDAQ:VC",

@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-05",
+    "date": "2026-12-12",
     "data": [
         {
             "symbol": "NYSE:AAMI",
@@ -402,11 +402,6 @@
             "sector": "Information Technology"
         },
         {
-            "symbol": "NASDAQ:BLFS",
-            "company": "BioLife Solutions, Inc.",
-            "sector": "Health Care"
-        },
-        {
             "symbol": "NASDAQ:BLKB",
             "company": "Blackbaud",
             "sector": "Information Technology"
@@ -718,12 +713,7 @@
         },
         {
             "symbol": "NYSE:CWEN",
-            "company": "Clearway Energy, Inc. (Class C)",
-            "sector": "Utilities"
-        },
-        {
-            "symbol": "NYSE:CWEN.A",
-            "company": "Clearway Energy, Inc. (Class A)",
+            "company": "Clearway Energy, Inc.",
             "sector": "Utilities"
         },
         {
@@ -1060,6 +1050,11 @@
             "symbol": "NASDAQ:FOXF",
             "company": "Fox Factory",
             "sector": "Consumer Discretionary"
+        },
+        {
+            "symbol": "NASDAQ:FRSH",
+            "company": "Freshworks",
+            "sector": "Information Technology"
         },
         {
             "symbol": "NASDAQ:FRPT",
@@ -1514,11 +1509,6 @@
         {
             "symbol": "NYSE:LCII",
             "company": "LCI Industries",
-            "sector": "Consumer Discretionary"
-        },
-        {
-            "symbol": "NYSE:LEG",
-            "company": "Leggett &amp; Platt",
             "sector": "Consumer Discretionary"
         },
         {
@@ -2348,7 +2338,12 @@
         },
         {
             "symbol": "NASDAQ:RUSHA",
-            "company": "Rush Enterprises",
+            "company": "Rush Enterprises (Class A)",
+            "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:RUSHB",
+            "company": "Rush Enterprises (Class B)",
             "sector": "Industrials"
         },
         {
@@ -2600,6 +2595,11 @@
             "symbol": "NYSE:TDW",
             "company": "Tidewater, Inc.",
             "sector": "Energy"
+        },
+        {
+            "symbol": "NASDAQ:TENB",
+            "company": "Tenable, Inc.",
+            "sector": "Information Technology"
         },
         {
             "symbol": "NASDAQ:TFIN",
