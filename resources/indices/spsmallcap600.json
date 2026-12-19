@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-12",
+    "date": "2026-12-19",
     "data": [
         {
             "symbol": "NYSE:AAMI",
@@ -35,11 +35,6 @@
             "symbol": "NYSE:ABR",
             "company": "Arbor Realty Trust",
             "sector": "Financials"
-        },
-        {
-            "symbol": "NYSE:ACA",
-            "company": "Arcosa, Inc.",
-            "sector": "Industrials"
         },
         {
             "symbol": "NASDAQ:ACAD",
@@ -1042,11 +1037,6 @@
             "sector": "Materials"
         },
         {
-            "symbol": "NASDAQ:FORM",
-            "company": "FormFactor, Inc.",
-            "sector": "Information Technology"
-        },
-        {
             "symbol": "NASDAQ:FOXF",
             "company": "Fox Factory",
             "sector": "Consumer Discretionary"
@@ -1220,6 +1210,11 @@
             "symbol": "NASDAQ:HFWA",
             "company": "Heritage Financial Corporation",
             "sector": "Financials"
+        },
+        {
+            "symbol": "NYSE:HHH",
+            "company": "Howard Hughes Holdings",
+            "sector": "Real Estate"
         },
         {
             "symbol": "NYSE:HIW",
@@ -1957,6 +1952,11 @@
             "sector": "Energy"
         },
         {
+            "symbol": "NYSE:OLN",
+            "company": "Olin Corporation",
+            "sector": "Materials"
+        },
+        {
             "symbol": "NASDAQ:OMCL",
             "company": "Omnicell",
             "sector": "Health Care"
@@ -2220,11 +2220,6 @@
             "symbol": "NASDAQ:QNST",
             "company": "QuinStreet, Inc.",
             "sector": "Communication Services"
-        },
-        {
-            "symbol": "NASDAQ:QRVO",
-            "company": "Qorvo",
-            "sector": "Information Technology"
         },
         {
             "symbol": "NASDAQ:QTWO",
@@ -2920,6 +2915,11 @@
             "symbol": "NASDAQ:WINA",
             "company": "Winmark",
             "sector": "Consumer Discretionary"
+        },
+        {
+            "symbol": "NYSE:WK",
+            "company": "Workiva",
+            "sector": "Information Technology"
         },
         {
             "symbol": "NYSE:WKC",
