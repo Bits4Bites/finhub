@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-12",
+    "date": "2026-12-19",
     "data": [
         {
             "symbol": "ASX:360",
@@ -967,11 +967,6 @@
             "sector": "Gold & Silver"
         },
         {
-            "symbol": "ASX:OML",
-            "company": "OOH!MEDIA LIMITED",
-            "sector": "Out of Home Advertising"
-        },
-        {
             "symbol": "ASX:ORA",
             "company": "ORORA LIMITED",
             "sector": "Paper & Packaging"
@@ -1145,11 +1140,6 @@
             "symbol": "ASX:RSG",
             "company": "RESOLUTE MINING LIMITED",
             "sector": "Gold & Silver"
-        },
-        {
-            "symbol": "ASX:RWC",
-            "company": "RELIANCE WORLDWIDE CORP. LIMITED",
-            "sector": "Building Products & Services"
         },
         {
             "symbol": "ASX:S32",

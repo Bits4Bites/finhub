@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-12",
+    "date": "2026-12-19",
     "data": [
         {
             "symbol": "ASX:360",
@@ -237,11 +237,6 @@
             "sector": "Gaming"
         },
         {
-            "symbol": "ASX:LTR",
-            "company": "LIONTOWN LIMITED",
-            "sector": "New Battery Elements"
-        },
-        {
             "symbol": "ASX:LYC",
             "company": "LYNAS RARE EARTHS LIMITED",
             "sector": "Rare Earth Minerals"
@@ -450,6 +445,11 @@
             "symbol": "ASX:VCX",
             "company": "VICINITY CENTRES",
             "sector": "REITs"
+        },
+        {
+            "symbol": "ASX:VNT",
+            "company": "VENTIA SERVICES GROUP LIMITED",
+            "sector": "Industrial Sector Contractors & Engineers"
         },
         {
             "symbol": "ASX:WBC",

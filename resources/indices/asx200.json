@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-12",
+    "date": "2026-12-19",
     "data": [
         {
             "symbol": "ASX:360",
@@ -277,6 +277,11 @@
             "sector": "Infrastructure & Utilities, Infrastructure & Utilities"
         },
         {
+            "symbol": "ASX:DDR",
+            "company": "DICKER DATA LIMITED",
+            "sector": "Hardware & Equipment"
+        },
+        {
             "symbol": "ASX:DMP",
             "company": "DOMINO'S PIZZA ENTERPRISES LIMITED",
             "sector": "Food, Beverages & Tobacco"
@@ -332,11 +337,6 @@
             "sector": "Agriculture"
         },
         {
-            "symbol": "ASX:ELS",
-            "company": "ELSIGHT LIMITED",
-            "sector": "Aerospace & Defence"
-        },
-        {
             "symbol": "ASX:ELV",
             "company": "ELEVRA LITHIUM LIMITED",
             "sector": "New Battery Elements"
@@ -350,6 +350,11 @@
             "symbol": "ASX:EOS",
             "company": "ELECTRO OPTIC SYSTEMS HOLDINGS LIMITED",
             "sector": "Aerospace & Defence"
+        },
+        {
+            "symbol": "ASX:EQR",
+            "company": "EQ RESOURCES LIMITED",
+            "sector": "Industrial Metals"
         },
         {
             "symbol": "ASX:EVN",
@@ -402,9 +407,19 @@
             "sector": "Infra & Property Developers"
         },
         {
+            "symbol": "ASX:GNC",
+            "company": "GRAINCORP LIMITED",
+            "sector": "Agriculture"
+        },
+        {
             "symbol": "ASX:GPT",
             "company": "GPT GROUP",
             "sector": "Infra & Property Developers"
+        },
+        {
+            "symbol": "ASX:GYG",
+            "company": "GUZMAN Y GOMEZ LIMITED",
+            "sector": "Food, Beverages & Tobacco"
         },
         {
             "symbol": "ASX:HDN",
@@ -455,11 +470,6 @@
             "symbol": "ASX:INA",
             "company": "INGENIA COMMUNITIES GROUP",
             "sector": "Aged Care & Seniors"
-        },
-        {
-            "symbol": "ASX:IPX",
-            "company": "IPERIONX LIMITED",
-            "sector": "Industrial Metals"
         },
         {
             "symbol": "ASX:IRE",
@@ -697,9 +707,9 @@
             "sector": "Gold & Silver"
         },
         {
-            "symbol": "ASX:PXA",
-            "company": "PEXA GROUP LIMITED",
-            "sector": "Real Estate"
+            "symbol": "ASX:PYC",
+            "company": "PYC THERAPEUTICS LIMITED",
+            "sector": "Pharmaceuticals & Biotech/Lifesciences"
         },
         {
             "symbol": "ASX:QAN",
@@ -755,11 +765,6 @@
             "symbol": "ASX:RSG",
             "company": "RESOLUTE MINING LIMITED",
             "sector": "Gold & Silver"
-        },
-        {
-            "symbol": "ASX:RWC",
-            "company": "RELIANCE WORLDWIDE CORP. LIMITED",
-            "sector": "Building Products & Services"
         },
         {
             "symbol": "ASX:S32",
@@ -862,6 +867,11 @@
             "sector": "Insurance, Banks"
         },
         {
+            "symbol": "ASX:SX2",
+            "company": "SOUTHERN CROSS GOLD CONSOLIDATED LIMITED CHEES DEPOSITORY INTEREST REPR 1",
+            "sector": "Gold & Silver"
+        },
+        {
             "symbol": "ASX:TAH",
             "company": "TABCORP HOLDINGS LIMITED",
             "sector": "Gaming"
@@ -917,11 +927,6 @@
             "sector": "Industrial Sector Contractors & Engineers"
         },
         {
-            "symbol": "ASX:VUL",
-            "company": "VULCAN ENERGY RESOURCES LIMITED",
-            "sector": "New Battery Elements"
-        },
-        {
             "symbol": "ASX:WAF",
             "company": "WEST AFRICAN RESOURCES LIMITED",
             "sector": "Gold & Silver"
@@ -932,14 +937,14 @@
             "sector": "Banks"
         },
         {
-            "symbol": "ASX:WBT",
-            "company": "WEEBIT NANO LIMITED",
-            "sector": "Hardware & Equipment"
-        },
-        {
             "symbol": "ASX:WDS",
             "company": "WOODSIDE ENERGY GROUP LIMITED",
             "sector": "NatGas"
+        },
+        {
+            "symbol": "ASX:WEB",
+            "company": "WEBBEDS GROUP LIMITED",
+            "sector": "Travel, Leisure & Tourism"
         },
         {
             "symbol": "ASX:WES",

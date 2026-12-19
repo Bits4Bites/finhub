@@ -1,5 +1,5 @@
 {
-    "date": "2026-12-12",
+    "date": "2026-12-19",
     "data": [
         {
             "symbol": "ASX:ALL",
@@ -77,6 +77,11 @@
             "sector": "Iron Ore"
         },
         {
+            "symbol": "ASX:GMD",
+            "company": "GENESIS MINERALS LIMITED",
+            "sector": "Gold & Silver"
+        },
+        {
             "symbol": "ASX:GMG",
             "company": "GOODMAN GROUP",
             "sector": "Infra & Property Developers"
@@ -135,11 +140,6 @@
             "symbol": "ASX:NST",
             "company": "NORTHERN STAR RESOURCES LIMITED",
             "sector": "Gold & Silver"
-        },
-        {
-            "symbol": "ASX:NXT",
-            "company": "NEXTDC LIMITED",
-            "sector": "Cloud services"
         },
         {
             "symbol": "ASX:ORG",
