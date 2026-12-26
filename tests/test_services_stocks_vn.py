@@ -519,3 +519,37 @@ def test_new_profile_services_propagate_provider_failures(service_call, lookup, 
 
     with pytest.raises(RuntimeError, match="provider unavailable"):
         service_call()
+
+
+@pytest.mark.parametrize(
+    ("history_state", "warning", "expected_length"),
+    [
+        ("unavailable", "No VN history available", None),
+        ("empty", "No daily history observations available", 0),
+        ("unfinalized", "Excluding 1 unfinalized daily closes", 1),
+    ],
+)
+def test_get_symbol_history_escapes_control_characters_in_warning_logs(
+    history_state, warning, expected_length, vn_provider, caplog
+):
+    symbol = "\r\n\u2028HOSE:FPT\u2029\r\n"
+    if history_state == "unavailable":
+        vn_provider.get_history.return_value = None
+    elif history_state == "empty":
+        vn_provider.get_history.return_value = []
+    else:
+        history = vn_provider.get_history.return_value[-2:]
+        history[-1] = history[-1].model_copy(update={"close": None})
+        vn_provider.get_history.return_value = history
+
+    result = stocks_vn.get_symbol_history(symbol)
+
+    if expected_length is None:
+        assert result is None
+    else:
+        assert result is not None
+        assert len(result) == expected_length
+    messages = [record.getMessage() for record in caplog.records if warning in record.getMessage()]
+    assert len(messages) == 1
+    assert messages[0].endswith(repr(symbol))
+    assert messages[0].splitlines() == [messages[0]]

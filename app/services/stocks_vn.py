@@ -230,7 +230,7 @@ async def _get_symbol_history_frame(symbol: str, days: int) -> pd.DataFrame | No
         return None
     history = await vf_stocks.get_history(info.symbol, num_days=days, raise_on_error=True)
     if history is None:
-        logger.warning("No VN history available for %s", symbol)
+        logger.warning("No VN history available for %r", symbol)
         return None
     return _completed_history(symbol, _history_frame(history))
 
@@ -306,9 +306,9 @@ def _build_stock_quote(
 def _completed_history(symbol: str, frame: pd.DataFrame) -> pd.DataFrame:
     completed = frame.dropna(subset=["Close"])
     if frame.empty:
-        logger.warning("No daily history observations available for VN symbol %s", symbol)
+        logger.warning("No daily history observations available for VN symbol %r", symbol)
     elif len(completed) != len(frame):
-        logger.warning("Excluding %s unfinalized daily closes for VN symbol %s", len(frame) - len(completed), symbol)
+        logger.warning("Excluding %s unfinalized daily closes for VN symbol %r", len(frame) - len(completed), symbol)
     return completed
 
 
