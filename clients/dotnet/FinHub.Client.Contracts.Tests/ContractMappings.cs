@@ -72,6 +72,7 @@ internal static class ContractMappings
             ["PreciousMetalQuoteResponse"] = typeof(GetStockQuoteResponse),
             ["StockHistoryResponse"] = typeof(GetStockHistoryResponse),
             ["StockQuoteAtDateResponse"] = typeof(GetStockQuoteAtDateResponse),
+            ["StockQuoteResponse"] = typeof(GetStockQuoteResponse),
             ["StockQuotesResponse"] = typeof(GetStockQuotesResponse),
             ["SymbolInfoResponse"] = typeof(GetSymbolInfoResponse),
             ["SymbolOverviewResponse"] = typeof(GetSymbolOverviewResponse),
@@ -388,16 +389,6 @@ internal static class ContractMappings
         ),
         new(
             "GET",
-            "/stocks/{symbol}/info_debug",
-            null,
-            null,
-            false,
-            typeof(GetSymbolInfoDebugResponse),
-            "BaseResponse",
-            ResponseEnvelopeKind.Synchronous
-        ),
-        new(
-            "GET",
             "/stocks/index/{index}/companies",
             null,
             null,
@@ -455,6 +446,26 @@ internal static class ContractMappings
             typeof(GetMarketIndexResponse),
             null,
             ResponseEnvelopeKind.Raw
+        ),
+        new(
+            "GET",
+            "/market/index/{country}-{index}/members",
+            null,
+            null,
+            false,
+            typeof(GetIndexCompaniesResponse),
+            "IndexCompaniesResponse",
+            ResponseEnvelopeKind.Synchronous
+        ),
+        new(
+            "GET",
+            "/market/index/{country}-{index}/quote",
+            null,
+            null,
+            false,
+            typeof(GetStockQuoteResponse),
+            "StockQuoteResponse",
+            ResponseEnvelopeKind.Synchronous
         ),
     ];
 

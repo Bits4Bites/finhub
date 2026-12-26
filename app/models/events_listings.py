@@ -285,7 +285,7 @@ class ListingAnalysis(ListingAnalysisBase):
 
     references: list[models_ai.ReferenceSource] = pydantic.Field(
         min_length=1,
-        description="Canonical sources cited throughout the listing analysis, in application-supplied order.",
+        description="Sources cited throughout the listing analysis.",
     )
 
     @pydantic.model_validator(mode="after")

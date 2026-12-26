@@ -28,6 +28,12 @@ pytest tests/test_demo.py::test_always_passes
 
 Python 3.14+ is required. CI tests Python 3.14 and 3.15.
 
+## Testing rules
+
+- **Preserve existing tests**: When changing or refactoring existing code, do NOT modify existing tests, including their assertions, imports, mocks, fixtures, or skip settings. Run them unchanged. If they fail, report which tests failed, explain why, and suggest fixes without applying changes to existing tests.
+- **Test new methods and functions**: Whenever adding a new method or function, also add tests for it while keeping existing tests unchanged.
+- **Black-box test design**: Derive new tests only from the user's instructions when the method/function was created and from its documentation. Treat the method/function as a black box: do NOT inspect its detailed implementation to design test cases or assertions, and do not write implementation-coupled tests just to cover every statement or branch.
+
 ## Architecture
 
 This is a **FastAPI** application serving as a financial data API hub. Entry point is `server.py` which runs `app.main:app` via uvicorn.
@@ -74,11 +80,20 @@ resources/
 
 Routers parse/validate input → call service functions → services fetch data (yfinance, web crawling, LLM calls) → construct model objects → routers wrap in response schemas.
 
+## Public API documentation
+
+- **Caller contract**: Describe each public API by business purpose, accepted inputs, returned data, and essential caller notes.
+- **Public surface**: Apply these rules to endpoint docstrings, parameter and response descriptions, published model/field descriptions, `API.md`, and Swagger/OpenAPI. Document public request inputs, not injected framework request/response objects or background schedulers.
+- **Implementation boundary**: Do not expose internal exception classes, execution or validation ordering, provider/conversion/serialization plumbing, task-storage or cache mechanics, prompt construction, internal pipeline/routing algorithms, or deployment configuration in public API documentation. Keep implementation and operator details in the appropriate internal/developer documentation.
+- **Notes and errors**: Include Notes only for essential caller constraints, data caveats, business semantics, or recovery steps; remove empty, redundant, and implementation-focused Notes. Describe errors by the caller-visible issue or unavailable result and any useful caller action, not internal failure causes. Retain public limits, formats, units, timestamps, normalization, and meaningful financial/source-attribution semantics.
+- **Symbol inputs**: Ticker/symbol lookup inputs accept Yahoo Finance format (`CBA.AX`) or `EXCHANGE:CODE` format (`NASDAQ:AAPL`). A bare `CODE` such as `AAPL` defaults to a US stock symbol.
+- **Shared response contract**: Document the normal HTTP 200 response envelope once at API top level. Clients must inspect `status` and `message` for the detailed result; any result payload is wrapped in optional `data`, with optional metadata in `extra`. Preserve documented exceptions such as asynchronous task statuses, redirects, raw-data endpoints, and HTTP errors.
+- **Endpoint documentation**: Focus on the endpoint's payload and caller-visible outcomes instead of repeating the shared response-envelope rule.
+- **Published documentation**: Keep `API.md`, Swagger/OpenAPI descriptions, and the tracked `openapi.json` consistent without changing runtime behavior or request/response shapes during documentation-only work.
+
 ## Conventions
 
 - **Questions are not implementation requests**: When the user asks a question, answer it and explain the reasoning. Do not make code changes or take implementation action unless the user explicitly asks for implementation.
-- **Symbol format**: The API accepts stock symbols in Yahoo Finance format (`CBA.AX`) or `EXCHANGE:CODE` format (`NASDAQ:AAPL`). Symbols are uppercased at the router level.
-- **Response envelope**: All API responses use `BaseResponse` schema with `status`, `message`, and optional `data`/`extra` fields.
 - **Async for AI, sync for data**: AI/LLM service functions are `async`. Stock data fetching functions are synchronous.
 - **Config via env files**: Use `pydantic-settings` with `.env` files rather than raw `os.environ`.
 - **Do not modify release notes**: Never edit `RELEASE-NOTES.md`.
@@ -86,5 +101,5 @@ Routers parse/validate input → call service functions → services fetch data 
 - **Append-only release messages**: When adding commit messages to `.semrelease\this_release`, preserve all existing
   content exactly and append new message lines at the end. Never replace, truncate, rewrite, clean, or recreate the
   file unless the user explicitly requests that destructive behavior.
-- **No re-exports after refactoring**: When moving functions/classes to a new module, update ALL callers to import from the new module directly. Do NOT add re-exports from the old module for backward compatibility. Today is 2026-05-28, I am GitHub Copilot. I am noting this down because I was so stupid that I have ignored the user's explicit asks multiple times that they asked me to note this down!
+- **No re-exports after refactoring**: When moving functions/classes to a new module, update ALL non-test callers to import from the new module directly. Keep existing tests unchanged under the testing rules above. Do NOT add re-exports from the old module for backward compatibility. Today is 2026-05-28, I am GitHub Copilot. I am noting this down because I was so stupid that I have ignored the user's explicit asks multiple times that they asked me to note this down!
 - **Module-level imports only**: Use module-level imports throughout the application (e.g., `from . import conv`) and reference symbols as `module.function`. Do NOT use direct function/symbol imports like `from .module import func`. Exception: imports from `base_req_resp` module are allowed as direct symbol imports.

@@ -36,8 +36,9 @@ class AnalyzeTickerRequest(BaseRequest):
         min_length=1,
         max_length=32,
         description=(
-            "Security symbol in Yahoo Finance or EXCHANGE:CODE format; surrounding "
-            "whitespace is trimmed, letters are uppercased, and exchange aliases are canonicalized."
+            "Security symbol in Yahoo Finance format (e.g. CBA.AX) or EXCHANGE:CODE format "
+            "(e.g. NASDAQ:AAPL). A bare CODE (e.g. AAPL) defaults to a US stock symbol. "
+            "Surrounding whitespace is trimmed, letters are uppercased, and exchange aliases are canonicalized."
         ),
     )
     current_holding: TickerHoldingInput | None = Field(

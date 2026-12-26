@@ -1,105 +1,125 @@
 {
-    "date": "2026-11-21",
+    "date": "2026-12-26",
     "data": [
         {
             "symbol": "ASX:ALL",
             "company": "ARISTOCRAT LEISURE LIMITED",
-            "sector": "Gaming"
+            "sector": "Consumer Cyclical",
+            "market_cap": 41470107648
         },
         {
             "symbol": "ASX:ANZ",
             "company": "ANZ GROUP HOLDINGS LIMITED",
-            "sector": "Banks"
+            "sector": "Financial Services",
+            "market_cap": 114629918720
         },
         {
             "symbol": "ASX:BHP",
             "company": "BHP GROUP LIMITED",
-            "sector": "Crude Oil, Bulks"
+            "sector": "Basic Materials",
+            "market_cap": 298166059008
         },
         {
             "symbol": "ASX:BXB",
             "company": "BRAMBLES LIMITED",
-            "sector": "Transportation & Logistics"
+            "sector": "Industrials",
+            "market_cap": 32095389696
         },
         {
             "symbol": "ASX:CBA",
             "company": "COMMONWEALTH BANK OF AUSTRALIA",
-            "sector": "Banks"
+            "sector": "Financial Services",
+            "market_cap": 269379158016
         },
         {
             "symbol": "ASX:COL",
             "company": "COLES GROUP LIMITED",
-            "sector": "Food, Beverages & Tobacco"
+            "sector": "Consumer Defensive",
+            "market_cap": 32647028736
         },
         {
             "symbol": "ASX:CSL",
             "company": "CSL LIMITED",
-            "sector": "Pharmaceuticals & Biotech/Lifesciences"
+            "sector": "Healthcare",
+            "market_cap": 95907708928
         },
         {
             "symbol": "ASX:FMG",
             "company": "FORTESCUE LIMITED",
-            "sector": "Iron Ore"
+            "sector": "Basic Materials",
+            "market_cap": 44337094656
         },
         {
             "symbol": "ASX:GMG",
             "company": "GOODMAN GROUP",
-            "sector": "Infra & Property Developers"
+            "sector": "Real Estate",
+            "market_cap": 60555456512
         },
         {
             "symbol": "ASX:MQG",
             "company": "MACQUARIE GROUP LIMITED",
-            "sector": "Wealth Management & Investments"
+            "sector": "Financial Services",
+            "market_cap": 89136832512
         },
         {
             "symbol": "ASX:NAB",
             "company": "NATIONAL AUSTRALIA BANK LIMITED",
-            "sector": "Banks"
+            "sector": "Financial Services",
+            "market_cap": 111600173056
         },
         {
             "symbol": "ASX:NST",
             "company": "NORTHERN STAR RESOURCES LIMITED",
-            "sector": "Gold & Silver"
+            "sector": "Basic Materials",
+            "market_cap": 32785219584
         },
         {
             "symbol": "ASX:QBE",
             "company": "QBE INSURANCE GROUP LIMITED",
-            "sector": "Insurance"
+            "sector": "Financial Services",
+            "market_cap": 43210948608
         },
         {
             "symbol": "ASX:RIO",
             "company": "RIO TINTO LIMITED",
-            "sector": "Aluminium, Bauxite & Alumina, Bulks"
+            "sector": "Basic Materials",
+            "market_cap": 242673385472
         },
         {
             "symbol": "ASX:TCL",
             "company": "TRANSURBAN GROUP LIMITED",
-            "sector": "Infrastructure & Utilities"
+            "sector": "Industrials",
+            "market_cap": 47472164864
         },
         {
             "symbol": "ASX:TLS",
             "company": "TELSTRA GROUP LIMITED",
-            "sector": "Telecommunication"
+            "sector": "Communication Services",
+            "market_cap": 58433171456
         },
         {
             "symbol": "ASX:WBC",
             "company": "WESTPAC BANKING CORPORATION",
-            "sector": "Banks"
+            "sector": "Financial Services",
+            "market_cap": 115780829184
         },
         {
             "symbol": "ASX:WDS",
             "company": "WOODSIDE ENERGY GROUP LIMITED",
-            "sector": "NatGas"
+            "sector": "Energy",
+            "market_cap": 62907404288
         },
         {
             "symbol": "ASX:WES",
             "company": "WESFARMERS LIMITED",
-            "sector": "Consumer Products & Services"
+            "sector": "Consumer Cyclical",
+            "market_cap": 85598167040
         },
         {
             "symbol": "ASX:WOW",
             "company": "WOOLWORTHS GROUP LIMITED",
-            "sector": "Food, Beverages & Tobacco"
+            "sector": "Consumer Defensive",
+            "market_cap": 44710531072
         }
     ]
 }

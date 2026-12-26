@@ -1,7 +1,11 @@
+"""Stocks/Tickers service for AU/US market
+
+This module uses yfinance to fetch AU/US stock market data.
+"""
+
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any
 
 import yfinance as yf
 
@@ -63,29 +67,6 @@ def _positive_finite_number(value: object) -> float | None:
     return number if math.isfinite(number) and number > 0 else None
 
 
-def get_symbol_info_raw(symbol: str) -> dict[str, Any]:
-    """Fetch provider metadata using Python-friendly field names.
-
-    Args:
-        symbol: The Yahoo Finance symbol to query.
-
-    Returns:
-        The provider metadata with camelCase keys converted to snake_case.
-
-    Notes:
-        Metadata values are preserved unchanged. Provider failures propagate.
-    """
-    ticker = yf.Ticker(symbol)
-    info = ticker.info
-    keys = list(info.keys())
-    result = dict[str, Any]()
-    for key in keys:
-        # convert camelCase to snake_case
-        snake_key = "".join(["_" + c.lower() if c.isupper() else c for c in key])
-        result[snake_key] = info[key]
-    return result
-
-
 def get_symbol_info(symbol: str) -> models_stocks.SymbolInfo | None:
     """Build detailed information for a supported financial security.
 
@@ -137,9 +118,14 @@ def get_stock_quotes(symbols: list[str]) -> dict[str, models_market_data.StockQu
 
     Returns:
         Quotes for equities (``EQUITY``), ETFs (``ETF``), and mutual funds
-        (``MUTUALFUND``), keyed by the original requested symbols. Missing
-        symbols and other or missing quote types are omitted. An empty input
-        returns an empty dictionary. Included entries retain request order.
+        (``MUTUALFUND``), keyed by the exact original strings in ``symbols``.
+        Keys retain their case, whitespace, and exchange prefix or Yahoo suffix;
+        they are not normalized to Yahoo or ``EXCHANGE:CODE`` format. For
+        example, ``" asx:cba "`` remains ``" asx:cba "``. Different spellings of
+        the same security remain separate keys; exact duplicates share one
+        entry. Missing symbols and other or missing quote types are omitted.
+        Empty input returns an empty dictionary. Included entries retain first
+        request order.
 
     Notes:
         Provider, conversion, and model-validation failures propagate.

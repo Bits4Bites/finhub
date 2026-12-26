@@ -2,7 +2,10 @@ import json
 import logging
 from pathlib import Path
 
+from vfinance import indices as vf_indices
+
 from ..models import market as models_market
+from ..models import market_data as models_market_data
 from ..utils import conv
 
 _INDEX_FILES = (
@@ -117,6 +120,45 @@ class MarketIndexStore:
 
 
 market_indices = MarketIndexStore()
+
+
+async def get_index_quote(index: str) -> models_market_data.StockQuote | None:
+    """Fetch the latest available quote for a supported Vietnamese index.
+
+    Args:
+        index: VN30, VN100, VNINDEX, HNX30, HNX, or UPCOM. Matching ignores
+            case and surrounding whitespace.
+
+    Returns:
+        The latest available index level, period open/high/low, and reported
+        volume. Price values are index points, so ``currency`` is ``None``.
+        The level may use an available opening value before a close is final.
+        Change, percentage change, and 52-week range remain unavailable.
+        Unsupported indexes and unavailable quotes return ``None``.
+
+    Notes:
+        Provider and quote-validation errors propagate to the caller.
+    """
+    normalized_index = index.strip().upper()
+    index_as_stock_quote = None
+    if normalized_index in ("VN30", "VN100", "VNINDEX", "HNX30", "HNX", "UPCOM"):
+        quote = await vf_indices.get_index_quote(normalized_index, raise_on_error=True)
+        if quote is None:
+            return None
+
+        # TODO: Add changes and 52-week ranges when reference/history data is available.
+        index_as_stock_quote = models_market_data.StockQuote(
+            currency=None,
+            market_price=quote.market_price,
+            market_open=quote.open,
+            market_day_high=quote.high,
+            market_day_low=quote.low,
+            market_volume=quote.volume,
+        )
+
+    # TODO: Add branches for Australian and US indices when quote sources are available.
+
+    return index_as_stock_quote
 
 
 def load_default_indices() -> None:

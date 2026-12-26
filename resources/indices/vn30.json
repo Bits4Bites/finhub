@@ -1,155 +1,185 @@
 {
-    "date": "2026-11-21",
+    "date": "2026-12-26",
     "data": [
         {
-            "symbol": "HOSE:VIC",
-            "company": "Vingroup JSC",
-            "market_cap": 1813950000000000
-        },
-        {
-            "symbol": "HOSE:VHM",
-            "company": "Vinhomes JSC",
-            "market_cap": 496180000000000
-        },
-        {
-            "symbol": "HOSE:VCB",
-            "company": "Joint Stock Commercial Bank for Foreign Trade of Vietnam",
-            "market_cap": 419450000000000
-        },
-        {
-            "symbol": "HOSE:CTG",
-            "company": "Vietnam Joint Stock Commercial Bank for Industry and Trade",
-            "market_cap": 233790000000000
+            "symbol": "HOSE:ACB",
+            "company": "Ngân hàng TMCP Á Châu",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
         },
         {
             "symbol": "HOSE:BID",
-            "company": "Joint Stock Commercial Bank for Investment and Development of Vietnam",
-            "market_cap": 233740000000000
-        },
-        {
-            "symbol": "HOSE:TCB",
-            "company": "Vietnam Technological and Commercial Joint Stock Bank",
-            "market_cap": 225340000000000
-        },
-        {
-            "symbol": "HOSE:VPB",
-            "company": "Vietnam Prosperity Joint Stock Commercial Bank",
-            "market_cap": 205000000000000
-        },
-        {
-            "symbol": "HOSE:MBB",
-            "company": "Military Commercial Joint Stock Bank",
-            "market_cap": 183750000000000
-        },
-        {
-            "symbol": "HOSE:HPG",
-            "company": "Hoa Phat Group JSC",
-            "market_cap": 172660000000000
-        },
-        {
-            "symbol": "HOSE:MCH",
-            "company": "Masan Consumer Corporation",
-            "market_cap": 172580000000000
-        },
-        {
-            "symbol": "HOSE:GAS",
-            "company": "Petrovietnam Gas Joint Stock Corporation",
-            "market_cap": 170110000000000
-        },
-        {
-            "symbol": "HOSE:VPL",
-            "company": "Vinpearl JSC",
-            "market_cap": 169470000000000
-        },
-        {
-            "symbol": "HOSE:HDB",
-            "company": "Ho Chi Minh City Development Joint Stock Commercial Bank",
-            "market_cap": 141850000000000
-        },
-        {
-            "symbol": "HOSE:STB",
-            "company": "Saigon Treasure Commercial Joint Stock Bank",
-            "market_cap": 133470000000000
+            "company": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
         },
         {
             "symbol": "HOSE:BSR",
-            "company": "Petrovietnam Refining and Petrochemical Corporation",
-            "market_cap": 118170000000000
+            "company": "CTCP LOC HOA DAU BINH SON",
+            "sector": "Năng lượng",
+            "industry_group": "Năng lượng"
         },
         {
-            "symbol": "HOSE:ACB",
-            "company": "Asia Commercial Joint Stock Bank",
-            "market_cap": 113770000000000
-        },
-        {
-            "symbol": "HOSE:GVR",
-            "company": "Vietnam Rubber Group JSC",
-            "market_cap": 109200000000000
-        },
-        {
-            "symbol": "HOSE:VNM",
-            "company": "Vietnam Dairy Products JSC",
-            "market_cap": 107420000000000
-        },
-        {
-            "symbol": "HOSE:MWG",
-            "company": "Mobile World Investment Corporation",
-            "market_cap": 105810000000000
-        },
-        {
-            "symbol": "HOSE:VJC",
-            "company": "VietJet Aviation JSC",
-            "market_cap": 105600000000000
-        },
-        {
-            "symbol": "HOSE:LPB",
-            "company": "Fortune Vietnam Joint Stock Commercial Bank",
-            "market_cap": 102310000000000
-        },
-        {
-            "symbol": "HOSE:MSN",
-            "company": "Masan Group Corporation",
-            "market_cap": 102080000000000
-        },
-        {
-            "symbol": "HOSE:DMX",
-            "company": "Dien May Xanh Investment JSC",
-            "market_cap": 97230000000000
-        },
-        {
-            "symbol": "HOSE:TCX",
-            "company": "Techcom Securities JSC",
-            "market_cap": 92560000000000
+            "symbol": "HOSE:CTG",
+            "company": "Ngân hàng TMCP Công Thương Việt Nam",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
         },
         {
             "symbol": "HOSE:FPT",
-            "company": "FPT Corporation",
-            "market_cap": 84860000000000
+            "company": "CTCP FPT",
+            "sector": "Công nghệ thông tin",
+            "industry_group": "Phần mềm"
         },
         {
-            "symbol": "HOSE:HVN",
-            "company": "Vietnam Airlines JSC",
-            "market_cap": 71410000000000
+            "symbol": "HOSE:GAS",
+            "company": "Tổng Công ty Khí Việt Nam - CTCP",
+            "sector": "Tiện ích",
+            "industry_group": "Tiện ích"
         },
         {
-            "symbol": "HOSE:VCK",
-            "company": "VPS Securities JSC",
-            "market_cap": 64890000000000
+            "symbol": "HOSE:GVR",
+            "company": "Tập đoàn Công nghiệp Cao su Việt Nam - CTCP",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
         },
         {
-            "symbol": "HOSE:MSB",
-            "company": "Vietnam Maritime Commercial Joint Stock Bank",
-            "market_cap": 61960000000000
+            "symbol": "HOSE:HDB",
+            "company": "Ngân hàng TMCP Phát triển TP. HCM",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
         },
         {
-            "symbol": "HOSE:SSI",
-            "company": "SSI Securities Corporation",
-            "market_cap": 60030000000000
+            "symbol": "HOSE:HPG",
+            "company": "CTCP Tập đoàn Hòa Phát",
+            "sector": "Nguyên vật liệu",
+            "industry_group": "Nguyên vật liệu"
+        },
+        {
+            "symbol": "HOSE:LPB",
+            "company": "Ngân hàng TMCP Bưu điện Liên Việt",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:MBB",
+            "company": "Ngân hàng TMCP Quân Đội",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:MCH",
+            "company": "Công ty cổ phần Hàng tiêu dùng Masan",
+            "sector": "Hàng tiêu dùng thiết yếu",
+            "industry_group": "Thực phẩm, đồ uống"
+        },
+        {
+            "symbol": "HOSE:MSN",
+            "company": "CTCP Tập đoàn Masan",
+            "sector": "Công nghiệp",
+            "industry_group": "Hàng hóa công nghiệp"
+        },
+        {
+            "symbol": "HOSE:MWG",
+            "company": "CTCP Đầu tư Thế giới Di động",
+            "sector": "Hàng tiêu dùng",
+            "industry_group": "Phân phối, bán lẻ"
         },
         {
             "symbol": "HOSE:SAB",
-            "company": "Saigon Beer - Alcohol - Beverage Corporation",
-            "market_cap": 54440000000000
+            "company": "Tổng CTCP Bia - Rượu - Nước giải khát Sài Gòn",
+            "sector": "Hàng tiêu dùng thiết yếu",
+            "industry_group": "Thực phẩm, đồ uống"
+        },
+        {
+            "symbol": "HOSE:SHB",
+            "company": "Ngân hàng TMCP Sài Gòn - Hà Nội",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:SSB",
+            "company": "Ngân hàng TMCP Đông Nam Á",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:SSI",
+            "company": "CTCP Chứng khoán SSI",
+            "sector": "Tài chính",
+            "industry_group": "Dịch vụ tài chính"
+        },
+        {
+            "symbol": "HOSE:STB",
+            "company": "Ngân hàng TMCP Sài Gòn Tài Lộc",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:TCB",
+            "company": "Ngân hàng TMCP Kỹ thương Việt Nam",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:TCX",
+            "company": "Công ty cổ phần Chứng khoán Kỹ Thương",
+            "sector": "Tài chính",
+            "industry_group": "Dịch vụ tài chính"
+        },
+        {
+            "symbol": "HOSE:VCB",
+            "company": "Ngân hàng TMCP Ngoại thương Việt Nam",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:VHM",
+            "company": "CTCP Vinhomes",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
+        },
+        {
+            "symbol": "HOSE:VIB",
+            "company": "Ngân hàng TMCP Quốc tế Việt Nam",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:VIC",
+            "company": "Tập đoàn VINGROUP - CTCP",
+            "sector": "Công nghiệp",
+            "industry_group": "Hàng hóa công nghiệp"
+        },
+        {
+            "symbol": "HOSE:VJC",
+            "company": "CTCP Hàng không Vietjet",
+            "sector": "Công nghiệp",
+            "industry_group": "Vận tải"
+        },
+        {
+            "symbol": "HOSE:VNM",
+            "company": "CTCP Sữa Việt Nam",
+            "sector": "Hàng tiêu dùng thiết yếu",
+            "industry_group": "Thực phẩm, đồ uống"
+        },
+        {
+            "symbol": "HOSE:VPB",
+            "company": "Ngân hàng TMCP Việt Nam Thịnh Vượng",
+            "sector": "Tài chính",
+            "industry_group": "Ngân hàng"
+        },
+        {
+            "symbol": "HOSE:VPL",
+            "company": "Công ty cổ phần Vinpearl",
+            "sector": "Hàng tiêu dùng",
+            "industry_group": "Dịch vụ tiêu dùng"
+        },
+        {
+            "symbol": "HOSE:VRE",
+            "company": "CTCP Vincom Retail",
+            "sector": "Bất động sản",
+            "industry_group": "Bất động sản"
         }
     ]
 }

@@ -34,9 +34,8 @@ _RISK_LEVEL_ORDER: dict[PortfolioSpotlightRiskLevel, int] = {
 class PortfolioSpotlightSnapshot(models_ai.StrictAIModel):
     """Verified portfolio state used as the basis for spotlight analysis.
 
-    Total market value and holding valuations are service-supplied rather than
-    recomputed by this model. Supplied holding allocations must be unique by
-    ticker, share one currency, and sum to one.
+    Holdings have unique tickers, share one currency, and have allocation
+    weights that sum to one.
     """
 
     as_of: datetime = Field(description="Timezone-aware timestamp of the verified portfolio snapshot.")
@@ -49,12 +48,12 @@ class PortfolioSpotlightSnapshot(models_ai.StrictAIModel):
     total_market_value: float = Field(
         gt=0,
         allow_inf_nan=False,
-        description="Service-verified total current market value supplied for the snapshot.",
+        description="Total current market value of the portfolio snapshot.",
     )
     holdings: list[models_portfolio.PortfolioVerifiedHolding] = Field(
         min_length=1,
         max_length=50,
-        description="Verified positions and their service-supplied current allocations.",
+        description="Verified positions and their current allocations.",
     )
     data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
@@ -180,7 +179,7 @@ class PortfolioSpotlightAnalysis(models_ai.StrictAIModel):
     )
     references: list[models_ai.ReferenceSource] = Field(
         max_length=6,
-        description="Canonical sources cited by the returned risks, in application-supplied order.",
+        description="Sources cited by the returned risks.",
     )
 
     @model_validator(mode="after")
