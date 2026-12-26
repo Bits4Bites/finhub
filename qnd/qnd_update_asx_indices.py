@@ -10,7 +10,6 @@ import yfinance as yf
 
 from app.services import crawler_core as crawler_core_service
 
-
 cache: dict[str, dict] = {}
 
 
@@ -35,6 +34,7 @@ async def populate_sector_and_market_cap(data_obj: list[dict]) -> list[dict]:
                 row["market_cap"] = info.get("marketCap", 0)
     print(f"Fetched fresh data for {count} symbols from Yahoo Finance.")
     return data_obj
+
 
 async def update_asx_index(index: str, num_check: int):
     # url = "https://www.dividenddates.com.au/asx-300-list/

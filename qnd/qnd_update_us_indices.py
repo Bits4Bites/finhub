@@ -12,7 +12,6 @@ import bs4
 import yfinance as yf
 
 from app.services import crawler_core as crawler_core_service
-from app.utils import conv
 
 cache: dict[str, dict] = {}
 

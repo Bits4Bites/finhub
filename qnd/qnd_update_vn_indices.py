@@ -5,7 +5,8 @@ import asyncio
 import json
 from datetime import datetime
 
-from vfinance import indices as vf_index_service, stocks as vf_stock_service
+from vfinance import indices as vf_index_service
+from vfinance import stocks as vf_stock_service
 
 
 async def update_vn_index(index: str):
@@ -13,12 +14,14 @@ async def update_vn_index(index: str):
     members_info = await vf_stock_service.get_info_multi(members, include_exchange_prefix=True, batch_size=30)
     data_obj = []
     for ticker, info in members_info.items():
-        data_obj.append({
-            "symbol": ticker,
-            "company": info.name,
-            "sector": info.sector,
-            "industry_group": info.industry_group,
-        })
+        data_obj.append(
+            {
+                "symbol": ticker,
+                "company": info.name,
+                "sector": info.sector,
+                "industry_group": info.industry_group,
+            }
+        )
     timestamp = datetime.now().strftime("%Y-%m-%d")
     final_obj = {
         "date": timestamp,
