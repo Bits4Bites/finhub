@@ -1,683 +1,683 @@
 {
-    "date": "2026-12-08",
+    "date": "2026-12-26",
     "data": [
         {
             "symbol": "ASX:360",
             "company": "LIFE360 INC",
             "sector": "Technology",
-            "market_cap": 4736085504
+            "market_cap": 5086815744
         },
         {
             "symbol": "ASX:4DX",
             "company": "4DMEDICAL LIMITED",
             "sector": "Healthcare",
-            "market_cap": 1324559104
+            "market_cap": 1301993216
         },
         {
             "symbol": "ASX:A2M",
             "company": "A2 MILK COMPANY LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 4146278400
+            "market_cap": 4324652032
         },
         {
             "symbol": "ASX:A4N",
             "company": "ALPHA HPA LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 504635360
+            "market_cap": 576227776
         },
         {
             "symbol": "ASX:AAI",
             "company": "ALCOA CORPORATION",
             "sector": "Basic Materials",
-            "market_cap": 14655607808
+            "market_cap": 14755915776
         },
         {
             "symbol": "ASX:ABB",
             "company": "AUSSIE BROADBAND LIMITED",
             "sector": "Communication Services",
-            "market_cap": 1243382272
+            "market_cap": 1356760960
         },
         {
             "symbol": "ASX:ABG",
             "company": "ABACUS GROUP",
             "sector": "Real Estate",
-            "market_cap": 747991488
+            "market_cap": 759609024
         },
         {
             "symbol": "ASX:ACL",
             "company": "AUSTRALIAN CLINICAL LABS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 643490560
+            "market_cap": 669603136
         },
         {
             "symbol": "ASX:AEF",
             "company": "AUSTRALIAN ETHICAL INVESTMENT LIMITED",
             "sector": "Financial Services",
-            "market_cap": 501992640
+            "market_cap": 499700448
         },
         {
             "symbol": "ASX:AEL",
             "company": "AMPLITUDE ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 557778368
+            "market_cap": 599761664
         },
         {
             "symbol": "ASX:AGL",
             "company": "AGL ENERGY LIMITED",
             "sector": "Utilities",
-            "market_cap": 6179184128
+            "market_cap": 6317096960
         },
         {
             "symbol": "ASX:AIA",
             "company": "AUCKLAND INTERNATIONAL AIRPORT LIMITED",
             "sector": "Industrials",
-            "market_cap": 12707820544
+            "market_cap": 12972034048
         },
         {
             "symbol": "ASX:ALD",
             "company": "AMPOL LIMITED",
             "sector": "Energy",
-            "market_cap": 8769516544
+            "market_cap": 8047461888
         },
         {
             "symbol": "ASX:ALK",
             "company": "ALKANE RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2591690496
+            "market_cap": 2418772224
         },
         {
             "symbol": "ASX:ALL",
             "company": "ARISTOCRAT LEISURE LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 40303398912
+            "market_cap": 41470107648
         },
         {
             "symbol": "ASX:ALQ",
             "company": "ALS LIMITED",
             "sector": "Industrials",
-            "market_cap": 8897221632
+            "market_cap": 8511489024
         },
         {
             "symbol": "ASX:ALX",
             "company": "ATLAS ARTERIA",
             "sector": "Industrials",
-            "market_cap": 5850311680
+            "market_cap": 5915718656
         },
         {
             "symbol": "ASX:AMC",
             "company": "AMCOR PLC",
             "sector": "Consumer Cyclical",
-            "market_cap": 31387033600
+            "market_cap": 29216358400
         },
         {
             "symbol": "ASX:AMP",
             "company": "AMP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 5046768128
+            "market_cap": 5165236736
         },
         {
             "symbol": "ASX:ANN",
             "company": "ANSELL LIMITED",
             "sector": "Healthcare",
-            "market_cap": 6851728384
+            "market_cap": 6613908992
         },
         {
             "symbol": "ASX:ANZ",
             "company": "ANZ GROUP HOLDINGS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 122187612160
+            "market_cap": 114629918720
         },
         {
             "symbol": "ASX:AOV",
             "company": "AMOTIV LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 701373760
+            "market_cap": 764283264
         },
         {
             "symbol": "ASX:APA",
             "company": "APA GROUP",
             "sector": "Utilities",
-            "market_cap": 15287384064
+            "market_cap": 14552638464
         },
         {
             "symbol": "ASX:APE",
             "company": "EAGERS AUTOMOTIVE LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 4181517824
+            "market_cap": 4435550208
         },
         {
             "symbol": "ASX:APZ",
             "company": "ASPEN GROUP LIMITED",
             "sector": "Real Estate",
-            "market_cap": 1068231424
+            "market_cap": 1026969344
         },
         {
             "symbol": "ASX:ARB",
             "company": "ARB CORPORATION LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1462867712
+            "market_cap": 1588759936
         },
         {
             "symbol": "ASX:ARF",
             "company": "ARENA REIT",
             "sector": "Real Estate",
-            "market_cap": 1205623168
+            "market_cap": 1280604416
         },
         {
             "symbol": "ASX:ARU",
             "company": "ARAFURA RARE EARTHS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 801846016
+            "market_cap": 880815680
         },
         {
             "symbol": "ASX:ASB",
             "company": "AUSTAL LIMITED",
             "sector": "Industrials",
-            "market_cap": 1948184192
+            "market_cap": 1942043648
         },
         {
             "symbol": "ASX:ASX",
             "company": "ASX LIMITED",
             "sector": "Financial Services",
-            "market_cap": 13765135360
+            "market_cap": 14428230656
         },
         {
             "symbol": "ASX:AUB",
             "company": "AUB GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 4339878400
+            "market_cap": 4384928768
         },
         {
             "symbol": "ASX:AXQ",
             "company": "AURA CONSOLIDATED GROUP INC",
             "sector": "Technology",
-            "market_cap": 583491264
+            "market_cap": 651002688
         },
         {
             "symbol": "ASX:AYA",
             "company": "ARTRYA LIMITED",
             "sector": "Healthcare",
-            "market_cap": 347371648
+            "market_cap": 375054592
         },
         {
             "symbol": "ASX:AZJ",
             "company": "AURIZON HOLDINGS LIMITED",
             "sector": "Industrials",
-            "market_cap": 6598564352
+            "market_cap": 6537337344
         },
         {
             "symbol": "ASX:BC8",
             "company": "BLACK CAT SYNDICATE LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 488416416
+            "market_cap": 415411424
         },
         {
             "symbol": "ASX:BEN",
             "company": "BENDIGO & ADELAIDE BANK LIMITED",
             "sector": "Financial Services",
-            "market_cap": 6152414208
+            "market_cap": 5961954816
         },
         {
             "symbol": "ASX:BGA",
             "company": "BEGA CHEESE LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 2078070784
+            "market_cap": 2088774656
         },
         {
             "symbol": "ASX:BGL",
             "company": "BELLEVUE GOLD LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2565383936
+            "market_cap": 2311828480
         },
         {
             "symbol": "ASX:BHP",
             "company": "BHP GROUP LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 296234549248
+            "market_cap": 298166059008
         },
         {
             "symbol": "ASX:BJY",
             "company": "BARRENJOEY GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 2563245312
+            "market_cap": 2574949632
         },
         {
             "symbol": "ASX:BMN",
             "company": "BANNERMAN ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 898981696
+            "market_cap": 958754496
         },
         {
             "symbol": "ASX:BNZ",
             "company": "BENZ MINING CORP.",
             "sector": "Basic Materials",
-            "market_cap": 1618303232
+            "market_cap": 1587912320
         },
         {
             "symbol": "ASX:BOE",
             "company": "BOSS ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 618650496
+            "market_cap": 676778688
         },
         {
             "symbol": "ASX:BOQ",
             "company": "BANK OF QUEENSLAND LIMITED",
             "sector": "Financial Services",
-            "market_cap": 4791379456
+            "market_cap": 4608102400
         },
         {
             "symbol": "ASX:BPT",
             "company": "BEACH ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 2171829760
+            "market_cap": 2144453760
         },
         {
             "symbol": "ASX:BRE",
             "company": "BRAZILIAN RARE EARTHS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 610299776
+            "market_cap": 658018176
         },
         {
             "symbol": "ASX:BRG",
             "company": "BREVILLE GROUP LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 4339704832
+            "market_cap": 4437439488
         },
         {
             "symbol": "ASX:BSL",
             "company": "BLUESCOPE STEEL LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 14973487104
+            "market_cap": 15499180032
         },
         {
             "symbol": "ASX:BVS",
             "company": "BRAVURA SOLUTIONS LIMITED",
             "sector": "Technology",
-            "market_cap": 1542151936
+            "market_cap": 1824580992
         },
         {
             "symbol": "ASX:BWP",
             "company": "BWP GROUP",
             "sector": "Real Estate",
-            "market_cap": 3008260864
+            "market_cap": 3078951168
         },
         {
             "symbol": "ASX:BXB",
             "company": "BRAMBLES LIMITED",
             "sector": "Industrials",
-            "market_cap": 30283096064
+            "market_cap": 32095389696
         },
         {
             "symbol": "ASX:CAR",
             "company": "CAR GROUP LIMITED",
             "sector": "Communication Services",
-            "market_cap": 9899987968
+            "market_cap": 10808609792
         },
         {
             "symbol": "ASX:CAT",
             "company": "CATAPULT SPORTS LIMITED",
             "sector": "Technology",
-            "market_cap": 780459520
+            "market_cap": 910009536
         },
         {
             "symbol": "ASX:CBA",
             "company": "COMMONWEALTH BANK OF AUSTRALIA",
             "sector": "Financial Services",
-            "market_cap": 292956078080
+            "market_cap": 269379158016
         },
         {
             "symbol": "ASX:CBO",
             "company": "COBRAM ESTATE OLIVES LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 1208248320
+            "market_cap": 1431642112
         },
         {
             "symbol": "ASX:CCL",
             "company": "CUSCAL LIMITED",
             "sector": "Technology",
-            "market_cap": 1070995712
+            "market_cap": 1104963840
         },
         {
             "symbol": "ASX:CCP",
             "company": "CREDIT CORP GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 1070011008
+            "market_cap": 1079540352
         },
         {
             "symbol": "ASX:CDA",
             "company": "CODAN LIMITED",
             "sector": "Technology",
-            "market_cap": 10820810752
+            "market_cap": 12975856640
         },
         {
             "symbol": "ASX:CGF",
             "company": "CHALLENGER LIMITED",
             "sector": "Financial Services",
-            "market_cap": 7938568192
+            "market_cap": 7925124096
         },
         {
             "symbol": "ASX:CHC",
             "company": "CHARTER HALL GROUP",
             "sector": "Real Estate",
-            "market_cap": 10287688704
+            "market_cap": 9999160320
         },
         {
             "symbol": "ASX:CHN",
             "company": "CHALICE MINING LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 415523104
+            "market_cap": 407719840
         },
         {
             "symbol": "ASX:CIA",
             "company": "CHAMPION IRON LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1096011776
+            "market_cap": 1019285440
         },
         {
             "symbol": "ASX:CIP",
             "company": "CENTURIA INDUSTRIAL REIT",
             "sector": "Real Estate",
-            "market_cap": 1851310592
+            "market_cap": 1891895936
         },
         {
             "symbol": "ASX:CKF",
             "company": "COLLINS FOODS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1002600448
+            "market_cap": 923837376
         },
         {
             "symbol": "ASX:CLW",
             "company": "CHARTER HALL LONG WALE REIT",
             "sector": "Real Estate",
-            "market_cap": 2678500864
+            "market_cap": 2758347520
         },
         {
             "symbol": "ASX:CMM",
             "company": "CAPRICORN METALS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 7227435520
+            "market_cap": 7292273664
         },
         {
             "symbol": "ASX:CMW",
             "company": "CROMWELL PROPERTY GROUP",
             "sector": "Real Estate",
-            "market_cap": 979461056
+            "market_cap": 1073740736
         },
         {
             "symbol": "ASX:CNI",
             "company": "CENTURIA CAPITAL GROUP",
             "sector": "Real Estate",
-            "market_cap": 1128883968
+            "market_cap": 1219194752
         },
         {
             "symbol": "ASX:CNU",
             "company": "CHORUS LIMITED",
             "sector": "Communication Services",
-            "market_cap": 2963450112
+            "market_cap": 3345271040
         },
         {
             "symbol": "ASX:COH",
             "company": "COCHLEAR LIMITED",
             "sector": "Healthcare",
-            "market_cap": 10401043456
+            "market_cap": 10756159488
         },
         {
             "symbol": "ASX:COL",
             "company": "COLES GROUP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 29448183808
+            "market_cap": 32647028736
         },
         {
             "symbol": "ASX:CPU",
             "company": "COMPUTERSHARE LIMITED",
             "sector": "Financial Services",
-            "market_cap": 28716918784
+            "market_cap": 29509308416
         },
         {
             "symbol": "ASX:CQE",
             "company": "CHARTER HALL SOCIAL INFRASTRUCTURE REIT",
             "sector": "Real Estate",
-            "market_cap": 1007560256
+            "market_cap": 1016838016
         },
         {
             "symbol": "ASX:CQR",
             "company": "CHARTER HALL RETAIL REIT",
             "sector": "Real Estate",
-            "market_cap": 2377229312
+            "market_cap": 2476038400
         },
         {
             "symbol": "ASX:CSC",
             "company": "CAPSTONE COPPER CORP.",
             "sector": "Basic Materials",
-            "market_cap": 7501593088
+            "market_cap": 7386655744
         },
         {
             "symbol": "ASX:CSL",
             "company": "CSL LIMITED",
             "sector": "Healthcare",
-            "market_cap": 95739740160
+            "market_cap": 95907708928
         },
         {
             "symbol": "ASX:CU6",
             "company": "CLARITY PHARMACEUTICALS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 632372672
+            "market_cap": 783470528
         },
         {
             "symbol": "ASX:CUV",
             "company": "CLINUVEL PHARMACEUTICALS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 404401920
+            "market_cap": 307971488
         },
         {
             "symbol": "ASX:CWY",
             "company": "CLEANAWAY WASTE MANAGEMENT LIMITED",
             "sector": "Industrials",
-            "market_cap": 6772270080
+            "market_cap": 6817119232
         },
         {
             "symbol": "ASX:CXO",
             "company": "CORE LITHIUM LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 712096320
+            "market_cap": 841568384
         },
         {
             "symbol": "ASX:CYL",
             "company": "CATALYST METALS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1275035264
+            "market_cap": 1314632704
         },
         {
             "symbol": "ASX:DBI",
             "company": "DALRYMPLE BAY INFRASTRUCTURE LIMITED",
             "sector": "Industrials",
-            "market_cap": 2786180608
+            "market_cap": 2850629632
         },
         {
             "symbol": "ASX:DDR",
             "company": "DICKER DATA LIMITED",
             "sector": "Technology",
-            "market_cap": 2647847424
+            "market_cap": 2835032320
         },
         {
             "symbol": "ASX:DGT",
             "company": "DIGICO INFRASTRUCTURE REIT",
             "sector": "Real Estate",
-            "market_cap": 1364116224
+            "market_cap": 1420022528
         },
         {
             "symbol": "ASX:DMP",
             "company": "DOMINO'S PIZZA ENTERPRISES LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 2337417728
+            "market_cap": 2281426176
         },
         {
             "symbol": "ASX:DNL",
             "company": "DYNO NOBEL LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 6033396736
+            "market_cap": 5989613056
         },
         {
             "symbol": "ASX:DOW",
             "company": "DOWNER EDI LIMITED",
             "sector": "Industrials",
-            "market_cap": 4953364992
+            "market_cap": 5306717696
         },
         {
             "symbol": "ASX:DPM",
             "company": "DPM METALS INC",
             "sector": "Basic Materials",
-            "market_cap": 11361295360
+            "market_cap": 10341274624
         },
         {
             "symbol": "ASX:DRO",
             "company": "DRONESHIELD LIMITED",
             "sector": "Industrials",
-            "market_cap": 1159213952
+            "market_cap": 1422069504
         },
         {
             "symbol": "ASX:DRR",
             "company": "DETERRA ROYALTIES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2045003008
+            "market_cap": 2037025024
         },
         {
             "symbol": "ASX:DTL",
             "company": "DATA#3 LIMITED.",
             "sector": "Technology",
-            "market_cap": 2467413760
+            "market_cap": 2855372032
         },
         {
             "symbol": "ASX:DVP",
             "company": "DEVELOP GLOBAL LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 818363968
+            "market_cap": 811764288
         },
         {
             "symbol": "ASX:DXI",
             "company": "DEXUS INDUSTRIA REIT",
             "sector": "Real Estate",
-            "market_cap": 804977088
+            "market_cap": 793891456
         },
         {
             "symbol": "ASX:DXS",
             "company": "DEXUS",
             "sector": "Real Estate",
-            "market_cap": 6674859520
+            "market_cap": 6993721856
         },
         {
             "symbol": "ASX:DYL",
             "company": "DEEP YELLOW LIMITED",
             "sector": "Energy",
-            "market_cap": 693801088
+            "market_cap": 750528000
         },
         {
             "symbol": "ASX:EBO",
             "company": "EBOS GROUP LIMITED",
             "sector": "Healthcare",
-            "market_cap": 3799875584
+            "market_cap": 3947424768
         },
         {
             "symbol": "ASX:EDV",
             "company": "ENDEAVOUR GROUP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 5979766272
+            "market_cap": 5710407680
         },
         {
             "symbol": "ASX:EIQ",
             "company": "ECHOIQ LIMITED",
             "sector": "Healthcare",
-            "market_cap": 252707808
+            "market_cap": 326195520
         },
         {
             "symbol": "ASX:ELD",
             "company": "ELDERS LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 1470096896
+            "market_cap": 1501329664
         },
         {
             "symbol": "ASX:ELS",
             "company": "ELSIGHT LIMITED",
             "sector": "Technology",
-            "market_cap": 259048640
+            "market_cap": 299208832
         },
         {
             "symbol": "ASX:ELV",
             "company": "ELEVRA LITHIUM LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 564974784
+            "market_cap": 666380544
         },
         {
             "symbol": "ASX:EMR",
             "company": "EMERALD RESOURCES NL",
             "sector": "Basic Materials",
-            "market_cap": 5033086464
+            "market_cap": 4863879168
         },
         {
             "symbol": "ASX:EOS",
             "company": "ELECTRO OPTIC SYSTEMS HOLDINGS LIMITED",
             "sector": "Industrials",
-            "market_cap": 1543047040
+            "market_cap": 1667200256
         },
         {
             "symbol": "ASX:EQR",
             "company": "EQ RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1429898624
+            "market_cap": 1586802688
         },
         {
             "symbol": "ASX:EQT",
             "company": "EQT HOLDINGS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 577742400
+            "market_cap": 588476096
         },
         {
             "symbol": "ASX:EVN",
             "company": "EVOLUTION MINING LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 27369224192
+            "market_cap": 26100336640
         },
         {
             "symbol": "ASX:EVT",
             "company": "EVT LIMITED",
             "sector": "Communication Services",
-            "market_cap": 2512211968
+            "market_cap": 2432381440
         },
         {
             "symbol": "ASX:FBU",
             "company": "FLETCHER BUILDING LIMITED",
             "sector": "Industrials",
-            "market_cap": 3184281088
+            "market_cap": 3119952384
         },
         {
             "symbol": "ASX:FFM",
             "company": "FIREFLY METALS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1322247680
+            "market_cap": 1265517696
         },
         {
             "symbol": "ASX:FLT",
             "company": "FLIGHT CENTRE TRAVEL GROUP LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 2191754496
+            "market_cap": 2242255872
         },
         {
             "symbol": "ASX:FMG",
             "company": "FORTESCUE LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 44721967104
+            "market_cap": 44337094656
         },
         {
             "symbol": "ASX:FPH",
             "company": "FISHER & PAYKEL HEALTHCARE CORPORATION LIMITED",
             "sector": "Healthcare",
-            "market_cap": 23524734976
+            "market_cap": 24095350784
         },
         {
             "symbol": "ASX:FPR",
             "company": "FLEETPARTNERS GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 1072747712
+            "market_cap": 1069545536
         },
         {
             "symbol": "ASX:GDG",
@@ -689,433 +689,433 @@
             "symbol": "ASX:GGP",
             "company": "GREATLAND RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 7382650368
+            "market_cap": 7713923072
         },
         {
             "symbol": "ASX:GLF",
             "company": "GEMLIFE COMMUNITIES GROUP",
             "sector": "Real Estate",
-            "market_cap": 1483124992
+            "market_cap": 1049596096
         },
         {
             "symbol": "ASX:GMD",
             "company": "GENESIS MINERALS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 15597776896
+            "market_cap": 15607666688
         },
         {
             "symbol": "ASX:GMG",
             "company": "GOODMAN GROUP",
             "sector": "Real Estate",
-            "market_cap": 57204367360
+            "market_cap": 60555456512
         },
         {
             "symbol": "ASX:GNC",
             "company": "GRAINCORP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 1377360128
+            "market_cap": 1335030016
         },
         {
             "symbol": "ASX:GNG",
             "company": "GR ENGINEERING SERVICES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1404192896
+            "market_cap": 1638542720
         },
         {
             "symbol": "ASX:GNP",
             "company": "GENUSPLUS GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 1733739776
+            "market_cap": 2219758592
         },
         {
             "symbol": "ASX:GOZ",
             "company": "GROWTHPOINT PROPERTIES AUSTRALIA",
             "sector": "Real Estate",
-            "market_cap": 1595997568
+            "market_cap": 1705415808
         },
         {
             "symbol": "ASX:GPT",
             "company": "GPT GROUP",
             "sector": "Real Estate",
-            "market_cap": 9529997312
+            "market_cap": 9482107904
         },
         {
             "symbol": "ASX:GQG",
             "company": "GQG PARTNERS INC",
             "sector": "Financial Services",
-            "market_cap": 1467222784
+            "market_cap": 1407336064
         },
         {
             "symbol": "ASX:GWA",
             "company": "GWA GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 539293056
+            "market_cap": 534205408
         },
         {
             "symbol": "ASX:GYG",
             "company": "GUZMAN Y GOMEZ LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 2521151232
+            "market_cap": 2640304128
         },
         {
             "symbol": "ASX:HDN",
             "company": "HOMECO DAILY NEEDS REIT",
             "sector": "Real Estate",
-            "market_cap": 2594358784
+            "market_cap": 2719892224
         },
         {
             "symbol": "ASX:HLI",
             "company": "HELIA GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 1310243072
+            "market_cap": 1304806400
         },
         {
             "symbol": "ASX:HMC",
             "company": "HMC CAPITAL LIMITED",
             "sector": "Financial Services",
-            "market_cap": 1444155136
+            "market_cap": 1456533504
         },
         {
             "symbol": "ASX:HSN",
             "company": "HANSEN TECHNOLOGIES LIMITED",
             "sector": "Technology",
-            "market_cap": 761734336
+            "market_cap": 797616896
         },
         {
             "symbol": "ASX:HUB",
             "company": "HUB24 LIMITED",
             "sector": "Financial Services",
-            "market_cap": 5851738112
+            "market_cap": 5890994688
         },
         {
             "symbol": "ASX:HVN",
             "company": "HARVEY NORMAN HOLDINGS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 5015176704
+            "market_cap": 4946646528
         },
         {
             "symbol": "ASX:IAG",
             "company": "INSURANCE AUSTRALIA GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 22222487552
+            "market_cap": 22175703040
         },
         {
             "symbol": "ASX:IDX",
             "company": "INTEGRAL DIAGNOSTICS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 640890240
+            "market_cap": 698813248
         },
         {
             "symbol": "ASX:IEL",
             "company": "IDP EDUCATION LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 708365696
+            "market_cap": 745941120
         },
         {
             "symbol": "ASX:IFT",
             "company": "INFRATIL LIMITED",
             "sector": "Industrials",
-            "market_cap": 10792656896
+            "market_cap": 11842791424
         },
         {
             "symbol": "ASX:IGO",
             "company": "IGO LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 3676535296
+            "market_cap": 3937792512
         },
         {
             "symbol": "ASX:ILU",
             "company": "ILUKA RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2471059200
+            "market_cap": 2751371520
         },
         {
             "symbol": "ASX:IMD",
             "company": "IMDEX LIMITED",
             "sector": "Industrials",
-            "market_cap": 1831395584
+            "market_cap": 1992683264
         },
         {
             "symbol": "ASX:IMR",
             "company": "IMRICOR MEDICAL SYSTEMS INC",
             "sector": "Healthcare",
-            "market_cap": 4036297728
+            "market_cap": 3568555776
         },
         {
             "symbol": "ASX:INA",
             "company": "INGENIA COMMUNITIES GROUP",
             "sector": "Real Estate",
-            "market_cap": 1772987136
+            "market_cap": 1495830656
         },
         {
             "symbol": "ASX:ING",
             "company": "INGHAMS GROUP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 801326912
+            "market_cap": 728817088
         },
         {
             "symbol": "ASX:IPH",
             "company": "IPH LIMITED",
             "sector": "Industrials",
-            "market_cap": 878134400
+            "market_cap": 937190208
         },
         {
             "symbol": "ASX:IPX",
             "company": "IPERIONX LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 655654656
+            "market_cap": 684753728
         },
         {
             "symbol": "ASX:IRE",
             "company": "IRESS LIMITED",
             "sector": "Technology",
-            "market_cap": 1026408128
+            "market_cap": 1169302144
         },
         {
             "symbol": "ASX:JBH",
             "company": "JB HI-FI LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 7836513792
+            "market_cap": 8003247104
         },
         {
             "symbol": "ASX:JDO",
             "company": "JUDO CAPITAL HOLDINGS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 1021991808
+            "market_cap": 926531008
         },
         {
             "symbol": "ASX:JHX",
             "company": "JAMES HARDIE INDUSTRIES PLC",
             "sector": "Basic Materials",
-            "market_cap": 23842013184
+            "market_cap": 21596825600
         },
         {
             "symbol": "ASX:KAR",
             "company": "KAROON ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 1046764864
+            "market_cap": 1017217664
         },
         {
             "symbol": "ASX:KCN",
             "company": "KINGSGATE CONSOLIDATED LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1212161024
+            "market_cap": 1140589952
         },
         {
             "symbol": "ASX:KLS",
             "company": "KELSIAN GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 1183035264
+            "market_cap": 1120483968
         },
         {
             "symbol": "ASX:L1G",
             "company": "L1 GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 6093056000
+            "market_cap": 5851797504
         },
         {
             "symbol": "ASX:LIC",
             "company": "LIFESTYLE COMMUNITIES LIMITED",
             "sector": "Real Estate",
-            "market_cap": 483308032
+            "market_cap": 415133600
         },
         {
             "symbol": "ASX:LIN",
             "company": "LINDIAN RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 586258624
+            "market_cap": 689820416
         },
         {
             "symbol": "ASX:LLC",
             "company": "LENDLEASE GROUP",
             "sector": "Real Estate",
-            "market_cap": 1106239616
+            "market_cap": 1251433472
         },
         {
             "symbol": "ASX:LNW",
             "company": "LIGHT & WONDER INC",
             "sector": "Consumer Cyclical",
-            "market_cap": 9558816768
+            "market_cap": 9306144768
         },
         {
             "symbol": "ASX:LOV",
             "company": "LOVISA HOLDINGS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 3071885824
+            "market_cap": 3120610816
         },
         {
             "symbol": "ASX:LTR",
             "company": "LIONTOWN LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1707709952
+            "market_cap": 1979028224
         },
         {
             "symbol": "ASX:LYC",
             "company": "LYNAS RARE EARTHS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 14023606272
+            "market_cap": 16229906432
         },
         {
             "symbol": "ASX:MAF",
             "company": "MA FINANCIAL GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 887240064
+            "market_cap": 1016836928
         },
         {
             "symbol": "ASX:MAH",
             "company": "MACMAHON HOLDINGS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1997671680
+            "market_cap": 1982586880
         },
         {
             "symbol": "ASX:MAQ",
             "company": "MACQUARIE TECHNOLOGY GROUP LIMITED",
             "sector": "Technology",
-            "market_cap": 1332759680
+            "market_cap": 1985350528
         },
         {
             "symbol": "ASX:MGH",
             "company": "MAAS GROUP HOLDINGS LIMITED",
             "sector": "Industrials",
-            "market_cap": 1132835328
+            "market_cap": 1150287232
         },
         {
             "symbol": "ASX:MGR",
             "company": "MIRVAC GROUP",
             "sector": "Real Estate",
-            "market_cap": 7340490240
+            "market_cap": 7668019200
         },
         {
             "symbol": "ASX:MI6",
             "company": "MINERALS 260 LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1874064640
+            "market_cap": 2099362048
         },
         {
             "symbol": "ASX:MIN",
             "company": "MINERAL RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 8248460288
+            "market_cap": 8824442880
         },
         {
             "symbol": "ASX:MLX",
             "company": "METALS X LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1329588736
+            "market_cap": 1444819840
         },
         {
             "symbol": "ASX:MMS",
             "company": "MCMILLAN SHAKESPEARE LIMITED",
             "sector": "Industrials",
-            "market_cap": 1199252864
+            "market_cap": 1243128064
         },
         {
             "symbol": "ASX:MND",
             "company": "MONADELPHOUS GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 3523560448
+            "market_cap": 3472369920
         },
         {
             "symbol": "ASX:MP1",
             "company": "MEGAPORT LIMITED",
             "sector": "Technology",
-            "market_cap": 2967223296
+            "market_cap": 4121959680
         },
         {
             "symbol": "ASX:MPL",
             "company": "MEDIBANK PRIVATE LIMITED",
             "sector": "Financial Services",
-            "market_cap": 14995548160
+            "market_cap": 14954236928
         },
         {
             "symbol": "ASX:MQG",
             "company": "MACQUARIE GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 91421761536
+            "market_cap": 89136832512
         },
         {
             "symbol": "ASX:MSB",
             "company": "MESOBLAST LIMITED",
             "sector": "Healthcare",
-            "market_cap": 2337387776
+            "market_cap": 2250467328
         },
         {
             "symbol": "ASX:MTS",
             "company": "METCASH LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 3183707392
+            "market_cap": 3200203264
         },
         {
             "symbol": "ASX:MYS",
             "company": "MYSTATE LIMITED",
             "sector": "Financial Services",
-            "market_cap": 891291136
+            "market_cap": 836547712
         },
         {
             "symbol": "ASX:NAB",
             "company": "NATIONAL AUSTRALIA BANK LIMITED",
             "sector": "Financial Services",
-            "market_cap": 120529436672
+            "market_cap": 111600173056
         },
         {
             "symbol": "ASX:NAN",
             "company": "NANOSONICS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 867661312
+            "market_cap": 934271232
         },
         {
             "symbol": "ASX:NCK",
             "company": "NICK SCALI LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1022947136
+            "market_cap": 1105056640
         },
         {
             "symbol": "ASX:NEC",
             "company": "NINE ENTERTAINMENT CO. HOLDINGS LIMITED",
             "sector": "Communication Services",
-            "market_cap": 1438286336
+            "market_cap": 1411328256
         },
         {
             "symbol": "ASX:NEM",
             "company": "NEWMONT CORPORATION REGISTERED",
             "sector": "Basic Materials",
-            "market_cap": 179936296960
+            "market_cap": 173825851392
         },
         {
             "symbol": "ASX:NEU",
             "company": "NEUREN PHARMACEUTICALS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 2459415040
+            "market_cap": 2835933952
         },
         {
             "symbol": "ASX:NGI",
             "company": "NAVIGATOR GLOBAL INVESTMENTS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 1174631552
+            "market_cap": 1199039488
         },
         {
             "symbol": "ASX:NHC",
             "company": "NEW HOPE CORPORATION LIMITED",
             "sector": "Energy",
-            "market_cap": 4702113792
+            "market_cap": 4879392768
         },
         {
             "symbol": "ASX:NHF",
             "company": "NIB HOLDINGS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 3638476544
+            "market_cap": 3537884928
         },
         {
             "symbol": "ASX:NIC",
             "company": "NICKEL INDUSTRIES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2483587584
+            "market_cap": 2474903552
         },
         {
             "symbol": "ASX:NST",
             "company": "NORTHERN STAR RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 37731512320
+            "market_cap": 32785219584
         },
         {
             "symbol": "ASX:NUF",
@@ -1127,673 +1127,661 @@
             "symbol": "ASX:NWH",
             "company": "NRW HOLDINGS LIMITED",
             "sector": "Industrials",
-            "market_cap": 3352118272
+            "market_cap": 3451320832
         },
         {
             "symbol": "ASX:NWL",
             "company": "NETWEALTH GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 4259531008
+            "market_cap": 4161215232
         },
         {
             "symbol": "ASX:NWS",
             "company": "NEWS CORPORATION",
             "sector": "Communication Services",
-            "market_cap": 24422141952
+            "market_cap": 24911486976
         },
         {
             "symbol": "ASX:NXG",
             "company": "NEXGEN ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 7654386688
+            "market_cap": 7871117312
         },
         {
             "symbol": "ASX:NXT",
             "company": "NEXTDC LIMITED",
             "sector": "Technology",
-            "market_cap": 7252460544
+            "market_cap": 10123781120
         },
         {
             "symbol": "ASX:OBM",
             "company": "ORA BANDA MINING LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2846514944
-        },
-        {
-            "symbol": "ASX:OML",
-            "company": "OOH!MEDIA LIMITED",
-            "sector": "Communication Services",
-            "market_cap": 882113664
+            "market_cap": 3020139264
         },
         {
             "symbol": "ASX:ORA",
             "company": "ORORA LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 2078787712
+            "market_cap": 2040940416
         },
         {
             "symbol": "ASX:ORG",
             "company": "ORIGIN ENERGY LIMITED",
             "sector": "Utilities",
-            "market_cap": 21861666816
+            "market_cap": 21448208384
         },
         {
             "symbol": "ASX:ORI",
             "company": "ORICA LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 10447191040
+            "market_cap": 10741336064
         },
         {
             "symbol": "ASX:PDI",
             "company": "PDI GOLD LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 4944263168
+            "market_cap": 4993705984
         },
         {
             "symbol": "ASX:PDN",
             "company": "PALADIN ENERGY LIMITED",
             "sector": "Energy",
-            "market_cap": 3613135104
+            "market_cap": 3747529472
         },
         {
             "symbol": "ASX:PLS",
             "company": "PLS GROUP LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 8180822528
+            "market_cap": 9165102080
         },
         {
             "symbol": "ASX:PME",
             "company": "PRO MEDICUS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 22216583168
+            "market_cap": 28074215424
         },
         {
             "symbol": "ASX:PMT",
             "company": "PMET RESOURCES INC",
             "sector": "Basic Materials",
-            "market_cap": 449981568
+            "market_cap": 464856992
         },
         {
             "symbol": "ASX:PMV",
             "company": "PREMIER INVESTMENTS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1897136640
+            "market_cap": 1798967552
         },
         {
             "symbol": "ASX:PNI",
             "company": "PINNACLE INVESTMENT MANAGEMENT GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 3663746816
+            "market_cap": 3401789440
         },
         {
             "symbol": "ASX:PNR",
             "company": "PANTORO GOLD LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1321455488
+            "market_cap": 1514650752
         },
         {
             "symbol": "ASX:PNV",
             "company": "POLYNOVO LIMITED",
             "sector": "Healthcare",
-            "market_cap": 601032512
+            "market_cap": 587215680
         },
         {
             "symbol": "ASX:PPT",
             "company": "PERPETUAL LIMITED",
             "sector": "Financial Services",
-            "market_cap": 2139323392
+            "market_cap": 2117220608
         },
         {
             "symbol": "ASX:PRN",
             "company": "PERENTI LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1870369280
+            "market_cap": 1865704960
         },
         {
             "symbol": "ASX:PRU",
             "company": "PERSEUS MINING LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 9250297856
+            "market_cap": 8556365824
         },
         {
             "symbol": "ASX:PWH",
             "company": "PWR HOLDINGS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1281314304
+            "market_cap": 1377865472
         },
         {
             "symbol": "ASX:PXA",
             "company": "PEXA GROUP LIMITED",
             "sector": "Technology",
-            "market_cap": 1167336832
+            "market_cap": 1256184448
         },
         {
             "symbol": "ASX:PYC",
             "company": "PYC THERAPEUTICS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 1641579136
+            "market_cap": 1501744384
         },
         {
             "symbol": "ASX:QAN",
             "company": "QANTAS AIRWAYS LIMITED",
             "sector": "Industrials",
-            "market_cap": 14458618880
+            "market_cap": 14950408192
         },
         {
             "symbol": "ASX:QBE",
             "company": "QBE INSURANCE GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 43494838272
+            "market_cap": 43210948608
         },
         {
             "symbol": "ASX:QRI",
             "company": "QUALITAS REAL ESTATE INCOME FUND",
             "sector": "Real Estate",
-            "market_cap": 937221696
+            "market_cap": 934066112
         },
         {
             "symbol": "ASX:RDX",
             "company": "REDOX LIMITED",
             "sector": "Industrials",
-            "market_cap": 1895543936
+            "market_cap": 1995309440
         },
         {
             "symbol": "ASX:REA",
             "company": "REA GROUP LIMITED",
             "sector": "Communication Services",
-            "market_cap": 21190782976
+            "market_cap": 21216301056
         },
         {
             "symbol": "ASX:REG",
             "company": "REGIS HEALTHCARE LIMITED",
             "sector": "Healthcare",
-            "market_cap": 1457878528
+            "market_cap": 1603061504
         },
         {
             "symbol": "ASX:REH",
             "company": "REECE LIMITED",
             "sector": "Industrials",
-            "market_cap": 11969689600
+            "market_cap": 10419658752
         },
         {
             "symbol": "ASX:RFF",
             "company": "RURAL FUNDS GROUP",
             "sector": "Real Estate",
-            "market_cap": 770482368
+            "market_cap": 748268160
         },
         {
             "symbol": "ASX:RGN",
             "company": "REGION GROUP",
             "sector": "Real Estate",
-            "market_cap": 2815286272
+            "market_cap": 2849697280
         },
         {
             "symbol": "ASX:RHC",
             "company": "RAMSAY HEALTH CARE LIMITED",
             "sector": "Healthcare",
-            "market_cap": 12665631744
+            "market_cap": 13175766016
         },
         {
             "symbol": "ASX:RIC",
             "company": "RIDLEY CORPORATION LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 959623872
+            "market_cap": 974617984
         },
         {
             "symbol": "ASX:RIO",
             "company": "RIO TINTO LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 245861335040
+            "market_cap": 242673385472
         },
         {
             "symbol": "ASX:RMD",
             "company": "RESMED INC",
             "sector": "Healthcare",
-            "market_cap": 50917863424
+            "market_cap": 52254105600
         },
         {
             "symbol": "ASX:RMS",
             "company": "RAMELIUS RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 7561379840
+            "market_cap": 7401698304
         },
         {
             "symbol": "ASX:RPL",
             "company": "REGAL PARTNERS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 851074048
+            "market_cap": 869801792
         },
         {
             "symbol": "ASX:RRL",
             "company": "REGIS RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 5542277120
+            "market_cap": 5113613312
         },
         {
             "symbol": "ASX:RSG",
             "company": "RESOLUTE MINING LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2772230656
-        },
-        {
-            "symbol": "ASX:RWC",
-            "company": "RELIANCE WORLDWIDE CORP. LIMITED",
-            "sector": "Industrials",
-            "market_cap": 3829958400
+            "market_cap": 2693146112
         },
         {
             "symbol": "ASX:S32",
             "company": "SOUTH32 LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 20341094400
+            "market_cap": 21010208768
         },
         {
             "symbol": "ASX:SBM",
             "company": "ST. BARBARA LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1036018624
+            "market_cap": 944127104
         },
         {
             "symbol": "ASX:SCG",
             "company": "SCENTRE GROUP",
             "sector": "Real Estate",
-            "market_cap": 19270426624
+            "market_cap": 19035103232
         },
         {
             "symbol": "ASX:SDF",
             "company": "STEADFAST GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 6460671488
+            "market_cap": 6416192000
         },
         {
             "symbol": "ASX:SDR",
             "company": "SITEMINDER LIMITED",
             "sector": "Technology",
-            "market_cap": 890301888
+            "market_cap": 880393920
         },
         {
             "symbol": "ASX:SEK",
             "company": "SEEK LIMITED",
             "sector": "Communication Services",
-            "market_cap": 4685829632
+            "market_cap": 4911350784
         },
         {
             "symbol": "ASX:SFR",
             "company": "SANDFIRE RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 8812649472
+            "market_cap": 8967093248
         },
         {
             "symbol": "ASX:SGH",
             "company": "SGH LIMITED",
             "sector": "",
-            "market_cap": 33610833920
+            "market_cap": 34017163264
         },
         {
             "symbol": "ASX:SGLLV",
             "company": "RICEGROWERS LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 1036261504
+            "market_cap": 948282176
         },
         {
             "symbol": "ASX:SGM",
             "company": "SIMS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 3978667264
+            "market_cap": 3887847936
         },
         {
             "symbol": "ASX:SGP",
             "company": "STOCKLAND",
             "sector": "Real Estate",
-            "market_cap": 10760026112
+            "market_cap": 11136929792
         },
         {
             "symbol": "ASX:SHL",
             "company": "SONIC HEALTHCARE LIMITED",
             "sector": "Healthcare",
-            "market_cap": 11132709888
+            "market_cap": 11520686080
         },
         {
             "symbol": "ASX:SHV",
             "company": "SELECT HARVESTS LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 680714944
+            "market_cap": 686985536
         },
         {
             "symbol": "ASX:SIG",
             "company": "SIGMA HEALTHCARE LIMITED",
             "sector": "Healthcare",
-            "market_cap": 31283433472
+            "market_cap": 31629744128
         },
         {
             "symbol": "ASX:SIQ",
             "company": "SMARTGROUP CORPORATION LIMITED",
             "sector": "Industrials",
-            "market_cap": 1605392256
+            "market_cap": 1723800320
         },
         {
             "symbol": "ASX:SKG",
             "company": "STORAGE KING GROUP",
             "sector": "Real Estate",
-            "market_cap": 1494134912
+            "market_cap": 1517788800
         },
         {
             "symbol": "ASX:SKS",
             "company": "SKS TECHNOLOGIES GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 700752832
+            "market_cap": 800035712
         },
         {
             "symbol": "ASX:SLC",
             "company": "SUPERLOOP LIMITED",
             "sector": "Communication Services",
-            "market_cap": 1065404032
+            "market_cap": 1168841344
         },
         {
             "symbol": "ASX:SLX",
             "company": "SILEX SYSTEMS LIMITED",
             "sector": "Technology",
-            "market_cap": 814061568
+            "market_cap": 889402944
         },
         {
             "symbol": "ASX:SMI",
             "company": "SANTANA MINERALS LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 789512640
+            "market_cap": 969494784
         },
         {
             "symbol": "ASX:SMR",
             "company": "STANMORE RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 2460799232
+            "market_cap": 2758258176
         },
         {
             "symbol": "ASX:SNL",
             "company": "SUPPLY NETWORK LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1564765952
+            "market_cap": 1522214272
         },
         {
             "symbol": "ASX:SOL",
             "company": "WASHINGTON H. SOUL PATTINSON AND COMPANY LIMITED",
             "sector": "Financial Services",
-            "market_cap": 18297585664
+            "market_cap": 18825803776
         },
         {
             "symbol": "ASX:SPK",
             "company": "SPARK NEW ZEALAND LIMITED",
             "sector": "Communication Services",
-            "market_cap": 3374268160
+            "market_cap": 3639660032
         },
         {
             "symbol": "ASX:SRG",
             "company": "SRG GLOBAL LIMITED",
             "sector": "Industrials",
-            "market_cap": 2264288000
+            "market_cap": 2280121856
         },
         {
             "symbol": "ASX:SRL",
             "company": "SUNRISE ENERGY METALS LIMITED",
             "sector": "Industrials",
-            "market_cap": 2220328704
+            "market_cap": 2850777088
         },
         {
             "symbol": "ASX:SSM",
             "company": "SERVICE STREAM LIMITED",
             "sector": "Industrials",
-            "market_cap": 1717614720
+            "market_cap": 1807118080
         },
         {
             "symbol": "ASX:STO",
             "company": "SANTOS LIMITED",
             "sector": "Energy",
-            "market_cap": 31535876096
+            "market_cap": 31146143744
         },
         {
             "symbol": "ASX:SUL",
             "company": "SUPER RETAIL GROUP LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 2800248576
+            "market_cap": 2879287808
         },
         {
             "symbol": "ASX:SUN",
             "company": "SUNCORP GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 23066718208
+            "market_cap": 22950111232
         },
         {
             "symbol": "ASX:SX2",
             "company": "SOUTHERN CROSS GOLD CONSOLIDATED LIMITED CHEES DEPOSITORY INTEREST REPR 1",
             "sector": "Basic Materials",
-            "market_cap": 2421517568
+            "market_cap": 2602371328
         },
         {
             "symbol": "ASX:SXE",
             "company": "SOUTHERN CROSS ELECTRICAL ENGINEERING LIMITED",
             "sector": "Industrials",
-            "market_cap": 1203928192
+            "market_cap": 1370625920
         },
         {
             "symbol": "ASX:TAH",
             "company": "TABCORP HOLDINGS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 1908948736
+            "market_cap": 1755223168
         },
         {
             "symbol": "ASX:TCG",
             "company": "TURACO GOLD LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 1031589120
+            "market_cap": 1075621504
         },
         {
             "symbol": "ASX:TCL",
             "company": "TRANSURBAN GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 47987150848
+            "market_cap": 47472164864
         },
         {
             "symbol": "ASX:TEA",
             "company": "TASMEA LIMITED",
             "sector": "Industrials",
-            "market_cap": 2515925504
+            "market_cap": 2719253248
         },
         {
             "symbol": "ASX:TLC",
             "company": "LOTTERY CORPORATION LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 12464321536
+            "market_cap": 12419806208
         },
         {
             "symbol": "ASX:TLS",
             "company": "TELSTRA GROUP LIMITED",
             "sector": "Communication Services",
-            "market_cap": 57330655232
+            "market_cap": 58433171456
         },
         {
             "symbol": "ASX:TLX",
             "company": "TELIX PHARMACEUTICALS LIMITED",
             "sector": "Healthcare",
-            "market_cap": 4488796160
+            "market_cap": 4471857152
         },
         {
             "symbol": "ASX:TNE",
             "company": "TECHNOLOGY ONE LIMITED",
             "sector": "Technology",
-            "market_cap": 10348120064
+            "market_cap": 10469245952
         },
         {
             "symbol": "ASX:TPG",
             "company": "TPG TELECOM LIMITED",
             "sector": "Communication Services",
-            "market_cap": 8215278080
+            "market_cap": 8558808576
         },
         {
             "symbol": "ASX:TPW",
             "company": "TEMPLE & WEBSTER GROUP LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 754057280
+            "market_cap": 745899072
         },
         {
             "symbol": "ASX:TUA",
             "company": "TUAS LIMITED",
             "sector": "Communication Services",
-            "market_cap": 792432448
+            "market_cap": 951467328
         },
         {
             "symbol": "ASX:TWE",
             "company": "TREASURY WINE ESTATES LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 5161019904
+            "market_cap": 5460326400
         },
         {
             "symbol": "ASX:TYR",
             "company": "TYRO PAYMENTS LIMITED",
             "sector": "Technology",
-            "market_cap": 429246144
+            "market_cap": 429330112
         },
         {
             "symbol": "ASX:UNI",
             "company": "UNIVERSAL STORE HOLDINGS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 514796640
+            "market_cap": 487177120
         },
         {
             "symbol": "ASX:VCX",
             "company": "VICINITY CENTRES",
             "sector": "Real Estate",
-            "market_cap": 11537349632
+            "market_cap": 11888385024
         },
         {
             "symbol": "ASX:VEA",
             "company": "VIVA ENERGY GROUP LIMITED",
             "sector": "Energy",
-            "market_cap": 4399860224
+            "market_cap": 3721686016
         },
         {
             "symbol": "ASX:VGN",
             "company": "VIRGIN AUSTRALIA HOLDINGS LIMITED",
             "sector": "Industrials",
-            "market_cap": 2062529920
+            "market_cap": 2101741440
         },
         {
             "symbol": "ASX:VNT",
             "company": "VENTIA SERVICES GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 4241170432
+            "market_cap": 4284653824
         },
         {
             "symbol": "ASX:VSL",
             "company": "VULCAN STEEL LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 833755456
+            "market_cap": 807380096
         },
         {
             "symbol": "ASX:VUL",
             "company": "VULCAN ENERGY RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 533706720
+            "market_cap": 727564288
         },
         {
             "symbol": "ASX:WA1",
             "company": "WA1 RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 540556288
+            "market_cap": 551728064
         },
         {
             "symbol": "ASX:WAF",
             "company": "WEST AFRICAN RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 4631338496
+            "market_cap": 4774457856
         },
         {
             "symbol": "ASX:WBC",
             "company": "WESTPAC BANKING CORPORATION",
             "sector": "Financial Services",
-            "market_cap": 127410143232
+            "market_cap": 115780829184
         },
         {
             "symbol": "ASX:WBT",
             "company": "WEEBIT NANO LIMITED",
             "sector": "Technology",
-            "market_cap": 463639424
+            "market_cap": 562208384
         },
         {
             "symbol": "ASX:WDS",
             "company": "WOODSIDE ENERGY GROUP LIMITED",
             "sector": "Energy",
-            "market_cap": 64390258688
+            "market_cap": 62907404288
         },
         {
             "symbol": "ASX:WEB",
             "company": "WEBBEDS GROUP LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 950404928
+            "market_cap": 1027659008
         },
         {
             "symbol": "ASX:WES",
             "company": "WESFARMERS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 86415769600
+            "market_cap": 85598167040
         },
         {
             "symbol": "ASX:WGX",
             "company": "WESTGOLD RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 5981166592
+            "market_cap": 5763525120
         },
         {
             "symbol": "ASX:WHC",
             "company": "WHITEHAVEN COAL LIMITED",
             "sector": "Energy",
-            "market_cap": 6456131584
+            "market_cap": 7002039808
         },
         {
             "symbol": "ASX:WOR",
             "company": "WORLEY LIMITED",
             "sector": "Energy",
-            "market_cap": 5237470208
+            "market_cap": 5354508800
         },
         {
             "symbol": "ASX:WOW",
             "company": "WOOLWORTHS GROUP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 49926758400
+            "market_cap": 44710531072
         },
         {
             "symbol": "ASX:WPR",
             "company": "WAYPOINT REIT LIMITED",
             "sector": "Real Estate",
-            "market_cap": 1521662336
+            "market_cap": 1541254528
         },
         {
             "symbol": "ASX:WTC",
             "company": "WISETECH GLOBAL LIMITED",
             "sector": "Technology",
-            "market_cap": 18502350848
+            "market_cap": 20210614272
         },
         {
             "symbol": "ASX:XRO",
             "company": "XERO LIMITED",
             "sector": "Technology",
-            "market_cap": 13687402496
+            "market_cap": 14566181888
         },
         {
             "symbol": "ASX:XYZ",
             "company": "BLOCK INC",
             "sector": "Technology",
-            "market_cap": 71629807616
+            "market_cap": 68891328512
         },
         {
             "symbol": "ASX:YAL",
             "company": "YANCOAL AUSTRALIA LIMITED",
             "sector": "Energy",
-            "market_cap": 8048077824
+            "market_cap": 8464016384
         },
         {
             "symbol": "ASX:ZIP",
             "company": "ZIP CO LIMITED",
             "sector": "Financial Services",
-            "market_cap": 2422145536
+            "market_cap": 2751078912
         }
     ]
 }

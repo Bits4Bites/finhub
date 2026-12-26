@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
     "date": "2026-12-08",
+=======
+    "date": "2026-12-12",
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
     "data": [
         {
             "symbol": "NYSE:MMM",
@@ -40,8 +44,12 @@
         {
             "symbol": "NASDAQ:AMD",
             "company": "Advanced Micro Devices",
+<<<<<<< HEAD
             "sector": "Technology",
             "market_cap": 709510103040
+=======
+            "sector": "Information Technology"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:AFL",
@@ -364,8 +372,12 @@
         {
             "symbol": "NYSE:BBY",
             "company": "Best Buy",
+<<<<<<< HEAD
             "sector": "Consumer Cyclical",
             "market_cap": 21426475008
+=======
+            "sector": "Consumer Discretionary"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NASDAQ:BIIB",
@@ -2360,6 +2372,11 @@
             "market_cap": 42937372672
         },
         {
+            "symbol": "NYSE:RKT",
+            "company": "Rocket Companies",
+            "sector": "Financials"
+        },
+        {
             "symbol": "NYSE:ROK",
             "company": "Rockwell Automation",
             "sector": "Industrials",
@@ -2448,6 +2465,11 @@
             "company": "SharkNinja",
             "sector": "Consumer Cyclical",
             "market_cap": 37233049600
+        },
+        {
+            "symbol": "NYSE:SN",
+            "company": "SharkNinja",
+            "sector": "Consumer Discretionary"
         },
         {
             "symbol": "NYSE:SHW",

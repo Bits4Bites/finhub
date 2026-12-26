@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
     "date": "2026-12-08",
+=======
+    "date": "2026-12-12",
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
     "data": [
         {
             "symbol": "NYSE:AAMI",
@@ -482,12 +486,15 @@
             "market_cap": 1484831232
         },
         {
+<<<<<<< HEAD
             "symbol": "NASDAQ:BLFS",
             "company": "BioLife Solutions, Inc.",
             "sector": "Healthcare",
             "market_cap": 1888929920
         },
         {
+=======
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
             "symbol": "NASDAQ:BLKB",
             "company": "Blackbaud",
             "sector": "Technology",
@@ -861,6 +868,7 @@
         },
         {
             "symbol": "NYSE:CWEN",
+<<<<<<< HEAD
             "company": "Clearway Energy, Inc. (Class C)",
             "sector": "Utilities",
             "market_cap": 3915163136
@@ -870,6 +878,10 @@
             "company": "Clearway Energy, Inc. (Class A)",
             "sector": "",
             "market_cap": 0
+=======
+            "company": "Clearway Energy, Inc.",
+            "sector": "Utilities"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:CWK",
@@ -1272,6 +1284,11 @@
             "company": "Fox Factory",
             "sector": "Consumer Cyclical",
             "market_cap": 712020352
+        },
+        {
+            "symbol": "NASDAQ:FRSH",
+            "company": "Freshworks",
+            "sector": "Information Technology"
         },
         {
             "symbol": "NASDAQ:FRPT",
@@ -1816,8 +1833,12 @@
         {
             "symbol": "NYSE:LCII",
             "company": "LCI Industries",
+<<<<<<< HEAD
             "sector": "Consumer Cyclical",
             "market_cap": 2507790592
+=======
+            "sector": "Consumer Discretionary"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:LEU",
@@ -2811,9 +2832,19 @@
         },
         {
             "symbol": "NASDAQ:RUSHA",
+<<<<<<< HEAD
             "company": "Rush Enterprises",
             "sector": "Consumer Cyclical",
             "market_cap": 5472135680
+=======
+            "company": "Rush Enterprises (Class A)",
+            "sector": "Industrials"
+        },
+        {
+            "symbol": "NASDAQ:RUSHB",
+            "company": "Rush Enterprises (Class B)",
+            "sector": "Industrials"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:RXO",
@@ -3120,6 +3151,11 @@
             "company": "Tenable, Inc.",
             "sector": "Technology",
             "market_cap": 5664313344
+        },
+        {
+            "symbol": "NASDAQ:TENB",
+            "company": "Tenable, Inc.",
+            "sector": "Information Technology"
         },
         {
             "symbol": "NASDAQ:TFIN",

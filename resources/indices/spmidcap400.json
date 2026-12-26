@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
     "date": "2026-12-08",
+=======
+    "date": "2026-12-12",
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
     "data": [
         {
             "symbol": "NYSE:AA",
@@ -184,8 +188,12 @@
         {
             "symbol": "NYSE:ASH",
             "company": "Ashland Inc.[2]",
+<<<<<<< HEAD
             "sector": "Basic Materials",
             "market_cap": 3293600768
+=======
+            "sector": "Materials"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:ATI",
@@ -232,8 +240,12 @@
         {
             "symbol": "NYSE:AYI",
             "company": "Acuity Inc.[3]",
+<<<<<<< HEAD
             "sector": "Industrials",
             "market_cap": 9584526336
+=======
+            "sector": "Industrials"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:BAH",
@@ -1354,8 +1366,12 @@
         {
             "symbol": "NASDAQ:MKSI",
             "company": "MKS Inc.[18]",
+<<<<<<< HEAD
             "sector": "Technology",
             "market_cap": 13630259200
+=======
+            "sector": "Information Technology"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:MLI",
@@ -1640,6 +1656,11 @@
             "market_cap": 11645996032
         },
         {
+            "symbol": "NYSE:PAYC",
+            "company": "Paycom",
+            "sector": "Industrials"
+        },
+        {
             "symbol": "NYSE:PB",
             "company": "Prosperity Bancshares",
             "sector": "Financial Services",
@@ -1806,6 +1827,11 @@
             "company": "Transocean Ltd.",
             "sector": "Energy",
             "market_cap": 10504872960
+        },
+        {
+            "symbol": "NYSE:RIG",
+            "company": "Transocean",
+            "sector": "Energy"
         },
         {
             "symbol": "NYSE:RLI",
@@ -1978,8 +2004,12 @@
         {
             "symbol": "NASDAQ:SMTC",
             "company": "Semtech",
+<<<<<<< HEAD
             "sector": "Technology",
             "market_cap": 9485849600
+=======
+            "sector": "Information Technology"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:SNX",
@@ -2062,8 +2092,12 @@
         {
             "symbol": "NASDAQ:SYNA",
             "company": "Synaptics",
+<<<<<<< HEAD
             "sector": "Technology",
             "market_cap": 4583081472
+=======
+            "sector": "Information Technology"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NYSE:TEX",
@@ -2156,6 +2190,11 @@
             "market_cap": 3796677376
         },
         {
+            "symbol": "ERROR:[",
+            "company": "Texas Capital Bancshares",
+            "sector": "Financials"
+        },
+        {
             "symbol": "NYSE:TXNM",
             "company": "TXNM Energy",
             "sector": "Utilities",
@@ -2212,8 +2251,12 @@
         {
             "symbol": "NASDAQ:UTHR",
             "company": "United Therapeutics",
+<<<<<<< HEAD
             "sector": "Healthcare",
             "market_cap": 23137179648
+=======
+            "sector": "Health Care"
+>>>>>>> 394db823f62a86fa51af483681d7bd4af82224de
         },
         {
             "symbol": "NASDAQ:VC",
