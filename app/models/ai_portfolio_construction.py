@@ -219,16 +219,14 @@ class PortfolioActionPlan(models_ai.StrictAIModel):
 class PortfolioConstruction(models_ai.StrictAIModel):
     """A research-backed target portfolio with prioritized implementation actions.
 
-    At the model boundary, Scratch is the only mode that may have a null action
-    plan; Seeded always requires one. The service produces a null plan only
-    when neither a supplied budget nor positive current holdings are available.
-    Scratch requests with a supplied budget receive a plan, while Seeded
-    requests without a supplied budget receive an inferred budget and a plan.
+    Scratch uses no positive starting holdings; Seeded uses existing holdings.
+    The action plan is null when neither a budget nor positive current holdings
+    are available. Seeded requests without a budget receive an inferred budget
+    and a plan.
     Any action plan covers every target and seed ticker, and cited source IDs
     must match the returned source registry. Complete results have no validation
-    warnings; CompleteWithWarnings results have at least one. When the action
-    plan is unavailable, full endpoint serialization retains an explicit
-    ``"action_plan": null`` while omitting other null fields.
+    warnings; CompleteWithWarnings results have at least one. An unavailable
+    action plan is returned as ``"action_plan": null``.
     """
 
     result_type: Literal["PortfolioConstruction"] = Field(
@@ -255,7 +253,7 @@ class PortfolioConstruction(models_ai.StrictAIModel):
     )
     verified_seed_holdings: list[models_portfolio.PortfolioVerifiedHolding] = Field(
         max_length=50,
-        description="Positive starting holdings verified before construction; empty in Scratch mode.",
+        description="Verified positive starting holdings; empty in Scratch mode.",
     )
     target_portfolio: list[PortfolioTargetPosition] = Field(
         min_length=3,
@@ -264,11 +262,9 @@ class PortfolioConstruction(models_ai.StrictAIModel):
     )
     action_plan: PortfolioActionPlan | None = Field(
         description=(
-            "Prioritized whole-share implementation plan. Model-valid null is restricted "
-            "to Scratch; the service returns null only when neither a supplied budget nor "
-            "positive current holdings are available. Seeded requests without a supplied "
-            "budget receive an inferred budget and plan. Null is retained when endpoint "
-            "serialization excludes other null fields."
+            "Prioritized whole-share action plan, or explicit null when neither a budget "
+            "nor positive current holdings are available. Seeded requests without a "
+            "budget receive an inferred budget and plan."
         )
     )
     overall_data_quality: models_types.DataQuality = Field(
@@ -276,16 +272,16 @@ class PortfolioConstruction(models_ai.StrictAIModel):
     )
     data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
-        description="Known limitations across verification, planning, research, and construction.",
+        description="Known evidence gaps and limitations affecting the portfolio.",
     )
     validation_warnings: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
-        description="Application source-verification warnings affecting the result.",
+        description="Source-attribution warnings and other caveats affecting the result.",
     )
     references: list[models_ai.ReferenceSource] = Field(
         min_length=1,
         max_length=20,
-        description="Canonical sources cited by target portfolio positions, in application-supplied order.",
+        description="Sources cited by target portfolio positions.",
     )
 
     @model_serializer(mode="wrap")

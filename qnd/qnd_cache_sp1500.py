@@ -66,10 +66,11 @@ async def main():
             print(ticker.info)
             raise
 
-        if num_cached % 10 == 0:
+        if num_cached % 50 == 0:
             print(f"Total symbols: {num_total} / Cached symbols: {num_cached}")
 
-    print(f"Total symbols: {num_total} / Cached symbols: {num_cached}")
+    if num_cached % 50 != 0:
+        print(f"Total symbols: {num_total} / Cached symbols: {num_cached}")
     with open("./.cache_data/sp1500_cache.json", "w", encoding="utf-8") as cache_file:
         json.dump(cache_data, cache_file, ensure_ascii=False, indent=4)
 

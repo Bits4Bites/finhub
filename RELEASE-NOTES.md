@@ -1,5 +1,14 @@
 # FinHub release notes
 
+## 2026-12-26 - v0.19.0
+
+### Added/Refactoring/Deprecation
+
+- Feat(market/index): add index members endpoint
+- Feat(market/index): add index quote endpoint
+- Feat(stocks): support full VN exchanges (HOSE, HNX, UPCOM)
+- Feat(stocks/index,market/index): deprecate index constituent endpoints
+
 ## 2026-11-25 - v0.18.0
 
 ### Added/Refactoring/Deprecation
