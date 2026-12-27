@@ -30,6 +30,7 @@ Python 3.14+ is required. CI tests Python 3.14 and 3.15.
 
 ## Testing rules
 
+- **No tests for QND scripts**: Do not add or retain tests for any script under `qnd\`, including tests located outside that directory. This exception overrides the test-preservation and new-function testing rules below.
 - **Preserve existing tests**: When changing or refactoring existing code, do NOT modify existing tests, including their assertions, imports, mocks, fixtures, or skip settings. Run them unchanged. If they fail, report which tests failed, explain why, and suggest fixes without applying changes to existing tests.
 - **Test new methods and functions**: Whenever adding a new method or function, also add tests for it while keeping existing tests unchanged.
 - **Black-box test design**: Derive new tests only from the user's instructions when the method/function was created and from its documentation. Treat the method/function as a black box: do NOT inspect its detailed implementation to design test cases or assertions, and do not write implementation-coupled tests just to cover every statement or branch.
