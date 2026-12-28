@@ -1,8 +1,6 @@
-qnd.*
-qnd_*.*
-/run_local.sh
-/run_qnd.sh
-/run_update_indices.sh
+qnd.*py
+qnd_*.py
+/run_*.sh
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
