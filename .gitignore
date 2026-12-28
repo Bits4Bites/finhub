@@ -1,5 +1,5 @@
-qnd.*py
-qnd_*.py
+/qnd.*py
+/qnd_*.py
 /run_*.sh
 
 # Byte-compiled / optimized / DLL files
