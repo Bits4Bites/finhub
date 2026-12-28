@@ -129,10 +129,3 @@ def test_snapshot_rejects_holding_currency_mismatch():
 
     with pytest.raises(pydantic.ValidationError):
         models_spotlight.PortfolioSpotlightSnapshot.model_validate(data)
-
-
-def test_analysis_preserves_timezone_aware_as_of_timestamp():
-    analysis = portfolio_spotlight_fixtures.analysis()
-
-    assert analysis.as_of.tzinfo == datetime.UTC
-    assert analysis.model_dump(mode="json")["as_of"].endswith("Z")

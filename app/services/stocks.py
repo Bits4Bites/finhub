@@ -3,6 +3,7 @@
 This module uses yfinance to fetch AU/US stock market data.
 """
 
+import dataclasses
 import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -25,6 +26,7 @@ class ResolvedSymbol:
     quote_type: str
     company_name: str | None
     market_price: float | None
+    _provider: object | None = dataclasses.field(default=None, repr=False, compare=False)
 
 
 def resolve_symbol(symbol: str) -> ResolvedSymbol:
@@ -57,6 +59,7 @@ def resolve_symbol(symbol: str) -> ResolvedSymbol:
         quote_type=str(info.get("quoteType") or "").strip().upper(),
         company_name=str(info.get("longName") or info.get("shortName") or "").strip() or None,
         market_price=market_price,
+        _provider=ticker,
     )
 
 

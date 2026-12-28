@@ -140,6 +140,25 @@ def _is_debug_mode() -> bool:
 _PROVIDER_LOG_ITEM_LIMIT = 20
 _PROVIDER_LOG_TEXT_LIMIT = 2000
 _PROVIDER_RAW_LOG_LIMIT = 32_000
+_CONTENT_FILTER_CATEGORIES = (
+    "hate",
+    "sexual",
+    "violence",
+    "self_harm",
+    "jailbreak",
+    "indirect_attack",
+    "protected_material_text",
+    "protected_material_code",
+    "personally_identifiable_information",
+    "profanity",
+    "custom_blocklists",
+    "custom_topics",
+    "task_adherence",
+    "ungrounded_material",
+)
+_CONTENT_FILTER_SOURCE_TYPES = frozenset(
+    {"prompt", "completion", "input", "output", "system", "user", "assistant", "tool", "tool_response"}
+)
 
 
 def _provider_field(value: object, name: str) -> typing.Any:
@@ -154,6 +173,56 @@ def _provider_json_default(value: object) -> object:
     if isinstance(value, BaseModel):
         return value.model_dump(mode="json")
     return vars(value) if hasattr(value, "__dict__") else str(value)
+
+
+def _provider_content_filter_metadata(value: object) -> dict[str, object]:
+    """Summarize Azure guardrail annotations without logging matched content.
+
+    Returns bounded recognized categories, severity and boolean detection/filter
+    signals, with source labels and total/blocked counts. Blocking annotations
+    take priority when the list is truncated. Missing or malformed annotations
+    contribute no results; free-form text, unknown labels, offsets, citations,
+    PII matches and custom-policy details are never included.
+    """
+    annotations = value if isinstance(value, list | tuple) else ()
+    blocked_count = sum(_provider_field(item, "blocked") is True for item in annotations)
+    summaries = []
+    for item in sorted(annotations, key=lambda item: _provider_field(item, "blocked") is not True)[
+        :_PROVIDER_LOG_ITEM_LIMIT
+    ]:
+        source_type = _provider_field(item, "source_type")
+        blocked = _provider_field(item, "blocked")
+        results = _provider_field(item, "content_filter_results")
+        categories = {}
+        for name in _CONTENT_FILTER_CATEGORIES:
+            category = _provider_field(results, name)
+            if category is None:
+                continue
+            signals = {}
+            severity = _provider_field(category, "severity")
+            if isinstance(severity, str) and severity in {"safe", "low", "medium", "high"}:
+                signals["severity"] = severity
+            for flag in ("detected", "filtered"):
+                flag_value = _provider_field(category, flag)
+                if type(flag_value) is bool:
+                    signals[flag] = flag_value
+            categories[name] = signals
+        summaries.append(
+            {
+                "source_type": (
+                    source_type
+                    if isinstance(source_type, str) and source_type in _CONTENT_FILTER_SOURCE_TYPES
+                    else None
+                ),
+                "blocked": blocked if type(blocked) is bool else None,
+                "content_filter_results": categories,
+            }
+        )
+    return {
+        "content_filter_count": len(annotations),
+        "content_filter_blocked_count": blocked_count,
+        "content_filters": summaries,
+    }
 
 
 def _log_provider_diagnostics(
@@ -204,6 +273,10 @@ def _log_openai_response_diagnostics(
         if _provider_field(_provider_field(choice, "message"), "refusal")
     ]
     finish_reasons = [_provider_field(choice, "finish_reason") for choice in choices]
+    content_filters = _provider_field(response, "content_filters")
+    if content_filters is None:
+        content_filters = _provider_field(_provider_field(response, "model_extra"), "content_filters")
+    filter_metadata = _provider_content_filter_metadata(content_filters)
     details = {
         "response_id": _provider_field(response, "id"),
         "request_id": _provider_field(response, "_request_id"),
@@ -226,6 +299,7 @@ def _log_openai_response_diagnostics(
             }
             for item in output[:_PROVIDER_LOG_ITEM_LIMIT]
         ],
+        **filter_metadata,
     }
     if _is_debug_mode():
         details["error_message"] = _provider_debug_text(_provider_field(error, "message"))
@@ -234,7 +308,13 @@ def _log_openai_response_diagnostics(
         task_cfg,
         details,
         response,
-        failed=is_error or error is not None or bool(refusals) or "content_filter" in finish_reasons,
+        failed=(
+            is_error
+            or error is not None
+            or bool(refusals)
+            or "content_filter" in finish_reasons
+            or bool(filter_metadata["content_filter_blocked_count"])
+        ),
     )
 
 
@@ -243,6 +323,16 @@ def _log_openai_http_error_diagnostics(
     error: openai.APIStatusError,
 ) -> None:
     body = _provider_field(error.body, "error") or error.body
+    inner_error = _provider_field(body, "innererror") or _provider_field(body, "inner_error")
+    content_filters = _provider_field(body, "content_filters")
+    if content_filters is None:
+        content_filters = _provider_field(error.body, "content_filters")
+    if content_filters is None and _provider_field(body, "code") == "content_filter":
+        filter_results = _provider_field(inner_error, "content_filter_result")
+        if filter_results is None:
+            filter_results = _provider_field(inner_error, "content_filter_results")
+        if filter_results is not None:
+            content_filters = [{"source_type": "prompt", "blocked": True, "content_filter_results": filter_results}]
     _log_provider_diagnostics(
         task_cfg,
         {
@@ -254,7 +344,8 @@ def _log_openai_http_error_diagnostics(
             ),
             "error_code": _provider_field(body, "code"),
             "error_type": _provider_field(body, "type"),
-            "inner_error_code": _provider_field(_provider_field(body, "innererror"), "code"),
+            "inner_error_code": _provider_field(inner_error, "code"),
+            **_provider_content_filter_metadata(content_filters),
         },
         error.body,
         failed=True,
@@ -305,13 +396,20 @@ _OPENAI_SUPPORTED_STRING_FORMATS = frozenset(
 
 
 def _openai_compatible_json_schema(schema: Mapping[str, object]) -> dict[str, object]:
+    """Return a strict OpenAI-compatible schema copy with nullable types preserved."""
     if "$ref" in schema:
         return {"$ref": schema["$ref"]}
-    return {
+    result = {
         key: _openai_compatible_json_schema_value(value)
         for key, value in schema.items()
         if not (key == "format" and isinstance(value, str) and value not in _OPENAI_SUPPORTED_STRING_FORMATS)
     }
+    properties = result.get("properties")
+    schema_type = result.get("type")
+    is_object = schema_type == "object" or isinstance(schema_type, list) and "object" in schema_type
+    if is_object and isinstance(properties, Mapping):
+        result["required"] = list(properties)
+    return result
 
 
 def _openai_compatible_json_schema_value(value: object) -> object:
@@ -329,6 +427,7 @@ async def ai_exec_task(
     task_id: str,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
     schema_name: str = "json_responses",
@@ -338,10 +437,16 @@ async def ai_exec_task(
     Args:
         task_id: Exact key in ``settings_llm_task.tasks`` identifying the model,
             vendor, tier, reasoning, and web-search configuration to use.
-        prompt: Complete prompt text sent to the configured provider.
+        prompt: Request text sent as user input. Without ``system_prompt``,
+            existing callers may continue supplying a complete prompt.
+        system_prompt: Optional trusted application instructions sent separately
+            at system priority. Never include user-controlled, external, or
+            model-generated data here. Empty instructions are omitted.
         country: Optional ISO country code used as approximate web-search context
             by providers that support it.
         response_json_schema: Optional JSON schema requested for structured output.
+            OpenAI-compatible outputs require all declared properties, preserving
+            nullable types. The supplied schema is not modified.
         schema_name: Provider-facing name for ``response_json_schema``.
 
     Returns:
@@ -368,6 +473,7 @@ async def ai_exec_task(
     return await ai_exec_prompt(
         task_cfg,
         prompt,
+        system_prompt=system_prompt,
         country=country,
         response_json_schema=response_json_schema,
         schema_name=schema_name,
@@ -378,6 +484,7 @@ async def ai_exec_prompt(
     task_cfg: config.LLMTaskConfig,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
     schema_name: str = "json_responses",
@@ -387,10 +494,16 @@ async def ai_exec_prompt(
     Args:
         task_cfg: Vendor, tier, model, reasoning, and web-search settings for
             this request.
-        prompt: Complete prompt text sent to the provider.
+        prompt: Request text sent as user input. Without ``system_prompt``,
+            existing callers may continue supplying a complete prompt.
+        system_prompt: Optional trusted application instructions sent separately
+            at system priority. Never include user-controlled, external, or
+            model-generated data here. Empty instructions are omitted.
         country: Optional ISO country code used as approximate web-search context
             by providers that support it.
         response_json_schema: Optional JSON schema requested for structured output.
+            OpenAI-compatible outputs require all declared properties, preserving
+            nullable types. The supplied schema is not modified.
         schema_name: Provider-facing name for ``response_json_schema``.
 
     Returns:
@@ -411,9 +524,11 @@ async def ai_exec_prompt(
         Vendor matching is case-insensitive. Supported names are ``OPENAI`` and
         ``GEMINI``; ``AZUREOPENAI`` and ``OPENROUTER`` also accept space,
         underscore, or hyphen separators. OpenAI-compatible provider diagnostics
-        omit response text by default. ``LLM_DEBUG_MODE`` additionally logs bounded
-        raw responses and prints prompts and completions, which may contain
-        sensitive user data.
+        omit response text by default. Azure guardrail diagnostics include bounded
+        recognized filter categories, severity, boolean signals and source labels,
+        but never matched content or custom-policy details. ``LLM_DEBUG_MODE``
+        additionally logs bounded raw responses and prints prompts and completions,
+        which may contain sensitive user data.
     """
     used_vendor = task_cfg.vendor.upper()
     match used_vendor:
@@ -421,6 +536,7 @@ async def ai_exec_prompt(
             return await _exec_prompt_azure_openai(
                 task_cfg,
                 prompt,
+                system_prompt=system_prompt,
                 country=country,
                 response_json_schema=response_json_schema,
                 schema_name=schema_name,
@@ -429,6 +545,7 @@ async def ai_exec_prompt(
             return await _exec_prompt_openai(
                 task_cfg,
                 prompt,
+                system_prompt=system_prompt,
                 country=country,
                 response_json_schema=response_json_schema,
                 schema_name=schema_name,
@@ -437,6 +554,7 @@ async def ai_exec_prompt(
             return await _exec_prompt_openrouter(
                 task_cfg,
                 prompt,
+                system_prompt=system_prompt,
                 country=country,
                 response_json_schema=response_json_schema,
                 schema_name=schema_name,
@@ -445,6 +563,7 @@ async def ai_exec_prompt(
             return await _exec_prompt_gemini(
                 task_cfg,
                 prompt,
+                system_prompt=system_prompt,
                 response_json_schema=response_json_schema,
             )
         case _:
@@ -455,6 +574,7 @@ async def _exec_prompt_azure_openai(
     task_cfg: config.LLMTaskConfig,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
     schema_name: str,
@@ -469,6 +589,7 @@ async def _exec_prompt_azure_openai(
         client,
         task_cfg,
         prompt,
+        system_prompt=system_prompt,
         country=country,
         response_json_schema=response_json_schema,
         schema_name=schema_name,
@@ -479,6 +600,7 @@ async def _exec_prompt_openrouter(
     task_cfg: config.LLMTaskConfig,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
     schema_name: str,
@@ -493,6 +615,7 @@ async def _exec_prompt_openrouter(
         client,
         task_cfg,
         prompt,
+        system_prompt=system_prompt,
         is_openrouter=True,
         country=country,
         response_json_schema=response_json_schema,
@@ -504,6 +627,7 @@ async def _exec_prompt_openai(
     task_cfg: config.LLMTaskConfig,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
     schema_name: str,
@@ -518,6 +642,7 @@ async def _exec_prompt_openai(
         client,
         task_cfg,
         prompt,
+        system_prompt=system_prompt,
         country=country,
         response_json_schema=response_json_schema,
         schema_name=schema_name,
@@ -529,6 +654,8 @@ _MAX_TOOL_CALLS_BY_REASONING: dict[config.ReasoningEffort | None, int] = {
     "Low": 4,
     "Medium": 7,
     "High": 13,
+    "XHigh": 25,
+    "Max": 40,
 }
 
 _SEARCH_CONTEXT_SIZE_BY_REASONING: dict[config.ReasoningEffort | None, str] = {
@@ -536,6 +663,8 @@ _SEARCH_CONTEXT_SIZE_BY_REASONING: dict[config.ReasoningEffort | None, str] = {
     "Low": "low",
     "Medium": "medium",
     "High": "high",
+    "XHigh": "high",
+    "Max": "high",
 }
 
 _NON_RETRYABLE_RATE_LIMIT_CODES = frozenset(
@@ -677,6 +806,7 @@ async def _exec_prompt_openai_client(
     task_cfg: config.LLMTaskConfig,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     is_openrouter: bool = False,
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
@@ -687,6 +817,8 @@ async def _exec_prompt_openai_client(
     """
     model = task_cfg.model
     reasoning_effort = task_cfg.reasoning_effort
+    if is_openrouter and reasoning_effort in {"XHigh", "Max"}:
+        raise ValueError("XHigh and Max reasoning require native OpenAI/Azure Responses support.")
     use_web_search = task_cfg.use_web_search
     max_tool_calls = (
         task_cfg.max_tool_calls if task_cfg.max_tool_calls > 0 else _MAX_TOOL_CALLS_BY_REASONING[reasoning_effort]
@@ -703,16 +835,21 @@ async def _exec_prompt_openai_client(
         task_cfg.reasoning_effort,
         max_tool_calls,
     )
+    if system_prompt and _is_debug_mode():
+        print(system_prompt)
     print(prompt if _is_debug_mode() else "<prompt omitted>")
 
     openai_json_schema = (
         _openai_compatible_json_schema(response_json_schema) if response_json_schema is not None else None
     )
 
+    messages = [{"role": "user", "content": prompt}]
+    if system_prompt:
+        messages.insert(0, {"role": "system", "content": system_prompt})
     if is_openrouter:
         request_kwargs: dict[str, object] = {
             "model": model,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": messages,
         }
         extra_body: dict[str, object] = {}
         if use_web_search:
@@ -733,7 +870,7 @@ async def _exec_prompt_openai_client(
     else:
         request_kwargs: dict[str, object] = {
             "model": model,
-            "input": prompt,
+            "input": messages if system_prompt else prompt,
         }
         if use_web_search:
             request_kwargs["max_tool_calls"] = max_tool_calls
@@ -760,6 +897,8 @@ async def _exec_prompt_openai_client(
                     "schema": openai_json_schema,
                 }
             }
+    if task_cfg.request_timeout_seconds is not None:
+        request_kwargs["timeout"] = task_cfg.request_timeout_seconds
     try:
         ai_resp = await _execute_openai_request(
             client,
@@ -859,11 +998,14 @@ async def _exec_prompt_gemini(
     task_cfg: config.LLMTaskConfig,
     prompt: str,
     *,
+    system_prompt: str | None = None,
     response_json_schema: Mapping[str, object] | None = None,
 ) -> LLMResponse:
     """
     Execute a prompt using Google Gemini and return the response.
     """
+    if task_cfg.reasoning_effort in {"XHigh", "Max"}:
+        raise ValueError("XHigh and Max reasoning require native OpenAI/Azure Responses support.")
     timer_start = time.perf_counter()
     client = config.settings_llm_vendor.get_llm_client("GEMINI", task_cfg.tier)
     if client is None:
@@ -877,6 +1019,8 @@ async def _exec_prompt_gemini(
         task_cfg.use_web_search,
         task_cfg.reasoning_effort,
     )
+    if system_prompt and _is_debug_mode():
+        print(system_prompt)
     print(prompt if _is_debug_mode() else "<prompt omitted>")
 
     """Execute prompt using Google Gemini client with grounding (web search)."""
@@ -884,6 +1028,8 @@ async def _exec_prompt_gemini(
 
     model = task_cfg.model
     config_kwargs: dict[str, object] = {}
+    if system_prompt:
+        config_kwargs["system_instruction"] = system_prompt
     if task_cfg.use_web_search:
         config_kwargs["tools"] = [Tool(google_search=GoogleSearch())]
     if task_cfg.reasoning_effort is not None:

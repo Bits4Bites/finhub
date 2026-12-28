@@ -11,7 +11,7 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ALLOWED_QUOTE_TYPES = {"EQUITY", "ETF", "MUTUALFUND"}
-ReasoningEffort = Literal["High", "Medium", "Low"]
+ReasoningEffort = Literal["High", "Medium", "Low", "XHigh", "Max"]
 TokenomicsMode = Literal["Standard", "Economy"]
 
 # ----------------------------------------------------------------------#
@@ -164,8 +164,10 @@ class LLMTaskConfig(BaseSettings):
     """LLM configuration for a task.
 
     ``reasoning_effort`` is case-insensitive, trims whitespace, and normalizes
-    non-empty values to ``High``, ``Medium``, or ``Low``. An empty value is
-    treated as omitted.
+    non-empty values to ``High``, ``Medium``, ``Low``, ``XHigh``, or ``Max``.
+    An empty value is treated as omitted. XHigh and Max require a native
+    OpenAI/Azure Responses model that supports the selected effort.
+    ``request_timeout_seconds`` optionally overrides the provider-client timeout.
     """
 
     task_name: str = ""
@@ -175,12 +177,16 @@ class LLMTaskConfig(BaseSettings):
     reasoning_effort: ReasoningEffort | None = None
     use_web_search: bool = False
     max_tool_calls: int = 0
+    request_timeout_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
 
     @field_validator("reasoning_effort", mode="before")
     @classmethod
     def _normalize_reasoning_effort(cls, v: str | None) -> str | None:
         if isinstance(v, str):
-            return v.strip().title() or None
+            normalized = v.strip()
+            return {effort.casefold(): effort for effort in typing.get_args(ReasoningEffort)}.get(
+                normalized.casefold(), normalized.title()
+            ) or None
         return v
 
 

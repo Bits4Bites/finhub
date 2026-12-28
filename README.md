@@ -139,6 +139,19 @@ FINHUB_LLM_TASK__ANALYZE_TICKER_RESEARCH__MAX_TOOL_CALLS=25
 
 OpenAI-compatible calls log the task/model, available response and request IDs, response status,
 error codes, incomplete-response reasons, refusal counts, and output/tool types and statuses.
+Azure guardrail diagnostics also include bounded recognized filter categories, severity, detection/filter
+flags, source labels, and total/blocked counts. Blocking annotations take priority when truncated.
+Matched text, PII details, offsets, and custom-policy details are omitted from normal diagnostics.
+Portfolio spotlight research and verification request original factual summaries, document locators and
+citations instead of source quotations. Filtered partial responses are not used as evidence.
+Research uses focused issuer, country-macro, material sector/industry and planned-question slices, with
+at most four concurrent requests, six findings and four sources per request. Each request has a
+five-minute execution window, further limited by the remaining shared twenty-minute window for
+initial research and coverage repair.
+Validated slices are merged using canonical source identities. Unavailable slices remain explicit
+coverage gaps, are not blindly retried during repair, and prevent a conclusive high-quality/no-risk
+result. Research still fails when no usable evidence is available. These bounds do not change the
+selected models or Azure content-filter policy and cannot guarantee that filtering will not occur.
 Failures and explicit refusals are logged at warning level, including refusals in otherwise
 completed responses. Normal diagnostics omit prompts, response text, and search queries.
 

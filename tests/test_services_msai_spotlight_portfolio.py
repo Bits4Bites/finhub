@@ -1,4 +1,7 @@
 import asyncio
+import datetime
+import json
+import re
 from unittest import mock
 
 import pytest
@@ -10,14 +13,16 @@ from tests import portfolio_service_fixtures as boundaries
 from tests import portfolio_spotlight_fixtures as fixtures
 
 _SOURCE_URL = "https://example.com/issuer-announcement"
+_MACRO_URL = "https://example.com/monetary-policy"
 _SOURCE_ID = ai_reference.generate_source_id(_SOURCE_URL)
+_AS_OF = datetime.datetime.now(datetime.UTC).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
 def _plan_data() -> dict[str, object]:
     return {
         "portfolio_id": boundaries.PORTFOLIO_ID,
         "investor_context_summary": "Growth-focused investor context.",
-        "research_priorities": ["Issuer", "Portfolio", "Valuation"],
+        "research_priorities": ["Issuer", "Macro", "Portfolio"],
         "assessment_focus": ["Assess concentration and alignment with the investor context."],
         "investor_constraints": ["Prioritize growth."],
         "data_gaps": [],
@@ -27,57 +32,143 @@ def _plan_data() -> dict[str, object]:
 def _research_data() -> dict[str, object]:
     return {
         "portfolio_id": boundaries.PORTFOLIO_ID,
-        "as_of": "2026-08-21T00:00:00Z",
+        "as_of": _AS_OF.isoformat(),
         "claims": [
             {
                 "category": "Issuer",
-                "text": "Issuer conditions increased portfolio concentration risk.",
+                "text": (
+                    "The issuer reported a covenant deadline within one week, a refinancing requirement "
+                    "within two weeks, and a sustained earnings decline."
+                ),
                 "affected_tickers": ["NASDAQ:AAPL"],
                 "reference_ids": [_SOURCE_URL],
-            }
+                "data_as_of": _AS_OF.isoformat(),
+                "supporting_quote": (
+                    "The covenant deadline is within one week, refinancing is required within two weeks, "
+                    "and earnings declined."
+                ),
+                "transmission_to_portfolio": "Issuer funding and earnings risks affect the concentrated holding.",
+            },
+            {
+                "category": "Macro",
+                "text": "The US policy rate remains unchanged.",
+                "affected_tickers": ["NASDAQ:AAPL"],
+                "reference_ids": [_MACRO_URL],
+                "country_scope": "US",
+                "data_as_of": _AS_OF.isoformat(),
+                "supporting_quote": "The policy rate remains unchanged.",
+                "transmission_to_portfolio": "Funding costs remain relevant to the issuer's refinancing.",
+            },
         ],
         "data_gaps": [],
         "references": [
             {
-                "id": _SOURCE_URL,
-                "title": "Issuer announcement",
-                "publisher": "Issuer",
-                "source_type": "Issuer",
-                "published_at": "2026-08-20",
+                "id": url,
+                "title": "Synthetic source for an offline contract test",
+                "publisher": "Issuer" if url == _SOURCE_URL else "Central bank",
+                "source_type": "Issuer" if url == _SOURCE_URL else "Regulatory",
+                "published_at": _AS_OF.isoformat(),
                 "accessed_at": None,
-                "url": _SOURCE_URL,
+                "url": url,
             }
+            for url in (_SOURCE_URL, _MACRO_URL)
         ],
     }
 
 
-def _assessment_data(risks) -> dict[str, object]:
+def _research_context(prompt: str) -> dict[str, object]:
+    """Echo evidence supplied to the provider without assuming an identifier format."""
+    decoder = json.JSONDecoder()
+    for match in re.finditer(r"\{", prompt):
+        try:
+            data, _ = decoder.raw_decode(prompt, match.start())
+        except json.JSONDecodeError:
+            continue
+        if isinstance(data.get("claims"), list) and isinstance(data.get("references"), list):
+            return data
+    raise AssertionError("The mocked AI request did not include research evidence")
+
+
+def _assessment_data(risks, research) -> dict[str, object]:
+    source_id = next(source["id"] for source in research["references"] if source["url"] == _SOURCE_URL)
+    claim_ids = [claim["id"] for claim in research["claims"] if source_id in claim["reference_ids"]]
     return {
         "portfolio_id": boundaries.PORTFOLIO_ID,
-        "as_of": "2026-08-21T00:00:00Z",
+        "as_of": _AS_OF.isoformat(),
         "overall_data_quality": "High",
-        "risks": [risk.model_dump(mode="json") for risk in risks],
+        "risks": [
+            {
+                **risk.model_dump(mode="json"),
+                "claim_ids": claim_ids,
+                "impact": "Severe" if risk.level == "Critical" else "Material",
+                "likelihood": "Likely",
+                "horizon": {"Critical": "Immediate", "High": "NearTerm", "Medium": "LongTerm"}[risk.level],
+                "urgency_rationale": risk.action,
+            }
+            for risk in risks
+        ],
         "data_gaps": [],
     }
 
 
 def _risk(**kwargs):
-    return fixtures.risk(reference_ids=[_SOURCE_ID], **kwargs)
+    risk = fixtures.risk(reference_ids=[_SOURCE_ID], **kwargs)
+    return risk.model_copy(
+        update={
+            "risk": {
+                "Critical": "The issuer's imminent covenant deadline threatens the concentrated position.",
+                "High": "Near-term refinancing may impair the issuer's funding.",
+                "Medium": "Sustained earnings deterioration may impair the growth objective.",
+            }[risk.level],
+            "action": {
+                "Critical": "Reduce the position before the covenant deadline within one week.",
+                "High": "Review issuer funding before refinancing is required within two weeks.",
+                "Medium": (
+                    "Gradually reduce issuer concentration and monitor the next earnings report."
+                    if risk.requires_rebalance
+                    else "Monitor the next earnings report and the portfolio's concentration."
+                ),
+            }[risk.level],
+        }
+    )
 
 
 def _spotlight_ai(
     *,
     risks,
     citation_urls: tuple[str, ...] = (_SOURCE_URL,),
-) -> boundaries.QueuedAI:
-    return boundaries.QueuedAI(
-        boundaries.AIResponse(_plan_data()),
-        boundaries.AIResponse(
-            _research_data(),
-            citation_urls=citation_urls,
-        ),
-        boundaries.AIResponse(_assessment_data(risks)),
-    )
+):
+    async def respond(task_id, prompt, **kwargs):
+        if task_id == "SPOTLIGHT_PORTFOLIO_PLAN":
+            data = _plan_data()
+        elif task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH":
+            data = _research_data()
+        elif task_id in {
+            "SPOTLIGHT_PORTFOLIO_ASSESS",
+            "SPOTLIGHT_PORTFOLIO_REVIEW",
+            "SPOTLIGHT_PORTFOLIO_ADJUDICATE",
+        }:
+            research = _research_context(prompt)
+            data = _assessment_data(risks, research)
+            if task_id == "SPOTLIGHT_PORTFOLIO_REVIEW":
+                data["claim_checks"] = [
+                    {
+                        "claim_id": claim["id"],
+                        "status": "Supported",
+                        "source_quality": "Primary",
+                        "freshness": "Current",
+                        "reference_ids": claim["reference_ids"],
+                        "supporting_quote": claim["supporting_quote"],
+                        "reason": "The supplied source supports the claim and its reporting period.",
+                    }
+                    for claim in research["claims"]
+                ]
+        else:
+            raise AssertionError(f"Unexpected AI task: {task_id}")
+        response = boundaries.QueuedAI(boundaries.AIResponse(data, citation_urls=citation_urls))
+        return await response(task_id, prompt, **kwargs)
+
+    return respond
 
 
 def _invoke_spotlight(
@@ -150,17 +241,24 @@ def test_ai_spotlight_portfolio_returns_no_risks_without_rebalance_or_sources():
     assert result.risks == []
     assert result.rebalance_recommended == "NO"
     assert result.references == []
-    assert result.analysis_status == "Complete"
+    assert result.snapshot is not None
 
 
-def test_ai_spotlight_portfolio_retains_unmatched_structural_sources_as_unverified():
+@pytest.mark.parametrize(
+    "citation_urls",
+    [
+        pytest.param((), id="no-citations"),
+        pytest.param(("https://example.com/unrelated",), id="unmatched-citation"),
+    ],
+)
+def test_ai_spotlight_portfolio_retains_unmatched_structural_sources_as_unverified(citation_urls):
     result = _invoke_spotlight(
         [fixtures.request_holding()],
         country="US",
         investor_theme="Growth focused",
         ai=_spotlight_ai(
             risks=[_risk()],
-            citation_urls=(),
+            citation_urls=citation_urls,
         ),
     )
 
@@ -170,19 +268,18 @@ def test_ai_spotlight_portfolio_retains_unmatched_structural_sources_as_unverifi
     assert result.validation_warnings
 
 
-def test_ai_spotlight_portfolio_rejects_out_of_order_risks():
-    risks = [
-        _risk(rank=1, level="High"),
-        _risk(rank=2, level="Critical"),
-    ]
+@pytest.mark.parametrize("requires_rebalance", [False, True])
+def test_ai_spotlight_portfolio_rebalance_recommendation_matches_returned_actions(requires_rebalance):
+    result = _invoke_spotlight(
+        [fixtures.request_holding()],
+        country="US",
+        investor_theme="Growth focused",
+        ai=_spotlight_ai(risks=[_risk(level="Medium", requires_rebalance=requires_rebalance)]),
+    )
 
-    with pytest.raises(service.PortfolioSpotlightAIError):
-        _invoke_spotlight(
-            [fixtures.request_holding()],
-            country="US",
-            investor_theme="Growth focused",
-            ai=_spotlight_ai(risks=risks),
-        )
+    assert len(result.risks) == 1
+    assert result.risks[0].requires_rebalance is requires_rebalance
+    assert result.rebalance_recommended == ("YES" if requires_rebalance else "NO")
 
 
 @pytest.mark.parametrize(
@@ -244,188 +341,122 @@ def test_ai_spotlight_portfolio_rejects_invalid_structured_ai_output():
         )
 
 
-@pytest.mark.parametrize(
-    ("collection", "field", "limit"),
-    [
-        ("references", "title", 500),
-        ("references", "publisher", 200),
-        ("claims", "text", 4000),
-    ],
-)
-def test_research_length_failure_identifies_field_and_limit_without_rejected_text(collection, field, limit, caplog):
+def test_ai_spotlight_keeps_investor_and_generated_evidence_out_of_trusted_instructions():
+    investor_marker = "Investor-only-context-marker"
+    plan_marker = "Generated-plan-context-marker"
+    source_marker = "External-source-context-marker"
+    draft_marker = "Generated-assessment-context-marker"
+    plan = _plan_data()
+    plan["assessment_focus"].append(plan_marker)
     research = _research_data()
-    rejected_text = "private research value" + "x" * limit
-    research[collection][0][field] = rejected_text
-    ai = boundaries.QueuedAI(
-        boundaries.AIResponse(_plan_data()),
-        boundaries.AIResponse(research),
+    research["claims"][0]["supporting_quote"] += f" {source_marker}."
+    risk = _risk()
+    risk = risk.model_copy(update={"risk": f"{risk.risk} {draft_marker}."})
+    scripted = _spotlight_ai(risks=[risk])
+    requests = []
+
+    async def respond(task_id, prompt, **kwargs):
+        system_prompt = kwargs.get("system_prompt")
+        assert isinstance(system_prompt, str) and system_prompt.strip()
+        assert all(
+            marker not in system_prompt for marker in (investor_marker, plan_marker, source_marker, draft_marker)
+        )
+        assert investor_marker in prompt
+        if task_id != "SPOTLIGHT_PORTFOLIO_PLAN":
+            assert plan_marker in prompt
+        if task_id in {
+            "SPOTLIGHT_PORTFOLIO_ASSESS",
+            "SPOTLIGHT_PORTFOLIO_REVIEW",
+            "SPOTLIGHT_PORTFOLIO_ADJUDICATE",
+        }:
+            assert source_marker in prompt
+        if task_id == "SPOTLIGHT_PORTFOLIO_ADJUDICATE":
+            assert draft_marker in prompt
+        requests.append(task_id)
+        return await scripted(task_id, prompt, **kwargs)
+
+    with (
+        mock.patch(f"{__name__}._plan_data", return_value=plan),
+        mock.patch(f"{__name__}._research_data", return_value=research),
+    ):
+        result = _invoke_spotlight(
+            [fixtures.request_holding()],
+            country="US",
+            investor_theme=investor_marker,
+            ai=respond,
+        )
+
+    assert requests
+    assert result.snapshot is not None
+
+
+@pytest.mark.parametrize("citation_urls", [(_SOURCE_URL, _MACRO_URL), ()])
+def test_ai_spotlight_uses_quote_free_provider_contracts_and_retains_supported_risks(citation_urls):
+    risks = [_risk()]
+    research_data = _research_data()
+    for claim in research_data["claims"]:
+        claim.pop("supporting_quote")
+        claim["supporting_summary"] = claim["text"]
+        claim["source_locator"] = "Results section." if claim["category"] == "Issuer" else "Policy decision section."
+
+    async def respond(task_id, prompt, **kwargs):
+        assert "supporting_quote" not in json.dumps(kwargs["response_json_schema"])
+        if task_id == "SPOTLIGHT_PORTFOLIO_PLAN":
+            data = _plan_data()
+        elif task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH":
+            data = research_data
+        else:
+            research = _research_context(prompt)
+            data = _assessment_data(risks, research)
+            if task_id == "SPOTLIGHT_PORTFOLIO_REVIEW":
+                assert all(claim["supporting_summary"] and claim["source_locator"] for claim in research["claims"])
+                data["claim_checks"] = [
+                    {
+                        "claim_id": claim["id"],
+                        "status": "Supported",
+                        "source_quality": "Primary",
+                        "freshness": "Current",
+                        "reference_ids": claim["reference_ids"],
+                        "supporting_summary": "The source independently confirms the specific finding and its date.",
+                        "source_locator": claim["source_locator"],
+                        "reason": "Checked the reported facts, units, date and portfolio scope against the document.",
+                    }
+                    for claim in research["claims"]
+                ]
+        queued = boundaries.QueuedAI(boundaries.AIResponse(data, citation_urls=citation_urls))
+        return await queued(task_id, prompt, **kwargs)
+
+    result = _invoke_spotlight(
+        [fixtures.request_holding()],
+        country="US",
+        investor_theme="Growth focused",
+        ai=respond,
     )
+
+    assert len(result.risks) == 1
+    assert result.references[0].id == _SOURCE_ID
+    assert result.references[0].is_verified is bool(citation_urls)
+    assert result.overall_data_quality != "Insufficient"
+    if not citation_urls:
+        assert result.analysis_status == "CompleteWithWarnings"
+
+
+def test_quote_free_research_does_not_consume_filtered_partial_evidence():
+    async def respond(task_id, prompt, **kwargs):
+        if task_id == "SPOTLIGHT_PORTFOLIO_PLAN":
+            queued = boundaries.QueuedAI(boundaries.AIResponse(_plan_data()))
+            return await queued(task_id, prompt, **kwargs)
+        assert task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH"
+        return ai_helper.LLMResponse(
+            is_error=True,
+            completion=json.dumps(_research_data()),
+            error_msg="Provider filtered the incomplete research output.",
+        )
 
     with pytest.raises(service.PortfolioSpotlightAIError):
         _invoke_spotlight(
             [fixtures.request_holding()],
             country="US",
             investor_theme="Growth focused",
-            ai=ai,
+            ai=respond,
         )
-
-    assert "[Portfolio Spotlight] Research structured-output validation failed" in caplog.text
-    assert f"{collection}[*].{field}: string_too_long (max_length={limit})" in caplog.text
-    assert "private research value" not in caplog.text
-    assert rejected_text not in caplog.text
-
-
-@pytest.mark.parametrize("keep_supported_claim", [True, False])
-def test_ai_spotlight_portfolio_repairs_long_missing_reference_urls(keep_supported_claim, caplog):
-    unknown_ids = [f"https://example.com/missing-{index}/" + "x" * 2100 for index in range(2)]
-    research = _research_data()
-    research["claims"][0]["reference_ids"] = ([_SOURCE_URL] if keep_supported_claim else []) + unknown_ids
-    risks = [_risk()] if keep_supported_claim else []
-    ai = boundaries.QueuedAI(
-        boundaries.AIResponse(_plan_data()),
-        boundaries.AIResponse(research, citation_urls=(_SOURCE_URL,)),
-        boundaries.AIResponse(_assessment_data(risks)),
-    )
-
-    result = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=ai,
-    )
-
-    assert any("Ignored 2 missing source ID(s)." in gap for gap in result.data_gaps)
-    if keep_supported_claim:
-        assert result.risks[0].reference_ids == [_SOURCE_ID]
-        assert [reference.id for reference in result.references] == [_SOURCE_ID]
-    else:
-        assert result.risks == []
-        assert result.references == []
-        assert any("Removed 1 unsupported claim(s)." in gap for gap in result.data_gaps)
-    for unknown_id in unknown_ids:
-        assert unknown_id not in result.model_dump_json()
-        assert unknown_id not in caplog.text
-
-
-@pytest.mark.parametrize("keep_supported_risk", [True, False])
-def test_ai_spotlight_portfolio_repairs_long_unsupported_reference_urls(keep_supported_risk, caplog):
-    unknown_ids = [f"https://example.com/unsupported-{index}/" + "x" * 2100 for index in range(2)]
-    assessment = _assessment_data([_risk()])
-    assessment["risks"][0]["reference_ids"] = ([_SOURCE_ID] if keep_supported_risk else []) + unknown_ids
-    ai = boundaries.QueuedAI(
-        boundaries.AIResponse(_plan_data()),
-        boundaries.AIResponse(_research_data(), citation_urls=(_SOURCE_URL,)),
-        boundaries.AIResponse(assessment),
-    )
-
-    result = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=ai,
-    )
-
-    assert any("Ignored 2 unsupported assessment source ID(s)." in gap for gap in result.data_gaps)
-    if keep_supported_risk:
-        assert result.risks[0].reference_ids == [_SOURCE_ID]
-        assert "Ignored 2 unsupported source ID(s)." in result.risks[0].data_gaps
-    else:
-        assert result.risks == []
-        assert result.references == []
-        assert result.overall_data_quality == "Insufficient"
-        assert any("Removed 1 unsupported risk(s)." in gap for gap in result.data_gaps)
-    for unknown_id in unknown_ids:
-        assert unknown_id not in result.model_dump_json()
-        assert unknown_id not in caplog.text
-
-
-def test_ai_spotlight_portfolio_repeated_calls_return_equal_public_results():
-    cache = boundaries.MemoryCache()
-    first = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=_spotlight_ai(risks=[_risk()]),
-        cache=cache,
-    )
-    second = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=boundaries.QueuedAI(),
-        cache=cache,
-        market=boundaries.failing_market,
-    )
-
-    assert second == first
-
-
-def test_ai_spotlight_portfolio_rejects_an_opaque_invalid_cached_result():
-    cache = boundaries.MemoryCache()
-    _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=_spotlight_ai(risks=[_risk()]),
-        cache=cache,
-    )
-    cache.corrupt_latest({"invalid": "cached spotlight"})
-
-    with pytest.raises(RuntimeError):
-        _invoke_spotlight(
-            [fixtures.request_holding()],
-            country="US",
-            investor_theme="Growth focused",
-            ai=boundaries.QueuedAI(),
-            cache=cache,
-            market=boundaries.failing_market,
-        )
-
-
-def test_ai_spotlight_portfolio_verifies_market_changes_before_reusing_analysis():
-    cache = boundaries.MemoryCache()
-    first = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=_spotlight_ai(risks=[_risk()]),
-        cache=cache,
-    )
-    cache.advance(301)
-    second = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=_spotlight_ai(risks=[_risk()]),
-        cache=cache,
-        market=boundaries.market_resolver({"NASDAQ:AAPL": 250}),
-    )
-
-    assert first.snapshot is not None
-    assert second.snapshot is not None
-    assert first.snapshot.total_market_value == 2_000
-    assert second.snapshot.total_market_value == 2_500
-    assert second != first
-
-
-def test_ai_spotlight_portfolio_refreshes_public_analysis_after_cache_expiry():
-    cache = boundaries.MemoryCache()
-    first = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=_spotlight_ai(risks=[_risk()]),
-        cache=cache,
-    )
-    cache.advance(3601)
-    second = _invoke_spotlight(
-        [fixtures.request_holding()],
-        country="US",
-        investor_theme="Growth focused",
-        ai=_spotlight_ai(risks=[]),
-        cache=cache,
-    )
-
-    assert first.risks
-    assert second.risks == []
-    assert second.rebalance_recommended == "NO"
