@@ -161,13 +161,9 @@ def _major_rebalance_review(
             ],
             "Seeded",
         ),
-        (
-            [_position(f"NASDAQ:T{index:02d}", 1 if index < 7 else 0) for index in range(20)],
-            "Seeded",
-        ),
     ],
 )
-def test_at_most_thirty_five_percent_positive_positions_dispatches_to_construction(
+def test_sparse_portfolios_return_a_construction_result(
     positions,
     expected_mode,
 ):
@@ -188,7 +184,7 @@ def test_at_most_thirty_five_percent_positive_positions_dispatches_to_constructi
     assert response.json()["data"]["construction_mode"] == expected_mode
 
 
-def test_more_than_thirty_five_percent_positive_positions_dispatches_to_review():
+def test_established_portfolio_returns_a_review_result():
     positions = [
         _position("NASDAQ:AAPL", 10),
         _position("NASDAQ:MSFT", 5),

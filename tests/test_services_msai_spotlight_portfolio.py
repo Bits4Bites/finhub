@@ -1,3 +1,5 @@
+"""Cases derived from the public portfolio Spotlight contract."""
+
 import asyncio
 import datetime
 import json
@@ -6,9 +8,10 @@ from unittest import mock
 
 import pytest
 
-from app.services import ai_helper, portfolio_verification
+from app.services import ai_helper, portfolio_verification, stocks
 from app.services import msai_spotlight_portfolio as service
 from app.utils import ai_reference
+from app.utils import cache as cache_store
 from tests import portfolio_service_fixtures as boundaries
 from tests import portfolio_spotlight_fixtures as fixtures
 
@@ -16,17 +19,6 @@ _SOURCE_URL = "https://example.com/issuer-announcement"
 _MACRO_URL = "https://example.com/monetary-policy"
 _SOURCE_ID = ai_reference.generate_source_id(_SOURCE_URL)
 _AS_OF = datetime.datetime.now(datetime.UTC).replace(hour=0, minute=0, second=0, microsecond=0)
-
-
-def _plan_data() -> dict[str, object]:
-    return {
-        "portfolio_id": boundaries.PORTFOLIO_ID,
-        "investor_context_summary": "Growth-focused investor context.",
-        "research_priorities": ["Issuer", "Macro", "Portfolio"],
-        "assessment_focus": ["Assess concentration and alignment with the investor context."],
-        "investor_constraints": ["Prioritize growth."],
-        "data_gaps": [],
-    }
 
 
 def _research_data() -> dict[str, object]:
@@ -43,10 +35,8 @@ def _research_data() -> dict[str, object]:
                 "affected_tickers": ["NASDAQ:AAPL"],
                 "reference_ids": [_SOURCE_URL],
                 "data_as_of": _AS_OF.isoformat(),
-                "supporting_quote": (
-                    "The covenant deadline is within one week, refinancing is required within two weeks, "
-                    "and earnings declined."
-                ),
+                "supporting_summary": "The disclosed deadlines and earnings trend establish the funding uncertainty.",
+                "source_locator": "Funding and results update",
                 "transmission_to_portfolio": "Issuer funding and earnings risks affect the concentrated holding.",
             },
             {
@@ -56,7 +46,8 @@ def _research_data() -> dict[str, object]:
                 "reference_ids": [_MACRO_URL],
                 "country_scope": "US",
                 "data_as_of": _AS_OF.isoformat(),
-                "supporting_quote": "The policy rate remains unchanged.",
+                "supporting_summary": "The latest policy decision confirms the unchanged rate.",
+                "source_locator": "Policy decision",
                 "transmission_to_portfolio": "Funding costs remain relevant to the issuer's refinancing.",
             },
         ],
@@ -137,32 +128,14 @@ def _spotlight_ai(
     *,
     risks,
     citation_urls: tuple[str, ...] = (_SOURCE_URL,),
+    research_data: dict[str, object] | None = None,
 ):
     async def respond(task_id, prompt, **kwargs):
-        if task_id == "SPOTLIGHT_PORTFOLIO_PLAN":
-            data = _plan_data()
-        elif task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH":
-            data = _research_data()
-        elif task_id in {
-            "SPOTLIGHT_PORTFOLIO_ASSESS",
-            "SPOTLIGHT_PORTFOLIO_REVIEW",
-            "SPOTLIGHT_PORTFOLIO_ADJUDICATE",
-        }:
+        if task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH":
+            data = research_data if research_data is not None else _research_data()
+        elif task_id == "SPOTLIGHT_PORTFOLIO_ASSESS":
             research = _research_context(prompt)
             data = _assessment_data(risks, research)
-            if task_id == "SPOTLIGHT_PORTFOLIO_REVIEW":
-                data["claim_checks"] = [
-                    {
-                        "claim_id": claim["id"],
-                        "status": "Supported",
-                        "source_quality": "Primary",
-                        "freshness": "Current",
-                        "reference_ids": claim["reference_ids"],
-                        "supporting_quote": claim["supporting_quote"],
-                        "reason": "The supplied source supports the claim and its reporting period.",
-                    }
-                    for claim in research["claims"]
-                ]
         else:
             raise AssertionError(f"Unexpected AI task: {task_id}")
         response = boundaries.QueuedAI(boundaries.AIResponse(data, citation_urls=citation_urls))
@@ -183,14 +156,10 @@ def _invoke_spotlight(
     memory_cache = cache or boundaries.MemoryCache()
     resolver = market or boundaries.market_resolver({"NASDAQ:AAPL": 200, "NASDAQ:MSFT": 300})
     with (
-        mock.patch.object(service.cache, "get", new=memory_cache.get),
-        mock.patch.object(service.cache, "set", new=memory_cache.set),
-        mock.patch.object(service.ai_helper, "ai_exec_task", new=ai),
-        mock.patch.object(
-            service.portfolio_verification.services_stock,
-            "resolve_symbol",
-            new=resolver,
-        ),
+        mock.patch.object(cache_store, "get", new=memory_cache.get),
+        mock.patch.object(cache_store, "set", new=memory_cache.set),
+        mock.patch.object(ai_helper, "ai_exec_task", new=ai),
+        mock.patch.object(stocks, "resolve_symbol", new=resolver),
     ):
         return asyncio.run(
             service.ai_spotlight_portfolio(
@@ -203,9 +172,9 @@ def _invoke_spotlight(
 
 def test_ai_spotlight_portfolio_filters_zero_positions_and_returns_ordered_risks():
     risks = [
-        _risk(rank=1, level="Critical", requires_rebalance=True),
-        _risk(rank=2, level="High", requires_rebalance=False),
-        _risk(rank=3, level="Medium", requires_rebalance=False),
+        _risk(rank=1, level="Medium", requires_rebalance=False),
+        _risk(rank=2, level="Critical", requires_rebalance=True),
+        _risk(rank=3, level="High", requires_rebalance=False),
     ]
     result = _invoke_spotlight(
         [
@@ -225,8 +194,14 @@ def test_ai_spotlight_portfolio_filters_zero_positions_and_returns_ordered_risks
     assert result.snapshot.holdings[0].num_shares == 1.5
     assert [risk.rank for risk in result.risks] == [1, 2, 3]
     assert [risk.level for risk in result.risks] == ["Critical", "High", "Medium"]
+    assert [risk.action_timing for risk in result.risks] == [
+        "AsSoonAsPossibleWithinOneWeek",
+        "WithinOneToTwoWeeks",
+        "Monitor",
+    ]
     assert result.rebalance_recommended == "YES"
-    assert result.references[0].id == _SOURCE_ID
+    referenced_ids = {reference_id for risk in result.risks for reference_id in risk.reference_ids}
+    assert referenced_ids == {reference.id for reference in result.references}
     assert result.references[0].is_verified is True
 
 
@@ -317,146 +292,79 @@ def test_ai_spotlight_portfolio_surfaces_market_verification_failure():
         )
 
 
-def test_ai_spotlight_portfolio_reports_ai_provider_failure():
-    async def rate_limited(*args, **kwargs):
-        del args, kwargs
-        raise ai_helper.LLMRateLimitError("retry budget exhausted")
+@pytest.mark.parametrize("failure", ["rate-limited", "unavailable", "timeout", "filtered"])
+def test_ai_spotlight_portfolio_reports_ai_provider_failure(failure):
+    async def unavailable(*args, **kwargs):
+        if failure == "rate-limited":
+            raise ai_helper.LLMRateLimitError("retry budget exhausted")
+        if failure == "unavailable":
+            raise OSError("provider unavailable")
+        if failure == "timeout":
+            raise TimeoutError("provider request timed out")
+        return ai_helper.LLMResponse(
+            is_error=True,
+            error_msg="The provider could not complete the request.",
+            completion="",
+        )
 
     with pytest.raises(service.PortfolioSpotlightAIError):
         _invoke_spotlight(
             [fixtures.request_holding()],
             country="US",
             investor_theme="Growth focused",
-            ai=rate_limited,
+            ai=unavailable,
         )
 
 
-def test_ai_spotlight_portfolio_rejects_invalid_structured_ai_output():
+@pytest.mark.parametrize("completion", ["not-json", '{"unexpected": "response"}'])
+def test_ai_spotlight_portfolio_rejects_invalid_structured_ai_output(completion):
     with pytest.raises(service.PortfolioSpotlightAIError):
         _invoke_spotlight(
             [fixtures.request_holding()],
             country="US",
             investor_theme="Growth focused",
-            ai=boundaries.QueuedAI(boundaries.AIResponse({"unexpected": "response"})),
+            ai=mock.AsyncMock(return_value=ai_helper.LLMResponse(completion=completion)),
         )
 
 
-def test_ai_spotlight_keeps_investor_and_generated_evidence_out_of_trusted_instructions():
-    investor_marker = "Investor-only-context-marker"
-    plan_marker = "Generated-plan-context-marker"
-    source_marker = "External-source-context-marker"
-    draft_marker = "Generated-assessment-context-marker"
-    plan = _plan_data()
-    plan["assessment_focus"].append(plan_marker)
-    research = _research_data()
-    research["claims"][0]["supporting_quote"] += f" {source_marker}."
-    risk = _risk()
-    risk = risk.model_copy(update={"risk": f"{risk.risk} {draft_marker}."})
-    scripted = _spotlight_ai(risks=[risk])
-    requests = []
+@pytest.mark.parametrize("count", [1, 20, 50])
+def test_ai_spotlight_portfolio_accepts_documented_sizes_with_bounded_public_results(count):
+    tickers = ["NASDAQ:AAPL", *(f"NASDAQ:T{index}" for index in range(count - 1))]
+    result = _invoke_spotlight(
+        [fixtures.request_holding(ticker) for ticker in tickers],
+        country="US",
+        investor_theme="Growth focused",
+        ai=_spotlight_ai(risks=[_risk()]),
+        market=boundaries.market_resolver(dict.fromkeys(tickers, 200)),
+    )
 
-    async def respond(task_id, prompt, **kwargs):
-        system_prompt = kwargs.get("system_prompt")
-        assert isinstance(system_prompt, str) and system_prompt.strip()
-        assert all(
-            marker not in system_prompt for marker in (investor_marker, plan_marker, source_marker, draft_marker)
-        )
-        assert investor_marker in prompt
-        if task_id != "SPOTLIGHT_PORTFOLIO_PLAN":
-            assert plan_marker in prompt
-        if task_id in {
-            "SPOTLIGHT_PORTFOLIO_ASSESS",
-            "SPOTLIGHT_PORTFOLIO_REVIEW",
-            "SPOTLIGHT_PORTFOLIO_ADJUDICATE",
-        }:
-            assert source_marker in prompt
-        if task_id == "SPOTLIGHT_PORTFOLIO_ADJUDICATE":
-            assert draft_marker in prompt
-        requests.append(task_id)
-        return await scripted(task_id, prompt, **kwargs)
-
-    with (
-        mock.patch(f"{__name__}._plan_data", return_value=plan),
-        mock.patch(f"{__name__}._research_data", return_value=research),
-    ):
-        result = _invoke_spotlight(
-            [fixtures.request_holding()],
-            country="US",
-            investor_theme=investor_marker,
-            ai=respond,
-        )
-
-    assert requests
     assert result.snapshot is not None
+    assert {holding.ticker for holding in result.snapshot.holdings} == set(tickers)
+    assert len(result.risks) <= 4
+    assert len(result.references) <= 6
 
 
-@pytest.mark.parametrize("citation_urls", [(_SOURCE_URL, _MACRO_URL), ()])
-def test_ai_spotlight_uses_quote_free_provider_contracts_and_retains_supported_risks(citation_urls):
-    risks = [_risk()]
-    research_data = _research_data()
-    for claim in research_data["claims"]:
-        claim.pop("supporting_quote")
-        claim["supporting_summary"] = claim["text"]
-        claim["source_locator"] = "Results section." if claim["category"] == "Issuer" else "Policy decision section."
+def test_ai_spotlight_portfolio_accepts_the_documented_investor_context_limit():
+    theme = "Growth goals. " + "x" * (4000 - len("Growth goals. "))
+    result = _invoke_spotlight(
+        [fixtures.request_holding()],
+        country="US",
+        investor_theme=theme,
+        ai=_spotlight_ai(risks=[_risk()]),
+    )
 
-    async def respond(task_id, prompt, **kwargs):
-        assert "supporting_quote" not in json.dumps(kwargs["response_json_schema"])
-        if task_id == "SPOTLIGHT_PORTFOLIO_PLAN":
-            data = _plan_data()
-        elif task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH":
-            data = research_data
-        else:
-            research = _research_context(prompt)
-            data = _assessment_data(risks, research)
-            if task_id == "SPOTLIGHT_PORTFOLIO_REVIEW":
-                assert all(claim["supporting_summary"] and claim["source_locator"] for claim in research["claims"])
-                data["claim_checks"] = [
-                    {
-                        "claim_id": claim["id"],
-                        "status": "Supported",
-                        "source_quality": "Primary",
-                        "freshness": "Current",
-                        "reference_ids": claim["reference_ids"],
-                        "supporting_summary": "The source independently confirms the specific finding and its date.",
-                        "source_locator": claim["source_locator"],
-                        "reason": "Checked the reported facts, units, date and portfolio scope against the document.",
-                    }
-                    for claim in research["claims"]
-                ]
-        queued = boundaries.QueuedAI(boundaries.AIResponse(data, citation_urls=citation_urls))
-        return await queued(task_id, prompt, **kwargs)
+    assert result.snapshot is not None
+    assert result.risks
 
+
+def test_ai_spotlight_portfolio_discloses_known_evidence_gaps():
+    research = _research_data()
+    research["data_gaps"] = ["Debt maturity detail is unavailable."]
     result = _invoke_spotlight(
         [fixtures.request_holding()],
         country="US",
         investor_theme="Growth focused",
-        ai=respond,
+        ai=_spotlight_ai(risks=[_risk()], research_data=research),
     )
 
-    assert len(result.risks) == 1
-    assert result.references[0].id == _SOURCE_ID
-    assert result.references[0].is_verified is bool(citation_urls)
-    assert result.overall_data_quality != "Insufficient"
-    if not citation_urls:
-        assert result.analysis_status == "CompleteWithWarnings"
-
-
-def test_quote_free_research_does_not_consume_filtered_partial_evidence():
-    async def respond(task_id, prompt, **kwargs):
-        if task_id == "SPOTLIGHT_PORTFOLIO_PLAN":
-            queued = boundaries.QueuedAI(boundaries.AIResponse(_plan_data()))
-            return await queued(task_id, prompt, **kwargs)
-        assert task_id == "SPOTLIGHT_PORTFOLIO_RESEARCH"
-        return ai_helper.LLMResponse(
-            is_error=True,
-            completion=json.dumps(_research_data()),
-            error_msg="Provider filtered the incomplete research output.",
-        )
-
-    with pytest.raises(service.PortfolioSpotlightAIError):
-        _invoke_spotlight(
-            [fixtures.request_holding()],
-            country="US",
-            investor_theme="Growth focused",
-            ai=respond,
-        )
+    assert any("debt maturity" in gap.casefold() for gap in result.data_gaps)

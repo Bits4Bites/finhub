@@ -1,4 +1,4 @@
-"""Private financial evidence and illustrative stresses for portfolio spotlight."""
+"""Shared private financial evidence for focused Spotlight and thorough Review."""
 
 from __future__ import annotations
 
@@ -15,13 +15,14 @@ import pandas
 import pydantic
 
 from ..models import ai as models_ai
+from ..models import ai_portfolio_review as models_review
 from ..models import ai_portfolio_spotlight as models_spotlight
 from ..models import portfolio as models_portfolio
 from ..utils import cache, conv
 from . import stocks
 
 _Weight = typing.Annotated[float, pydantic.Field(ge=0, le=1, allow_inf_nan=False)]
-_CACHE_VERSION = "financial-evidence-v1"
+_CACHE_VERSION = "financial-evidence-v2"
 _CACHE_TTL = 60 * 60
 
 
@@ -102,6 +103,7 @@ class _PortfolioFinancialEvidence(models_ai.StrictAIModel):
     facts: list[_FinancialFact]
     scenarios: list[_PortfolioScenario]
     data_gaps: list[str]
+    daily_returns_by_ticker: dict[str, dict[str, float]] = pydantic.Field(default_factory=dict, exclude=True)
 
 
 def _nonnegative_number(value: object) -> float | None:
@@ -225,11 +227,17 @@ def _history_metrics(
     )
 
 
-def _load_holding_data(holding: models_portfolio.PortfolioVerifiedHolding) -> _HoldingFinancialData:
+def _load_holding_data(
+    holding: models_portfolio.PortfolioVerifiedHolding,
+    *,
+    include_history: bool = True,
+) -> _HoldingFinancialData:
     """Obtain available financial details for one already verified holding.
 
     Args:
         holding: Canonical position and its verified trading currency.
+        include_history: Include adjusted history and distributions; false
+            requests metadata only.
 
     Returns:
         Daily adjusted-history metrics, reported fund look-through, sector,
@@ -277,22 +285,25 @@ def _load_holding_data(holding: models_portfolio.PortfolioVerifiedHolding) -> _H
     except Exception as exc:
         logging.warning("Portfolio issuer metadata unavailable for %r (%s).", holding.ticker, type(exc).__name__)
         data.data_gaps.append(f"Issuer and sector metadata is unavailable for {holding.ticker}.")
-    try:
-        metrics = _history_metrics(
-            provider.history(period="3y", interval="1d", auto_adjust=True, actions=True, timeout=20),
-            as_of=datetime.datetime.now(datetime.UTC),
-        )
-        data = _HoldingFinancialData.model_validate(
-            {
-                **data.model_dump(),
-                **metrics.model_dump(),
-                "daily_returns": metrics.daily_returns,
-                "data_gaps": [*data.data_gaps, *metrics.data_gaps],
-            }
-        )
-    except Exception as exc:
-        logging.warning("Portfolio adjusted history unavailable for %r (%s).", holding.ticker, type(exc).__name__)
-        data.data_gaps.append(f"Adjusted historical returns and distributions are unavailable for {holding.ticker}.")
+    if include_history:
+        try:
+            metrics = _history_metrics(
+                provider.history(period="3y", interval="1d", auto_adjust=True, actions=True, timeout=20),
+                as_of=datetime.datetime.now(datetime.UTC),
+            )
+            data = _HoldingFinancialData.model_validate(
+                {
+                    **data.model_dump(),
+                    **metrics.model_dump(),
+                    "daily_returns": metrics.daily_returns,
+                    "data_gaps": [*data.data_gaps, *metrics.data_gaps],
+                }
+            )
+        except Exception as exc:
+            logging.warning("Portfolio adjusted history unavailable for %r (%s).", holding.ticker, type(exc).__name__)
+            data.data_gaps.append(
+                f"Adjusted historical returns and distributions are unavailable for {holding.ticker}."
+            )
 
     if resolved.quote_type in {"ETF", "MUTUALFUND"}:
         data.data_gaps.append(
@@ -337,23 +348,31 @@ def _load_holding_data(holding: models_portfolio.PortfolioVerifiedHolding) -> _H
 
 
 def _load_portfolio_data(
-    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot | models_review.PortfolioReviewSnapshot,
+    *,
+    include_history: bool = True,
 ) -> list[_HoldingFinancialData]:
     """Fetch holding details with at most four workers, preserving snapshot order.
 
     Args:
         snapshot: Verified portfolio.
+        include_history: Include historical evidence, or restrict collection to
+            metadata for lightweight screening.
 
     Returns:
         One financial record per holding, including explicit unavailable-data
         records when a provider cannot supply enrichment.
     """
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-        return list(executor.map(_load_holding_data, snapshot.holdings))
+        futures = [
+            executor.submit(_load_holding_data, holding, include_history=include_history)
+            for holding in snapshot.holdings
+        ]
+        return [future.result() for future in futures]
 
 
 def _stress_scenarios(
-    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot | models_review.PortfolioReviewSnapshot,
     holdings: list[_HoldingFinancialData],
 ) -> list[_PortfolioScenario]:
     """Calculate bounded illustrative stresses using only known asset exposures.
@@ -437,7 +456,7 @@ def _stress_scenarios(
 
 
 def _portfolio_evidence(
-    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot | models_review.PortfolioReviewSnapshot,
     holdings: list[_HoldingFinancialData],
 ) -> _PortfolioFinancialEvidence:
     """Combine available financial facts without treating unknown exposure as zero.
@@ -651,11 +670,12 @@ def _portfolio_evidence(
         facts=facts,
         scenarios=scenarios,
         data_gaps=list(dict.fromkeys(data_gaps)),
+        daily_returns_by_ticker={holding.ticker: holding.daily_returns for holding in holdings},
     )
 
 
 async def enrich_portfolio(
-    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot | models_review.PortfolioReviewSnapshot,
 ) -> _PortfolioFinancialEvidence:
     """Return best-effort private financial evidence for a verified portfolio.
 
@@ -670,7 +690,14 @@ async def enrich_portfolio(
     Raises:
         RuntimeError: If a cached evidence record is invalid.
     """
-    cache_key = cache.generate_hourly_key(_CACHE_VERSION, snapshot.model_dump_json())
+    cache_key = cache.generate_hourly_key(
+        _CACHE_VERSION,
+        snapshot.model_copy(
+            update={
+                "as_of": snapshot.as_of.astimezone(datetime.UTC).replace(minute=0, second=0, microsecond=0),
+            }
+        ).model_dump_json(),
+    )
     cached = await cache.get(cache_key)
     if cached is not None:
         try:
@@ -679,5 +706,97 @@ async def enrich_portfolio(
             raise RuntimeError("Portfolio financial evidence cache contains an invalid value.") from exc
     holdings = await asyncio.to_thread(_load_portfolio_data, snapshot)
     evidence = _portfolio_evidence(snapshot, holdings)
+    await cache.set(
+        cache_key,
+        {**evidence.model_dump(mode="json"), "daily_returns_by_ticker": evidence.daily_returns_by_ticker},
+        ttl=_CACHE_TTL,
+    )
+    return evidence
+
+
+async def screen_portfolio(
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+) -> _PortfolioFinancialEvidence:
+    """Screen verified positions using current metadata, without fetching histories.
+
+    Args:
+        snapshot: Verified holdings and market country.
+
+    Returns:
+        Concentration, available issuer/fund exposures and explicitly limited
+        financial context. No historical-return or distribution-history requests
+        are made. Results are cached for one hour independently of deep evidence.
+    """
+    cache_key = cache.generate_hourly_key(
+        f"{_CACHE_VERSION}:screen",
+        snapshot.model_copy(
+            update={
+                "as_of": snapshot.as_of.astimezone(datetime.UTC).replace(minute=0, second=0, microsecond=0),
+            }
+        ).model_dump_json(),
+    )
+    cached = await cache.get(cache_key)
+    if cached is not None:
+        try:
+            return _PortfolioFinancialEvidence.model_validate(cached)
+        except (TypeError, pydantic.ValidationError) as exc:
+            raise RuntimeError("Portfolio screening cache contains an invalid value.") from exc
+    holdings = await asyncio.to_thread(_load_portfolio_data, snapshot, include_history=False)
+    evidence = _portfolio_evidence(snapshot, holdings)
+    evidence.data_gaps.insert(
+        0,
+        "Lightweight screening does not assess complete holding theses, historical risk or income sustainability.",
+    )
     await cache.set(cache_key, evidence.model_dump(mode="json"), ttl=_CACHE_TTL)
+    return evidence
+
+
+async def evaluate_target(
+    snapshot: models_review.PortfolioReviewSnapshot,
+    current_evidence: _PortfolioFinancialEvidence,
+) -> _PortfolioFinancialEvidence:
+    """Evaluate an aspirational target using verified prices and available histories.
+
+    Args:
+        snapshot: Hypothetical fully allocated target, not executed trades.
+        current_evidence: Current-position evidence and internally retained returns.
+
+    Returns:
+        Comparable concentration, historical risk, distributions and illustrative
+        stresses at target weights. Existing holding data is reused; only new
+        securities need enrichment. Unknown evidence remains unknown. Historical
+        metrics use constant target weights and are not forecasts or trade outcomes.
+        Raw return series are never serialized into AI input.
+    """
+    key = cache.generate_hourly_key(
+        f"{_CACHE_VERSION}:target",
+        snapshot.model_copy(
+            update={
+                "as_of": snapshot.as_of.astimezone(datetime.UTC).replace(minute=0, second=0, microsecond=0),
+            }
+        ).model_dump_json(),
+        current_evidence.model_dump_json(),
+    )
+    cached = await cache.get(key)
+    if cached is not None:
+        try:
+            return _PortfolioFinancialEvidence.model_validate(cached)
+        except (TypeError, pydantic.ValidationError) as exc:
+            raise RuntimeError("Portfolio target evidence cache contains an invalid value.") from exc
+    records = {
+        holding.ticker: holding.model_copy(
+            update={"daily_returns": current_evidence.daily_returns_by_ticker.get(holding.ticker, {})}
+        )
+        for holding in current_evidence.holdings
+    }
+    missing = [holding for holding in snapshot.holdings if holding.ticker not in records]
+    if missing:
+        additional = await asyncio.to_thread(_load_portfolio_data, snapshot.model_copy(update={"holdings": missing}))
+        records.update((holding.ticker, holding) for holding in additional)
+    evidence = _portfolio_evidence(snapshot, [records[holding.ticker] for holding in snapshot.holdings])
+    await cache.set(
+        key,
+        {**evidence.model_dump(mode="json"), "daily_returns_by_ticker": evidence.daily_returns_by_ticker},
+        ttl=_CACHE_TTL,
+    )
     return evidence

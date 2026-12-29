@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import collections.abc
 import json
 import logging
 import re
@@ -19,30 +21,40 @@ from ..models import types as models_types
 from ..utils import ai_prompt as ai_prompt_utils
 from ..utils import ai_reference as ai_reference_utils
 from ..utils import cache, conv
-from . import ai_helper, portfolio_budget, portfolio_verification
+from . import ai_helper, portfolio_budget, portfolio_spotlight_data, portfolio_verification
 
 _PLAN_TASK = "REVIEW_PORTFOLIO_PLAN"
 _RESEARCH_TASK = "REVIEW_PORTFOLIO_RESEARCH"
 _ASSESS_TASK = "REVIEW_PORTFOLIO_ASSESS"
 _TARGET_TASK = "REVIEW_PORTFOLIO_TARGET"
 _ACTION_PLAN_TASK = "REVIEW_PORTFOLIO_ACTION_PLAN"
+_VERIFY_TASK = "REVIEW_PORTFOLIO_VERIFY"
+_INDEPENDENT_TASK = "REVIEW_PORTFOLIO_INDEPENDENT"
+_CRITIQUE_TASK = "REVIEW_PORTFOLIO_CRITIQUE"
+_DECIDE_TASK = "REVIEW_PORTFOLIO_DECIDE"
 
 _PLAN_PROMPT = "portfolio_review_plan.txt"
 _RESEARCH_PROMPT = "portfolio_review_research.txt"
 _ASSESS_PROMPT = "portfolio_review_assessment.txt"
 _TARGET_PROMPT = "portfolio_review_target.txt"
 _ACTION_PLAN_PROMPT = "portfolio_review_action_plan.txt"
+_VERIFY_PROMPT = "portfolio_review_verify.txt"
+_CRITIQUE_PROMPT = "portfolio_review_critique.txt"
+_DECIDE_PROMPT = "portfolio_review_decide.txt"
+_PROMPT_DATA_SEPARATOR = "\n--- UNTRUSTED INPUT DATA ---\n"
+_WORKFLOW_VERSION = "deep-review-v1"
+_ANALYSIS_TIMEOUT_SECONDS = 55 * 60
+_RESEARCH_TIMEOUT_SECONDS = 20 * 60
+_AUDIT_TIMEOUT_SECONDS = 15 * 60
+_SLICE_TIMEOUT_SECONDS = 5 * 60
+_RESEARCH_CONCURRENCY = 4
 
 _PLAN_SCHEMA_NAME = "portfolio_review_plan"
-_RESEARCH_SCHEMA_NAME = "portfolio_review_research"
 _ASSESS_SCHEMA_NAME = "portfolio_review_assessment"
-_TARGET_SCHEMA_NAME = "portfolio_review_target"
 _ACTION_PLAN_SCHEMA_NAME = "portfolio_review_action_plan"
 
 _PLAN_CACHE_NAMESPACE = "portfolio-review-plan"
-_RESEARCH_CACHE_NAMESPACE = "portfolio-review-research"
 _ASSESS_CACHE_NAMESPACE = "portfolio-review-assessment"
-_TARGET_CACHE_NAMESPACE = "portfolio-review-target"
 _ACTION_PLAN_CACHE_NAMESPACE = "portfolio-review-action-plan"
 _FINAL_CACHE_NAMESPACE = "portfolio-review-final"
 _PLAN_CACHE_TTL = 60 * 60
@@ -55,6 +67,7 @@ _EXACT_ALLOCATION_TOLERANCE = 1e-6
 _ResearchCategory = Literal[
     "Issuer",
     "Sector",
+    "Industry",
     "Macro",
     "Portfolio",
     "Liquidity",
@@ -159,6 +172,9 @@ class _PortfolioResearchSourceMetadata(models_ai.ReferenceSourceMetadata):
 
 
 class _PortfolioResearchClaim(models_ai.StrictAIModel):
+    """A dated factual finding with original support and an application-owned ID."""
+
+    id: str | None = Field(default=None, max_length=128)
     category: _ResearchCategory
     text: models_types.NonEmptyString = Field(max_length=4000)
     affected_tickers: list[str] = Field(min_length=1, max_length=50)
@@ -166,6 +182,12 @@ class _PortfolioResearchClaim(models_ai.StrictAIModel):
         min_length=1,
         max_length=6,
     )
+    country_scope: models_types.CountryCode | None = None
+    sector: str | None = Field(default=None, max_length=200)
+    industry: str | None = Field(default=None, max_length=200)
+    data_as_of: datetime | None = None
+    supporting_summary: str | None = Field(default=None, max_length=600)
+    source_locator: str | None = Field(default=None, max_length=400)
 
     @field_validator("affected_tickers", mode="after")
     @classmethod
@@ -183,6 +205,7 @@ class _PortfolioResearchClaim(models_ai.StrictAIModel):
 
 
 class _PortfolioResearchAddition(models_ai.StrictAIModel):
+    id: str | None = Field(default=None, max_length=128)
     ticker: str = Field(min_length=1, max_length=models_portfolio.MAX_TICKER_LENGTH)
     company_name: str | None = Field(
         max_length=models_portfolio.MAX_COMPANY_NAME_LENGTH,
@@ -196,6 +219,9 @@ class _PortfolioResearchAddition(models_ai.StrictAIModel):
         min_length=1,
         max_length=6,
     )
+    data_as_of: datetime | None = None
+    supporting_summary: str | None = Field(default=None, max_length=600)
+    source_locator: str | None = Field(default=None, max_length=400)
 
     @field_validator("ticker", mode="before")
     @classmethod
@@ -211,7 +237,7 @@ class _PortfolioResearchAddition(models_ai.StrictAIModel):
 
 class _PortfolioResearchResponse(models_ai.StrictAIModel):
     portfolio_id: models_types.NonEmptyString = Field(max_length=128)
-    claims: list[_PortfolioResearchClaim] = Field(min_length=1, max_length=100)
+    claims: list[_PortfolioResearchClaim] = Field(min_length=1, max_length=300)
     additions: list[_PortfolioResearchAddition] = Field(max_length=5)
     data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=1000)]] = Field(
         max_length=20,
@@ -232,6 +258,7 @@ class _PortfolioResearchDraft(_PortfolioResearchResponse):
 class _PortfolioResearch(_PortfolioResearchDraft):
     as_of: datetime
     references: list[models_ai.ReferenceSource] = Field(min_length=1, max_length=100)
+    audited: bool = False
 
     @model_validator(mode="after")
     def validate_final_research(self) -> Self:
@@ -357,6 +384,12 @@ class _PortfolioAssessmentDraft(models_ai.StrictAIModel):
             raise ValueError("assessment risks must be ordered from highest to lowest level")
         return self
 
+    @field_validator("risks", mode="after")
+    @classmethod
+    def normalize_risk_order(cls, risks: list[_PortfolioRiskDraft]) -> list[_PortfolioRiskDraft]:
+        """Order individually valid risks by severity, retaining equal-severity order."""
+        return sorted(risks, key=lambda risk: _RISK_LEVEL_ORDER[risk.level])
+
 
 class _PortfolioTargetPositionDraft(models_ai.StrictAIModel):
     ticker: str = Field(min_length=1, max_length=models_portfolio.MAX_TICKER_LENGTH)
@@ -446,6 +479,76 @@ class _CalculatedActions(BaseModel):
     candidates: list[_PortfolioActionCandidate] = Field(min_length=1, max_length=70)
 
 
+class _ReviewResearchScope(models_ai.StrictAIModel):
+    category: _ResearchCategory
+    question: models_types.NonEmptyString
+    affected_tickers: list[str]
+    country_scope: str | None = None
+    sector: str | None = None
+    industry: str | None = None
+    candidate_search: bool = False
+
+
+class _ReviewResearchSlice(_PortfolioResearchResponse):
+    claims: list[_PortfolioResearchClaim] = Field(max_length=6)
+    additions: list[_PortfolioResearchAddition] = Field(max_length=1)
+    references: list[_PortfolioResearchSourceMetadata] = Field(max_length=3)
+
+
+class _ClaimSupportCheck(models_ai.StrictAIModel):
+    evidence_id: models_types.NonEmptyString = Field(max_length=128)
+    status: Literal["Supported", "Contradicted", "Unconfirmed"]
+    source_quality: Literal["Primary", "ReliableSecondary", "Unclear"]
+    freshness: Literal["Current", "Contextual", "Stale", "Unknown"]
+    reference_ids: list[Annotated[models_types.NonEmptyString, Field(max_length=128)]] = Field(max_length=6)
+    supporting_summary: str | None = Field(max_length=600)
+    source_locator: str | None = Field(max_length=400)
+    reason: models_types.NonEmptyString = Field(max_length=1000)
+
+
+class _EvidenceAudit(models_ai.StrictAIModel):
+    checks: list[_ClaimSupportCheck] = Field(max_length=12)
+
+
+class _TargetAlternative(models_ai.StrictAIModel):
+    name: models_types.NonEmptyString = Field(max_length=200)
+    target: _PortfolioTargetDraft
+
+
+class _TargetDesign(models_ai.StrictAIModel):
+    portfolio_id: models_types.NonEmptyString = Field(max_length=128)
+    assessment: _PortfolioAssessmentDraft
+    alternatives: list[_TargetAlternative] = Field(min_length=1, max_length=3)
+
+
+class _TargetOption(models_ai.StrictAIModel):
+    """An application-identified, validated target available for selection."""
+
+    option_id: str
+    name: str
+    target: _PortfolioTargetDraft
+
+
+class _TargetPortfolioSnapshot(models_review.PortfolioReviewSnapshot):
+    """Private hypothetical portfolio, including up to five researched additions."""
+
+    holdings: list[models_portfolio.PortfolioVerifiedHolding] = Field(min_length=1, max_length=55)
+
+
+class _TargetCritique(models_ai.StrictAIModel):
+    portfolio_id: models_types.NonEmptyString = Field(max_length=128)
+    analysis: models_types.NonEmptyString = Field(max_length=6000)
+    preferred_option_id: models_types.NonEmptyString = Field(max_length=128)
+    concerns: list[Annotated[models_types.NonEmptyString, Field(max_length=1000)]] = Field(max_length=20)
+
+
+class _TargetDecision(models_ai.StrictAIModel):
+    portfolio_id: models_types.NonEmptyString = Field(max_length=128)
+    selected_option_id: models_types.NonEmptyString = Field(max_length=128)
+    summary: models_types.NonEmptyString = Field(max_length=4000)
+    data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=1000)]] = Field(max_length=20)
+
+
 async def ai_review_portfolio(
     portfolio: list[models_portfolio.PortfolioHolding],
     *,
@@ -500,6 +603,23 @@ async def ai_review_portfolio(
         with ``is_verified=False`` and ``CompleteWithWarnings`` review status.
         Validated stages and final results are cached for one hour.
     """
+    try:
+        return await asyncio.wait_for(
+            _execute_review(portfolio, country=country, investor_theme=investor_theme, rebalance_plan=rebalance_plan),
+            timeout=_ANALYSIS_TIMEOUT_SECONDS,
+        )
+    except TimeoutError as exc:
+        raise PortfolioReviewAIError("Portfolio review could not finish within the analysis window") from exc
+
+
+async def _execute_review(
+    portfolio: list[models_portfolio.PortfolioHolding],
+    *,
+    country: str,
+    investor_theme: str,
+    rebalance_plan: bool,
+) -> models_review.PortfolioReview:
+    """Run thorough evidence, independent judgment and target scrutiny before final actions."""
 
     normalized_country = conv.country_to_iso2(country.strip())
     if not normalized_country:
@@ -536,6 +656,11 @@ async def ai_review_portfolio(
             f"Investment budget currency must match the {snapshot.currency} portfolio currency"
         )
 
+    analysis_cache_key = _review_cache_key(snapshot, normalized_theme, budget, rebalance_plan)
+    cached_review = await cache.get(analysis_cache_key)
+    if cached_review is not None:
+        return _cached_review(cached_review)
+    financial_data = await portfolio_spotlight_data.enrich_portfolio(snapshot)
     portfolio_id = cache.generate_hourly_key(
         "portfolio-review-id",
         snapshot.model_dump_json(),
@@ -548,6 +673,7 @@ async def ai_review_portfolio(
         investor_theme=normalized_theme,
         strategy=strategy,
         budget=budget,
+        financial_data=financial_data,
     )
     research = await _research_portfolio(
         portfolio_id=portfolio_id,
@@ -555,16 +681,35 @@ async def ai_review_portfolio(
         investor_theme=normalized_theme,
         strategy=strategy,
         plan=plan,
+        financial_data=financial_data,
     )
-    assessment = await _assess_portfolio(
-        portfolio_id=portfolio_id,
-        snapshot=snapshot,
-        investor_theme=normalized_theme,
-        strategy=strategy,
-        plan=plan,
-        research=research,
+    research = await _audit_review_research(research, snapshot)
+    try:
+        _validate_review_coverage(research, snapshot, financial_data)
+    except ValueError as exc:
+        raise PortfolioReviewAIError("Portfolio review lacks independently supported coverage") from exc
+    assessment, independent = await _gather_review_tasks(
+        _assess_portfolio(
+            portfolio_id=portfolio_id,
+            snapshot=snapshot,
+            investor_theme=normalized_theme,
+            strategy=strategy,
+            plan=plan,
+            research=research,
+            financial_data=financial_data,
+        ),
+        _assess_portfolio(
+            portfolio_id=portfolio_id,
+            snapshot=snapshot,
+            investor_theme=normalized_theme,
+            strategy=strategy,
+            plan=plan,
+            research=research,
+            financial_data=financial_data,
+            task_id=_INDEPENDENT_TASK,
+        ),
     )
-    target_draft = await _design_target(
+    design = await _design_review_targets(
         portfolio_id=portfolio_id,
         snapshot=snapshot,
         investor_theme=normalized_theme,
@@ -572,7 +717,28 @@ async def ai_review_portfolio(
         plan=plan,
         research=research,
         assessment=assessment,
+        independent=independent,
+        financial_data=financial_data,
     )
+    assessment = design.assessment
+    alternatives = _target_alternatives(design, snapshot)
+    comparisons, addition_quotes = await _compare_review_targets(
+        snapshot, research, assessment, alternatives, budget, strategy, financial_data
+    )
+    if any(comparison["aspirational_target_metrics"]["annualized_volatility"] is None for comparison in comparisons):
+        gap = "Target historical risk comparisons lack at least 60 common daily returns across current holdings and alternatives."
+        assessment = assessment.model_copy(
+            update={
+                "overall_data_quality": "Medium"
+                if assessment.overall_data_quality == "High"
+                else assessment.overall_data_quality,
+                "data_gaps": [gap, *assessment.data_gaps[:19]],
+            }
+        )
+    target_draft = await _select_review_target(
+        portfolio_id, snapshot, normalized_theme, strategy, research, assessment, alternatives, comparisons
+    )
+    assessment = assessment.model_copy(update={"summary": target_draft.summary})
     target_positions = _build_target_positions(
         snapshot=snapshot,
         research=research,
@@ -598,10 +764,17 @@ async def ai_review_portfolio(
     verified_addition_quotes = None
     calculated_actions = None
     if should_build_actions:
-        verified_addition_quotes = await _verify_addition_quotes(
-            snapshot=snapshot,
-            target_positions=target_positions,
-        )
+        selected_additions = {position.ticker for position in target_positions} - {
+            holding.ticker for holding in snapshot.holdings
+        }
+        if selected_additions:
+            if addition_quotes is None:
+                raise PortfolioReviewAIError("Portfolio review selected target has no verified addition prices")
+            verified_addition_quotes = addition_quotes.model_copy(
+                update={
+                    "securities": [quote for quote in addition_quotes.securities if quote.ticker in selected_additions]
+                }
+            )
         budget, calculated_actions = _resolve_action_budget(
             verified_portfolio=verified_portfolio,
             snapshot=snapshot,
@@ -611,23 +784,6 @@ async def ai_review_portfolio(
             budget=budget,
             strategy=strategy,
         )
-
-    final_cache_key = _final_cache_key(
-        snapshot=snapshot,
-        investor_theme=normalized_theme,
-        strategy=strategy,
-        rebalance_requested=rebalance_plan,
-        plan=plan,
-        research=research,
-        assessment=assessment,
-        target_draft=target_draft,
-        budget=budget,
-        verified_addition_quotes=verified_addition_quotes,
-        calculated_actions=calculated_actions,
-    )
-    cached_review = await cache.get(final_cache_key)
-    if cached_review is not None:
-        return _cached_review(cached_review)
 
     action_plan_draft = (
         await _create_action_plan(
@@ -660,7 +816,7 @@ async def ai_review_portfolio(
         action_plan_draft=action_plan_draft,
     )
     await cache.set(
-        final_cache_key,
+        analysis_cache_key,
         review.model_dump(mode="json"),
         ttl=_FINAL_CACHE_TTL,
     )
@@ -702,8 +858,9 @@ async def _plan_portfolio(
     investor_theme: str,
     strategy: models_review.PortfolioReviewStrategy,
     budget: models_portfolio.PortfolioBudget,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence | None = None,
 ) -> _PortfolioReviewPlan:
-    prompt = ai_prompt_utils.render_prompt(
+    prompt = _render_review_prompt(
         _PLAN_PROMPT,
         {
             "MARKET_DATE": date.today().isoformat(),
@@ -713,6 +870,7 @@ async def _plan_portfolio(
                 investor_theme=investor_theme,
                 strategy=strategy,
                 budget=budget,
+                financial_data=financial_data,
             ),
         },
     )
@@ -757,57 +915,53 @@ async def _research_portfolio(
     investor_theme: str,
     strategy: models_review.PortfolioReviewStrategy,
     plan: _PortfolioReviewPlan,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
 ) -> _PortfolioResearch:
-    prompt = ai_prompt_utils.render_prompt(
-        _RESEARCH_PROMPT,
-        {
-            "MARKET_DATE": date.today().isoformat(),
-            "REVIEW_INPUT_JSON": _review_input_json(
-                portfolio_id=portfolio_id,
-                snapshot=snapshot,
-                investor_theme=investor_theme,
-                strategy=strategy,
-                budget=plan.budget,
-            ),
-            "PLAN_JSON": plan.model_dump_json(),
-        },
-    )
-    cache_key = _stage_cache_key(
-        _RESEARCH_CACHE_NAMESPACE,
-        prompt,
-        _PortfolioResearchResponse,
-        _RESEARCH_TASK,
-    )
-    cached_research = await cache.get(cache_key)
-    if cached_research is not None:
-        return _cached_research(cached_research)
+    """Research every issuer, country, material exposure and planned candidate query.
 
-    response = await _execute_stage(
-        _RESEARCH_TASK,
-        prompt,
-        country=snapshot.country,
-        response_model=_PortfolioResearchResponse,
-        schema_name=_RESEARCH_SCHEMA_NAME,
-        stage_name="research",
-    )
-    try:
-        research_response = _PortfolioResearchResponse.model_validate_json(response.completion)
-        if research_response.portfolio_id != portfolio_id:
-            raise ValueError("research returned a different portfolio ID")
-        repaired_research = _repair_research_references(research_response)
-        repaired_research = _verify_research_additions(repaired_research, snapshot)
-        _validate_research_coverage(repaired_research, snapshot)
-        research = _finalize_research_references(
-            repaired_research,
-            response.citation_urls,
-            accessed_at=datetime.now(UTC),
+    Returns:
+        Merged, canonical research from at most four concurrent slices. Each
+        slice has at most 300 seconds and all share twenty minutes. Failed
+        slices are retained as explicit gaps, never blindly retried.
+        Deep review requires substantive issuer and country coverage.
+    """
+    scopes = _review_research_scopes(snapshot, plan, financial_data)
+    deadline = asyncio.get_running_loop().time() + _RESEARCH_TIMEOUT_SECONDS
+    packs = []
+    gaps = []
+    for offset in range(0, len(scopes), _RESEARCH_CONCURRENCY):
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            gaps.append("The shared research window ended before all deep-review questions could be researched.")
+            break
+        batch = scopes[offset : offset + _RESEARCH_CONCURRENCY]
+        results = await _gather_review_tasks(
+            *(
+                _research_review_scope(
+                    portfolio_id,
+                    snapshot,
+                    investor_theme,
+                    strategy,
+                    plan,
+                    financial_data,
+                    scope,
+                    timeout_seconds=min(_SLICE_TIMEOUT_SECONDS, remaining),
+                )
+                for scope in batch
+            )
         )
+        for scope, result in zip(batch, results, strict=True):
+            if result is None:
+                gaps.append(f"Unavailable research question: {scope.question}")
+            else:
+                packs.append(result)
+    try:
+        research = _merge_review_research(portfolio_id, snapshot, packs, gaps)
+        _validate_review_coverage(research, snapshot, financial_data)
+        return research
     except (TypeError, ValueError, ValidationError) as exc:
         ai_helper.log_structured_validation_failure("Portfolio Review", "Research", exc)
-        raise PortfolioReviewAIError("Portfolio review research returned invalid structured data") from exc
-
-    await cache.set(cache_key, research.model_dump(mode="json"), ttl=_ANALYSIS_CACHE_TTL)
-    return research
+        raise PortfolioReviewAIError("Portfolio review research did not establish complete supported coverage") from exc
 
 
 async def _assess_portfolio(
@@ -818,8 +972,10 @@ async def _assess_portfolio(
     strategy: models_review.PortfolioReviewStrategy,
     plan: _PortfolioReviewPlan,
     research: _PortfolioResearch,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence | None = None,
+    task_id: str = _ASSESS_TASK,
 ) -> _PortfolioAssessmentDraft:
-    prompt = ai_prompt_utils.render_prompt(
+    prompt = _render_review_prompt(
         _ASSESS_PROMPT,
         {
             "REVIEW_INPUT_JSON": _review_input_json(
@@ -828,6 +984,7 @@ async def _assess_portfolio(
                 investor_theme=investor_theme,
                 strategy=strategy,
                 budget=plan.budget,
+                financial_data=financial_data,
             ),
             "PLAN_JSON": plan.model_dump_json(),
             "RESEARCH_JSON": research.model_dump_json(),
@@ -837,7 +994,7 @@ async def _assess_portfolio(
         _ASSESS_CACHE_NAMESPACE,
         prompt,
         _PortfolioAssessmentDraft,
-        _ASSESS_TASK,
+        task_id,
     )
     cached_assessment = await cache.get(cache_key)
     if cached_assessment is not None:
@@ -849,12 +1006,12 @@ async def _assess_portfolio(
         return assessment
 
     response = await _execute_stage(
-        _ASSESS_TASK,
+        task_id,
         prompt,
         country=snapshot.country,
         response_model=_PortfolioAssessmentDraft,
         schema_name=_ASSESS_SCHEMA_NAME,
-        stage_name="assessment",
+        stage_name="independent assessment" if task_id == _INDEPENDENT_TASK else "assessment",
     )
     try:
         assessment = _PortfolioAssessmentDraft.model_validate_json(response.completion)
@@ -870,7 +1027,7 @@ async def _assess_portfolio(
     return assessment
 
 
-async def _design_target(
+async def _design_review_targets(
     *,
     portfolio_id: str,
     snapshot: models_review.PortfolioReviewSnapshot,
@@ -879,8 +1036,17 @@ async def _design_target(
     plan: _PortfolioReviewPlan,
     research: _PortfolioResearch,
     assessment: _PortfolioAssessmentDraft,
-) -> _PortfolioTargetDraft:
-    prompt = ai_prompt_utils.render_prompt(
+    independent: _PortfolioAssessmentDraft,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> _TargetDesign:
+    """Reconcile independent judgments and propose up to three supported targets.
+
+    Returns:
+        A policy-valid assessment and distinct target proposals. Both opinions'
+        uncertainty survives adjudication; unsupported references, dispositions
+        and additions are rejected rather than completed with invented evidence.
+    """
+    prompt = _render_review_prompt(
         _TARGET_PROMPT,
         {
             "REVIEW_INPUT_JSON": _review_input_json(
@@ -889,46 +1055,420 @@ async def _design_target(
                 investor_theme=investor_theme,
                 strategy=strategy,
                 budget=plan.budget,
+                financial_data=financial_data,
             ),
             "PLAN_JSON": plan.model_dump_json(),
             "RESEARCH_JSON": research.model_dump_json(),
-            "ASSESSMENT_JSON": assessment.model_dump_json(),
+            "ASSESSMENT_JSON": json.dumps(
+                {
+                    "initial": assessment.model_dump(mode="json"),
+                    "independent": independent.model_dump(mode="json"),
+                },
+                sort_keys=True,
+            ),
         },
     )
-    cache_key = _stage_cache_key(
-        _TARGET_CACHE_NAMESPACE,
-        prompt,
-        _PortfolioTargetDraft,
-        _TARGET_TASK,
-    )
-    cached_target = await cache.get(cache_key)
-    if cached_target is not None:
-        target = _cached_target(cached_target)
-        try:
-            _validate_target(target, snapshot, research, assessment)
-        except ValueError as exc:
-            raise RuntimeError("Portfolio review target cache contains an invalid value") from exc
-        return target
-
-    response = await _execute_stage(
+    design, _, _ = await _run_review_task(
         _TARGET_TASK,
         prompt,
-        country=snapshot.country,
-        response_model=_PortfolioTargetDraft,
-        schema_name=_TARGET_SCHEMA_NAME,
-        stage_name="target design",
+        snapshot,
+        _TargetDesign,
+        portfolio_id=portfolio_id,
     )
     try:
-        target = _PortfolioTargetDraft.model_validate_json(response.completion)
-        if target.portfolio_id != portfolio_id:
-            raise ValueError("target design returned a different portfolio ID")
-        target = _repair_target_references(target, snapshot, research)
-        _validate_target(target, snapshot, research, assessment)
+        if design.assessment.portfolio_id != portfolio_id:
+            raise ValueError("target design changed the assessment identity")
+        final_assessment = _repair_assessment_references(design.assessment, research)
+        _validate_assessment(final_assessment, snapshot, research, strategy=strategy)
+        final_assessment = _gate_review_assessment(
+            final_assessment,
+            assessment,
+            independent,
+            research=research,
+            financial_data=financial_data,
+        )
+        alternatives = []
+        for alternative in design.alternatives:
+            if alternative.target.portfolio_id != portfolio_id:
+                raise ValueError("target alternative changed the portfolio identity")
+            target = _repair_target_references(alternative.target, snapshot, research)
+            _validate_target(target, snapshot, research, final_assessment)
+            alternatives.append(alternative.model_copy(update={"target": target}))
     except (ValueError, ValidationError) as exc:
         ai_helper.log_structured_validation_failure("Portfolio Review", "Target design", exc)
         raise PortfolioReviewAIError("Portfolio review target design returned invalid structured data") from exc
+    return design.model_copy(update={"assessment": final_assessment, "alternatives": alternatives})
 
-    await cache.set(cache_key, target.model_dump(mode="json"), ttl=_ANALYSIS_CACHE_TTL)
+
+def _gate_review_assessment(
+    assessment: _PortfolioAssessmentDraft,
+    initial: _PortfolioAssessmentDraft,
+    independent: _PortfolioAssessmentDraft,
+    *,
+    research: _PortfolioResearch,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> _PortfolioAssessmentDraft:
+    """Retain both opinions' uncertainty and cap confidence for unverified support."""
+    data = assessment.model_dump()
+    quality_order = ["High", "Medium", "Low", "Insufficient"]
+    quality = max(
+        (assessment.overall_data_quality, initial.overall_data_quality, independent.overall_data_quality),
+        key=quality_order.index,
+    )
+    gaps = [*initial.data_gaps, *independent.data_gaps, *assessment.data_gaps]
+    sources = {source.id: source for source in research.references}
+    initial_reviews = {review.ticker: review for review in initial.holding_reviews}
+    independent_reviews = {review.ticker: review for review in independent.holding_reviews}
+    for entry in [*data["strengths"], *data["risks"], *data["holding_reviews"]]:
+        if any(not sources[source_id].is_verified for source_id in entry["reference_ids"]):
+            entry["confidence"] = min(70, entry["confidence"])
+            if quality == "High":
+                quality = "Medium"
+    for review in data["holding_reviews"]:
+        first = initial_reviews[review["ticker"]]
+        second = independent_reviews[review["ticker"]]
+        review["confidence"] = min(review["confidence"], first.confidence, second.confidence)
+        review["data_gaps"] = list(
+            dict.fromkeys(
+                [
+                    *first.data_gaps,
+                    *second.data_gaps,
+                    *review["data_gaps"],
+                ]
+            )
+        )[:10]
+        if review["data_gaps"] and quality == "High":
+            quality = "Medium"
+        if (first.recommendation, first.exit_reason) != (second.recommendation, second.exit_reason):
+            gap = (
+                f"Independent holding judgments differed for {review['ticker']}; the final disposition is adjudicated."
+            )
+            gaps.append(gap)
+            review["data_gaps"] = [gap, *review["data_gaps"][:9]]
+            review["confidence"] = min(70, review["confidence"])
+            if quality == "High":
+                quality = "Medium"
+    missing_financial_evidence = (
+        financial_data.annualized_volatility is None
+        or financial_data.maximum_drawdown is None
+        or financial_data.distribution_coverage < 1 - _EXACT_ALLOCATION_TOLERANCE
+        or sum(financial_data.asset_class_exposures.values()) < 1 - _EXACT_ALLOCATION_TOLERANCE
+        or sum(financial_data.known_underlying_exposures.values()) < 1 - _EXACT_ALLOCATION_TOLERANCE
+        or any(holding.data_gaps for holding in financial_data.holdings)
+    )
+    if (research.data_gaps or gaps or missing_financial_evidence) and quality == "High":
+        quality = "Medium"
+    data["overall_data_quality"] = quality
+    data["data_gaps"] = list(dict.fromkeys([*gaps, *financial_data.data_gaps]))[:20]
+    return _PortfolioAssessmentDraft.model_validate(data)
+
+
+def _target_alternatives(
+    design: _TargetDesign,
+    snapshot: models_review.PortfolioReviewSnapshot,
+) -> list[_TargetOption]:
+    """Identify unique proposals and add a no-addition, policy-valid retention baseline.
+
+    Returns:
+        Up to four options with application-owned IDs. The baseline excludes
+        validated EXIT holdings and keeps remaining relative weights; identical
+        allocation proposals are not compared twice.
+    """
+    proposals = list(design.alternatives)
+    reviews = {review.ticker: review for review in design.assessment.holding_reviews}
+    retained = [holding for holding in snapshot.holdings if reviews[holding.ticker].recommendation != "EXIT"]
+    retained_weight = sum(holding.current_allocation for holding in retained)
+    if retained:
+        proposals.append(
+            _TargetAlternative(
+                name="Retain eligible holdings without new securities",
+                target=_PortfolioTargetDraft(
+                    portfolio_id=design.portfolio_id,
+                    summary="Policy-valid baseline retaining the relative weights of non-EXIT holdings.",
+                    positions=[
+                        _PortfolioTargetPositionDraft(
+                            ticker=holding.ticker,
+                            allocation=holding.current_allocation / retained_weight,
+                            role_category=reviews[holding.ticker].role_category,
+                            role_description=reviews[holding.ticker].role_description,
+                            rationale="Retain the supported holding and its relative weight as a comparison baseline.",
+                            reference_ids=reviews[holding.ticker].reference_ids,
+                        )
+                        for holding in retained
+                    ],
+                    data_gaps=["The retention baseline is a comparator, not proof that current weights are optimal."],
+                ),
+            )
+        )
+    options = []
+    seen = set()
+    for proposal in proposals:
+        total = sum(position.allocation for position in proposal.target.positions)
+        identity = tuple(
+            sorted((position.ticker, round(position.allocation / total, 9)) for position in proposal.target.positions)
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        options.append(
+            _TargetOption(
+                option_id=f"review-option-{len(options) + 1}",
+                name=proposal.name,
+                target=proposal.target,
+            )
+        )
+    return options
+
+
+def _target_snapshot(
+    snapshot: models_review.PortfolioReviewSnapshot,
+    target_positions: list[models_review.PortfolioReviewTargetPosition],
+    addition_quotes: portfolio_verification.VerifiedSecurityQuotes | None,
+) -> _TargetPortfolioSnapshot:
+    """Value a fully invested hypothetical target at verified prices, without trading."""
+    current = {holding.ticker: holding for holding in snapshot.holdings}
+    quotes = {quote.ticker: quote for quote in (addition_quotes.securities if addition_quotes else [])}
+    holdings = []
+    for position in target_positions:
+        security = current.get(position.ticker) or quotes.get(position.ticker)
+        if security is None:
+            raise ValueError("Hypothetical targets require verified security prices")
+        market_value = position.target_allocation * snapshot.total_market_value
+        holdings.append(
+            models_portfolio.PortfolioVerifiedHolding(
+                ticker=position.ticker,
+                company_name=security.company_name,
+                exchange=security.exchange,
+                currency=security.currency,
+                num_shares=market_value / security.market_price,
+                avg_price=security.market_price,
+                market_price=security.market_price,
+                price_source=security.price_source if position.ticker in current else "MarketData",
+                market_value=market_value,
+                current_allocation=position.target_allocation,
+                target_allocation=position.target_allocation,
+                allocation_drift=0,
+                unrealized_profit_loss=None,
+                tags=None,
+            )
+        )
+    return _TargetPortfolioSnapshot.model_validate(
+        {
+            **snapshot.model_dump(),
+            "holdings": [holding.model_dump() for holding in holdings],
+            "data_gaps": snapshot.data_gaps,
+        }
+    )
+
+
+def _funded_target_preview(
+    snapshot: models_review.PortfolioReviewSnapshot,
+    target_positions: list[models_review.PortfolioReviewTargetPosition],
+    calculated: _CalculatedActions,
+) -> dict:
+    """Compare the funded whole-share step with the aspirational target, including idle cash."""
+    values = {holding.ticker: holding.market_value for holding in snapshot.holdings}
+    for candidate in calculated.candidates:
+        if candidate.quantity is None:
+            continue
+        amount = candidate.quantity * candidate.market_price
+        sign = -1 if candidate.action in {"EXIT", "TRIM"} else 1
+        values[candidate.ticker] = max(0, values.get(candidate.ticker, 0) + sign * amount)
+    cash = calculated.cash_ledger.unallocated_cash
+    total = sum(values.values()) + cash
+    allocations = {ticker: value / total for ticker, value in values.items() if value > 0}
+    cash_fraction = cash / total
+    targets = {position.ticker: position.target_allocation for position in target_positions}
+    distance = 0.5 * (
+        sum(abs(allocations.get(ticker, 0) - targets.get(ticker, 0)) for ticker in set(allocations) | set(targets))
+        + cash_fraction
+    )
+    return {
+        "allocations": allocations,
+        "unallocated_cash_fraction": cash_fraction,
+        "one_way_distance_to_target": distance,
+        "allocation_hhi_including_cash": sum(weight**2 for weight in allocations.values()) + cash_fraction**2,
+        "budget": calculated.budget.model_dump(mode="json"),
+        "cash_ledger": calculated.cash_ledger.model_dump(mode="json"),
+        "actions": [
+            action.model_dump(mode="json", exclude={"priority_group", "priority_score"})
+            for action in calculated.candidates
+        ],
+    }
+
+
+async def _compare_review_targets(
+    snapshot: models_review.PortfolioReviewSnapshot,
+    research: _PortfolioResearch,
+    assessment: _PortfolioAssessmentDraft,
+    alternatives: list[_TargetOption],
+    budget: models_portfolio.PortfolioBudget,
+    strategy: models_review.PortfolioReviewStrategy,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> tuple[list[dict], portfolio_verification.VerifiedSecurityQuotes | None]:
+    """Compare target risk, concentration and the next feasible funded whole-share step.
+
+    Returns:
+        Application-calculated comparisons and verified prices for the union
+        of additions. Historical figures and illustrative stresses are not
+        forecasts. Current histories are reused, new-security histories are
+        collected once, and all historical risk comparisons use the same common
+        trading dates across current holdings and every option. Fewer than sixty
+        common returns leaves comparative historical risk unavailable, never zero.
+    """
+    targets = [
+        _build_target_positions(snapshot=snapshot, research=research, assessment=assessment, target_draft=option.target)
+        for option in alternatives
+    ]
+    all_positions = {position.ticker: position for positions in targets for position in positions}
+    addition_quotes = await _verify_addition_quotes(snapshot=snapshot, target_positions=list(all_positions.values()))
+    evidence_pool = financial_data.model_copy(deep=True)
+    hypothetical_targets = []
+    for positions in targets:
+        hypothetical = _target_snapshot(snapshot, positions, addition_quotes)
+        hypothetical_targets.append(hypothetical)
+        target_evidence = await portfolio_spotlight_data.evaluate_target(hypothetical, evidence_pool)
+        records = {holding.ticker: holding for holding in evidence_pool.holdings}
+        records.update((holding.ticker, holding) for holding in target_evidence.holdings)
+        evidence_pool = evidence_pool.model_copy(
+            update={
+                "holdings": list(records.values()),
+                "daily_returns_by_ticker": {
+                    **evidence_pool.daily_returns_by_ticker,
+                    **target_evidence.daily_returns_by_ticker,
+                },
+            }
+        )
+    comparison_tickers = {holding.ticker for holding in snapshot.holdings} | set(all_positions)
+    common_dates = set.intersection(
+        *(set(evidence_pool.daily_returns_by_ticker.get(ticker, {})) for ticker in comparison_tickers)
+    )
+    aligned_records = {
+        holding.ticker: holding.model_copy(
+            update={
+                "daily_returns": {
+                    day: value
+                    for day, value in evidence_pool.daily_returns_by_ticker.get(holding.ticker, {}).items()
+                    if day in common_dates
+                },
+            }
+        )
+        for holding in evidence_pool.holdings
+    }
+    current_metrics = await asyncio.to_thread(
+        portfolio_spotlight_data._portfolio_evidence,
+        snapshot,
+        [aligned_records[holding.ticker] for holding in snapshot.holdings],
+    )
+    verified_portfolio = portfolio_verification.VerifiedPortfolio.model_validate(snapshot.model_dump())
+    comparisons = []
+    for option, positions, hypothetical in zip(alternatives, targets, hypothetical_targets, strict=True):
+        target_evidence = await asyncio.to_thread(
+            portfolio_spotlight_data._portfolio_evidence,
+            hypothetical,
+            [aligned_records[holding.ticker] for holding in hypothetical.holdings],
+        )
+        reviews = _build_holding_reviews(
+            snapshot=snapshot,
+            assessment=assessment,
+            target_positions=positions,
+            strategy=strategy,
+        )
+        _, calculated = _resolve_action_budget(
+            verified_portfolio=verified_portfolio,
+            snapshot=snapshot,
+            target_positions=positions,
+            holding_reviews=reviews,
+            verified_addition_quotes=addition_quotes,
+            budget=budget,
+            strategy=strategy,
+        )
+        turnover = _calculate_target_turnover(snapshot, positions)
+        reasons = _major_rebalance_reasons(
+            snapshot=snapshot,
+            assessment=assessment,
+            target_positions=positions,
+            target_turnover=turnover,
+        )
+        comparisons.append(
+            {
+                "option_id": option.option_id,
+                "target_turnover": turnover,
+                "major_rebalance_reasons": reasons,
+                "current_metrics": current_metrics.model_dump(mode="json", exclude={"holdings", "facts"}),
+                "aspirational_target_metrics": target_evidence.model_dump(mode="json", exclude={"holdings", "facts"}),
+                "historical_comparison_window": {
+                    "start": min(common_dates) if common_dates else None,
+                    "end": max(common_dates) if common_dates else None,
+                    "observations": len(common_dates),
+                    "scope": "Common trading dates across current holdings and all target alternatives.",
+                },
+                "next_funded_step": _funded_target_preview(snapshot, positions, calculated),
+                "limitations": [
+                    "Target statistics assume constant target weights at current verified prices, not realized returns.",
+                    "The funded step is a preview; execution costs, taxes, slippage and later contributions are excluded.",
+                    "LongTerm retained overweight positions are not sold, so immediate and aspirational weights can differ.",
+                ],
+            }
+        )
+    return comparisons, addition_quotes
+
+
+async def _select_review_target(
+    portfolio_id: str,
+    snapshot: models_review.PortfolioReviewSnapshot,
+    investor_theme: str,
+    strategy: models_review.PortfolioReviewStrategy,
+    research: _PortfolioResearch,
+    assessment: _PortfolioAssessmentDraft,
+    alternatives: list[_TargetOption],
+    comparisons: list[dict],
+) -> _PortfolioTargetDraft:
+    """Independently critique feasible alternatives, then select an existing target only."""
+    context = {
+        "REVIEW_INPUT_JSON": json.dumps(
+            {
+                "portfolio_id": portfolio_id,
+                "snapshot": snapshot.model_dump(mode="json"),
+                "investor_theme": investor_theme,
+                "strategy": strategy,
+            },
+            sort_keys=True,
+        ),
+        "ASSESSMENT_JSON": assessment.model_dump_json(),
+        "RESEARCH_JSON": research.model_dump_json(),
+        "OPTIONS_JSON": json.dumps([option.model_dump(mode="json") for option in alternatives], sort_keys=True),
+        "COMPARISONS_JSON": json.dumps(comparisons, sort_keys=True),
+    }
+    critique, _, _ = await _run_review_task(
+        _CRITIQUE_TASK,
+        _render_review_prompt(_CRITIQUE_PROMPT, context),
+        snapshot,
+        _TargetCritique,
+        portfolio_id=portfolio_id,
+    )
+    options = {option.option_id: option for option in alternatives}
+    if critique.preferred_option_id not in options:
+        raise PortfolioReviewAIError("Portfolio review critique selected an unknown target option")
+    decision, _, _ = await _run_review_task(
+        _DECIDE_TASK,
+        _render_review_prompt(
+            _DECIDE_PROMPT,
+            {
+                **context,
+                "CRITIQUE_JSON": critique.model_dump_json(),
+            },
+        ),
+        snapshot,
+        _TargetDecision,
+        portfolio_id=portfolio_id,
+    )
+    if decision.selected_option_id not in options:
+        raise PortfolioReviewAIError("Portfolio review decision selected an unknown target option")
+    target = options[decision.selected_option_id].target.model_copy(deep=True)
+    target.summary = decision.summary
+    target.data_gaps = list(dict.fromkeys([*critique.concerns, *decision.data_gaps, *target.data_gaps]))[:20]
+    _validate_target(target, snapshot, research, assessment)
     return target
 
 
@@ -948,7 +1488,7 @@ async def _create_action_plan(
         )
         for candidate in calculated_actions.candidates
     ]
-    prompt = ai_prompt_utils.render_prompt(
+    prompt = _render_review_prompt(
         _ACTION_PLAN_PROMPT,
         {
             "REVIEW_INPUT_JSON": json.dumps(
@@ -1008,6 +1548,19 @@ async def _create_action_plan(
     return draft
 
 
+def _render_review_prompt(file_name: str, replacements: dict[str, str]) -> str:
+    """Render data only after static trusted instructions.
+
+    Raises:
+        PromptLoadError: If a template lacks the trust separator or interpolates
+            input data into trusted instructions.
+    """
+    instructions, separator, _ = ai_prompt_utils.load_prompt(file_name).partition(_PROMPT_DATA_SEPARATOR)
+    if not separator or "{{" in instructions or not instructions.strip():
+        raise ai_prompt_utils.PromptLoadError("Portfolio review prompts require static instructions and separate data")
+    return ai_prompt_utils.render_prompt(file_name, replacements)
+
+
 async def _execute_stage(
     task_id: str,
     prompt: str,
@@ -1017,10 +1570,14 @@ async def _execute_stage(
     schema_name: str,
     stage_name: str,
 ) -> ai_helper.LLMResponse:
+    system_prompt, separator, data_prompt = prompt.partition(_PROMPT_DATA_SEPARATOR)
+    if not separator or "{{" in system_prompt or not system_prompt.strip() or not data_prompt.strip():
+        raise ai_prompt_utils.PromptLoadError("Portfolio review prompts require static instructions and separate data")
     try:
         response = await ai_helper.ai_exec_task(
             task_id,
-            prompt,
+            data_prompt.strip(),
+            system_prompt=system_prompt.strip(),
             country=country,
             response_json_schema=response_model.model_json_schema(),
             schema_name=schema_name,
@@ -1038,9 +1595,524 @@ async def _execute_stage(
     return response
 
 
+async def _gather_review_tasks(*coroutines: collections.abc.Coroutine) -> list[object]:
+    """Run independent review work concurrently, cancelling siblings on failure."""
+    tasks = [asyncio.create_task(coroutine) for coroutine in coroutines]
+    try:
+        return list(await asyncio.gather(*tasks))
+    except BaseException:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+
+
+async def _run_review_task(
+    task_id: str,
+    prompt: str,
+    snapshot: models_review.PortfolioReviewSnapshot,
+    response_model: type[models_ai.StrictAIModel],
+    *,
+    portfolio_id: str,
+) -> tuple[models_ai.StrictAIModel, list[str], datetime]:
+    """Return schema-validated stage data and provider attribution with hourly caching.
+
+    Both trusted instructions and data, model settings and response schema
+    participate in the cache identity. Returned portfolio identities must match.
+    """
+    key = _stage_cache_key(f"portfolio-review:{task_id}", prompt, response_model, task_id)
+    cached = await cache.get(key)
+    if cached is not None:
+        try:
+            result = response_model.model_validate(cached["result"])
+            citations = cached["citation_urls"]
+            accessed_at = datetime.fromisoformat(cached["accessed_at"])
+            if not isinstance(citations, list) or not all(isinstance(url, str) for url in citations):
+                raise ValueError("invalid cached citation URLs")
+            if accessed_at.tzinfo is None or getattr(result, "portfolio_id", portfolio_id) != portfolio_id:
+                raise ValueError("invalid cached identity or retrieval time")
+            return result, citations, accessed_at
+        except (KeyError, TypeError, ValueError, ValidationError) as exc:
+            raise RuntimeError(f"Portfolio review {task_id} cache contains an invalid value") from exc
+    response = await _execute_stage(
+        task_id,
+        prompt,
+        country=snapshot.country,
+        response_model=response_model,
+        schema_name=task_id.lower(),
+        stage_name=task_id.lower(),
+    )
+    try:
+        result = response_model.model_validate_json(response.completion)
+        if getattr(result, "portfolio_id", portfolio_id) != portfolio_id:
+            raise ValueError("stage changed the portfolio identity")
+    except (ValueError, ValidationError) as exc:
+        ai_helper.log_structured_validation_failure("Portfolio Review", task_id, exc)
+        raise PortfolioReviewAIError(f"Portfolio review {task_id} returned invalid structured data") from exc
+    accessed_at = datetime.now(UTC)
+    await cache.set(
+        key,
+        {
+            "result": result.model_dump(mode="json"),
+            "citation_urls": response.citation_urls,
+            "accessed_at": accessed_at.isoformat(),
+        },
+        ttl=_ANALYSIS_CACHE_TTL,
+    )
+    return result, response.citation_urls, accessed_at
+
+
+def _review_research_scopes(
+    snapshot: models_review.PortfolioReviewSnapshot,
+    plan: _PortfolioReviewPlan,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> list[_ReviewResearchScope]:
+    """Assign substantive issuer, country, exposure and candidate investigations.
+
+    Every current issuer is covered. Known sectors and grouped industries at
+    ten-percent portfolio exposure receive dedicated research; missing exposure
+    is never inferred from ticker names, trading currency or fund domicile.
+    """
+    tickers = [holding.ticker for holding in snapshot.holdings]
+    scopes = [
+        _ReviewResearchScope(
+            category="Issuer",
+            affected_tickers=[ticker],
+            question=f"Establish current business/fund thesis, financial and income sustainability, valuation, "
+            f"liquidity, material risks and catalysts for {ticker}, using dated primary evidence. "
+            f"Address these portfolio-specific questions: {json.dumps(plan.holding_questions)}",
+        )
+        for ticker in tickers
+    ]
+    scopes.append(
+        _ReviewResearchScope(
+            category="Macro",
+            affected_tickers=tickers,
+            country_scope=snapshot.country,
+            question=f"Establish dated official growth, inflation and policy conditions for {snapshot.country}; "
+            "explain actual portfolio transmission and relevant foreign exposures, without forecasts.",
+        )
+    )
+    scopes.extend(_material_review_scopes(snapshot, financial_data))
+    scopes.append(
+        _ReviewResearchScope(
+            category="Portfolio",
+            affected_tickers=tickers,
+            question="Research material portfolio-level questions not already established by application financial "
+            f"facts. Strengths: {json.dumps(plan.strength_questions)}; risks: {json.dumps(plan.risk_questions)}; "
+            f"target tradeoffs: {json.dumps(plan.target_design_questions)}. Never invent correlations or returns.",
+        )
+    )
+    scopes.extend(
+        _ReviewResearchScope(
+            category="Portfolio",
+            affected_tickers=tickers,
+            candidate_search=True,
+            question=f"Research at most one suitable non-held candidate for this question: {question}. "
+            "Establish identity, current facts, material risks and diversification tradeoffs with dated sources.",
+        )
+        for question in plan.candidate_addition_queries
+    )
+    return scopes
+
+
+def _material_review_scopes(
+    snapshot: models_review.PortfolioReviewSnapshot,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> list[_ReviewResearchScope]:
+    """Identify known sector and industry exposures at or above ten percent."""
+    weights = {holding.ticker: holding.current_allocation for holding in snapshot.holdings}
+    scopes = []
+    for sector, weight in financial_data.sector_exposures.items():
+        if weight < 0.1 - 1e-6:
+            continue
+        normalized = sector.casefold().replace("_", " ").strip()
+        exposed = [
+            holding.ticker
+            for holding in financial_data.holdings
+            if any(
+                name.casefold().replace("_", " ").strip() == normalized and value > 0
+                for name, value in holding.sector_weights.items()
+            )
+        ]
+        scopes.append(
+            _ReviewResearchScope(
+                category="Sector",
+                affected_tickers=exposed,
+                sector=normalized,
+                question=f"Establish current financial, valuation and regulatory drivers of the known {sector} "
+                "exposure; distinguish actual holding transmission from generic sector commentary.",
+            )
+        )
+    industries: dict[str, list[str]] = {}
+    for holding in financial_data.holdings:
+        if holding.industry:
+            industries.setdefault(holding.industry.casefold().replace("_", " ").strip(), []).append(holding.ticker)
+    for industry, exposed in industries.items():
+        if sum(weights[ticker] for ticker in exposed) >= 0.1 - 1e-6:
+            scopes.append(
+                _ReviewResearchScope(
+                    category="Industry",
+                    affected_tickers=exposed,
+                    industry=industry,
+                    question=f"Establish dated demand, competition, pricing and regulatory drivers of {industry}.",
+                )
+            )
+    return scopes
+
+
+async def _research_review_scope(
+    portfolio_id: str,
+    snapshot: models_review.PortfolioReviewSnapshot,
+    investor_theme: str,
+    strategy: models_review.PortfolioReviewStrategy,
+    plan: _PortfolioReviewPlan,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+    scope: _ReviewResearchScope,
+    *,
+    timeout_seconds: float,
+) -> tuple[_ReviewResearchSlice, list[str], datetime] | None:
+    """Research one scope; preserve only valid in-scope evidence, never filtered fragments."""
+    tickers = set(scope.affected_tickers)
+    scoped_snapshot = snapshot.model_copy(
+        update={"holdings": [holding for holding in snapshot.holdings if holding.ticker in tickers]}
+    )
+    prompt = _render_review_prompt(
+        _RESEARCH_PROMPT,
+        {
+            "MARKET_DATE": snapshot.as_of.date().isoformat(),
+            "REVIEW_INPUT_JSON": _review_input_json(
+                portfolio_id=portfolio_id,
+                snapshot=scoped_snapshot,
+                investor_theme=investor_theme,
+                strategy=strategy,
+                budget=plan.budget,
+            ),
+            "PLAN_JSON": json.dumps(
+                {
+                    "scope": scope.model_dump(mode="json"),
+                    "financial_context": {
+                        "holdings": [
+                            holding.model_dump(mode="json")
+                            for holding in financial_data.holdings
+                            if holding.ticker in tickers
+                        ],
+                        "sector_exposures": financial_data.sector_exposures,
+                        "asset_class_exposures": financial_data.asset_class_exposures,
+                    },
+                }
+            ),
+        },
+    )
+    try:
+        result, citations, accessed_at = await asyncio.wait_for(
+            _run_review_task(_RESEARCH_TASK, prompt, snapshot, _ReviewResearchSlice, portfolio_id=portfolio_id),
+            timeout=timeout_seconds,
+        )
+        data = result.model_dump()
+        data["claims"] = [
+            claim
+            for claim in data["claims"]
+            if claim["category"] == scope.category
+            and set(claim["affected_tickers"]).issubset(tickers)
+            and (scope.country_scope is None or claim["country_scope"] == scope.country_scope)
+            and (scope.sector is None or (claim["sector"] or "").casefold().replace("_", " ").strip() == scope.sector)
+            and (
+                scope.industry is None
+                or (claim["industry"] or "").casefold().replace("_", " ").strip() == scope.industry
+            )
+        ]
+        if not scope.candidate_search:
+            data["additions"] = []
+        repaired = _repair_research_references(_ReviewResearchSlice.model_validate(data))
+        ai_reference_utils.validate_reference_registry(repaired.references, repaired)
+        return repaired, citations, accessed_at
+    except (TimeoutError, PortfolioReviewAIError, TypeError, ValueError, ValidationError) as exc:
+        logging.warning("[Portfolio Review] %s research unavailable (%s).", scope.category, type(exc).__name__)
+        return None
+
+
+def _merge_review_research(
+    portfolio_id: str,
+    snapshot: models_review.PortfolioReviewSnapshot,
+    packs: list[tuple[_ReviewResearchSlice, list[str], datetime]],
+    gaps: list[str],
+) -> _PortfolioResearch:
+    """Merge canonical source identities, reissue evidence IDs and preserve retrieval times.
+
+    Sources shared across slices are deduplicated. Claims are interleaved so a
+    single issuer cannot consume the whole budget. Unsupported/orphan links are
+    never guessed; omitted evidence remains an explicit gap.
+    """
+    sources = {}
+    id_map = {}
+    retrieval_times = {}
+    citations = []
+    for pack, urls, accessed_at in packs:
+        ai_reference_utils.validate_reference_registry(pack.references, pack)
+        citations.extend(urls)
+        gaps.extend(pack.data_gaps)
+        for reference in pack.references:
+            url = ai_reference_utils.normalize_url(str(reference.url))
+            sources.setdefault(url, reference)
+            id_map[reference.id] = sources[url].id
+            retrieval_times[url] = max(retrieval_times.get(url, accessed_at), accessed_at)
+    batches = []
+    additions = []
+    for pack, _, _ in packs:
+        remapped = ai_reference_utils.remap_reference_ids(pack, id_map)
+        batches.append(remapped["claims"])
+        additions.extend(remapped["additions"])
+    claims = []
+    used_ids: set[str] = set()
+    seen = set()
+    omitted = 0
+    ordered = [
+        batch[index]
+        for index in range(max((len(batch) for batch in batches), default=0))
+        for batch in batches
+        if index < len(batch)
+    ]
+    for claim in ordered:
+        identity = json.dumps({key: value for key, value in claim.items() if key != "id"}, sort_keys=True, default=str)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        if len(claims) == 300 or len(used_ids | set(claim["reference_ids"])) > 100:
+            omitted += 1
+            continue
+        claims.append(claim)
+        used_ids.update(claim["reference_ids"])
+    selected_additions = []
+    seen_additions = set()
+    for addition in additions:
+        if addition["ticker"] in seen_additions:
+            continue
+        seen_additions.add(addition["ticker"])
+        if len(selected_additions) == 5 or len(used_ids | set(addition["reference_ids"])) > 100:
+            omitted += 1
+            continue
+        selected_additions.append(addition)
+        used_ids.update(addition["reference_ids"])
+    if omitted:
+        gaps.insert(0, f"Omitted {omitted} research item(s) to preserve the bounded evidence registry.")
+    draft = _PortfolioResearchDraft(
+        portfolio_id=portfolio_id,
+        claims=claims,
+        additions=selected_additions,
+        data_gaps=list(dict.fromkeys(gaps))[:20],
+        references=[source for source in sources.values() if source.id in used_ids],
+    )
+    draft = _verify_research_additions(draft, snapshot)
+    research = _finalize_research_references(
+        draft, citations, accessed_at=max((accessed_at for _, _, accessed_at in packs), default=datetime.now(UTC))
+    )
+    research.references = [
+        reference.model_copy(
+            update={"accessed_at": retrieval_times[ai_reference_utils.normalize_url(str(reference.url))]}
+        )
+        for reference in research.references
+    ]
+    return research
+
+
+def _validate_review_coverage(
+    research: _PortfolioResearch,
+    snapshot: models_review.PortfolioReviewSnapshot,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> None:
+    """Require issuer, supplied-country and known material sector/industry support."""
+    _validate_research_coverage(research, snapshot)
+    if not any(claim.category == "Macro" and claim.country_scope == snapshot.country for claim in research.claims):
+        raise ValueError("dated supplied-country macro evidence is missing")
+    for scope in _material_review_scopes(snapshot, financial_data):
+        covered = {
+            ticker
+            for claim in research.claims
+            if claim.category == scope.category and claim.sector == scope.sector and claim.industry == scope.industry
+            for ticker in claim.affected_tickers
+        }
+        if set(scope.affected_tickers) - covered:
+            raise ValueError(f"material {scope.category.lower()} evidence is incomplete")
+
+
+async def _audit_review_research(
+    research: _PortfolioResearch,
+    snapshot: models_review.PortfolioReviewSnapshot,
+) -> _PortfolioResearch:
+    """Independently verify source content in bounded batches before any recommendations.
+
+    At most twelve evidence items and six sources enter a verification request.
+    Four calls run concurrently, each capped at 300 seconds and sharing fifteen
+    minutes. Supported decisions need reliable, current/contextual sources,
+    original summaries, locators and non-future reporting dates. Failed, duplicate,
+    unknown or unsupported checks never certify evidence. Attribution remains
+    non-fatal and application-owned.
+    """
+    items = [
+        {"evidence_id": item.id, **item.model_dump(mode="json", exclude={"id"})}
+        for item in [*research.claims, *research.additions]
+    ]
+    items.sort(key=lambda item: tuple(item["reference_ids"]))
+    batches = []
+    batch = []
+    source_ids: set[str] = set()
+    for item in items:
+        if batch and (len(batch) == 12 or len(source_ids | set(item["reference_ids"])) > 6):
+            batches.append(batch)
+            batch, source_ids = [], set()
+        batch.append(item)
+        source_ids.update(item["reference_ids"])
+    if batch:
+        batches.append(batch)
+    checks = []
+    citations = []
+    deadline = asyncio.get_running_loop().time() + _AUDIT_TIMEOUT_SECONDS
+    for offset in range(0, len(batches), _RESEARCH_CONCURRENCY):
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            break
+        results = await _gather_review_tasks(
+            *(
+                _verify_review_batch(research, snapshot, batch, min(_SLICE_TIMEOUT_SECONDS, remaining))
+                for batch in batches[offset : offset + _RESEARCH_CONCURRENCY]
+            )
+        )
+        for result in results:
+            if result is not None:
+                audit, urls = result
+                checks.extend(audit.checks)
+                citations.extend(urls)
+    return _apply_review_audit(research, checks, citations)
+
+
+async def _verify_review_batch(
+    research: _PortfolioResearch,
+    snapshot: models_review.PortfolioReviewSnapshot,
+    items: list[dict],
+    timeout_seconds: float,
+) -> tuple[_EvidenceAudit, list[str]] | None:
+    """Check only assigned evidence against its actual cited documents."""
+    used = ai_reference_utils.collect_reference_ids(items)
+    prompt = _render_review_prompt(
+        _VERIFY_PROMPT,
+        {
+            "RESEARCH_JSON": json.dumps(
+                {
+                    "portfolio_id": research.portfolio_id,
+                    "as_of": research.as_of.isoformat(),
+                    "evidence": items,
+                    "references": [
+                        source.model_dump(mode="json") for source in research.references if source.id in used
+                    ],
+                }
+            ),
+        },
+    )
+    try:
+        audit, citations, _ = await asyncio.wait_for(
+            _run_review_task(_VERIFY_TASK, prompt, snapshot, _EvidenceAudit, portfolio_id=research.portfolio_id),
+            timeout=timeout_seconds,
+        )
+        assigned_ids = {item["evidence_id"] for item in items}
+        if any(check.evidence_id not in assigned_ids for check in audit.checks):
+            raise PortfolioReviewAIError("Source verification returned evidence outside its assigned batch")
+        return audit, citations
+    except (TimeoutError, PortfolioReviewAIError) as exc:
+        logging.warning("[Portfolio Review] Source verification unavailable (%s).", type(exc).__name__)
+        return None
+
+
+def _apply_review_audit(
+    research: _PortfolioResearch,
+    checks: list[_ClaimSupportCheck],
+    citation_urls: list[str],
+) -> _PortfolioResearch:
+    """Prune unsupported evidence and sources, retaining strict registry integrity."""
+    by_id: dict[str, list[_ClaimSupportCheck]] = {}
+    evidence = [*research.claims, *research.additions]
+    known = {item.id for item in evidence}
+    orphan_count = 0
+    for check in checks:
+        if check.evidence_id not in known:
+            orphan_count += 1
+            continue
+        by_id.setdefault(check.evidence_id, []).append(check)
+    source_map = {reference.id: reference for reference in research.references}
+    retained = {}
+    for item in evidence:
+        candidates = by_id.get(item.id, [])
+        if len(candidates) != 1:
+            continue
+        check = candidates[0]
+        links = ai_reference_utils.filter_reference_ids(check.reference_ids, item.reference_ids)
+        reporting_date = item.data_as_of
+        if reporting_date is not None and reporting_date.tzinfo is None:
+            reporting_date = reporting_date.replace(tzinfo=UTC)
+        if (
+            check.status != "Supported"
+            or check.source_quality == "Unclear"
+            or check.freshness not in {"Current", "Contextual"}
+            or not (
+                check.supporting_summary
+                and check.supporting_summary.strip()
+                and check.source_locator
+                and check.source_locator.strip()
+            )
+            or not links.reference_ids
+            or links.removed_ids
+            or len(check.reference_ids) != len(set(check.reference_ids))
+            or reporting_date is None
+            or not 0 <= (research.as_of - reporting_date).days <= 400
+            or any(
+                source_map[source_id].published_at is not None and source_map[source_id].published_at > research.as_of
+                for source_id in links.reference_ids
+            )
+        ):
+            continue
+        retained[item.id] = item.model_copy(
+            update={
+                "reference_ids": links.reference_ids,
+                "supporting_summary": check.supporting_summary.strip(),
+                "source_locator": check.source_locator.strip(),
+            }
+        )
+    data = research.model_dump()
+    data["claims"] = [retained[claim.id].model_dump() for claim in research.claims if claim.id in retained]
+    data["additions"] = [
+        retained[addition.id].model_dump() for addition in research.additions if addition.id in retained
+    ]
+    used = ai_reference_utils.collect_reference_ids(data)
+    sources = [reference for reference in research.references if reference.id in used]
+    canonical = ai_reference_utils.canonicalize_reference_sources(
+        sources,
+        [*[str(source.url) for source in sources if source.is_verified], *citation_urls],
+        accessed_at=research.as_of,
+    )
+    data = ai_reference_utils.remap_reference_ids(data, canonical.id_map)
+    retrieval_times = {canonical.id_map[source.id]: source.accessed_at for source in sources}
+    data["references"] = [
+        {**source.model_dump(), "accessed_at": retrieval_times[source.id]} for source in canonical.references
+    ]
+    removed = len(evidence) - len(retained)
+    if removed or orphan_count:
+        data["data_gaps"] = [
+            f"Independent verification removed {removed} unsupported evidence item(s) and ignored "
+            f"{orphan_count} unknown check ID(s).",
+            *data["data_gaps"][:19],
+        ]
+    data["audited"] = True
+    try:
+        result = _PortfolioResearch.model_validate(data)
+        ai_reference_utils.validate_reference_registry(result.references, result)
+        return result
+    except (ValueError, ValidationError) as exc:
+        raise PortfolioReviewAIError("Portfolio review could not verify sufficient source evidence") from exc
+
+
 def _repair_research_references(
     research: _PortfolioResearchResponse,
-) -> _PortfolioResearchDraft:
+) -> _PortfolioResearchDraft | _ReviewResearchSlice:
     research_data = research.model_dump()
     registry_ids = {reference.id for reference in research.references}
     missing_ids: set[str] = set()
@@ -1084,7 +2156,8 @@ def _repair_research_references(
             warning += f" Removed {dropped_additions} unsupported addition candidate(s)."
         research_data["data_gaps"] = [*research_data["data_gaps"][:19], warning]
         logging.warning("[Portfolio Review] %s", warning)
-    return _PortfolioResearchDraft.model_validate(research_data)
+    model = _ReviewResearchSlice if isinstance(research, _ReviewResearchSlice) else _PortfolioResearchDraft
+    return model.model_validate(research_data)
 
 
 def _validate_research_coverage(
@@ -1099,6 +2172,11 @@ def _validate_research_coverage(
     missing_tickers = current_tickers - claim_tickers
     if missing_tickers:
         raise ValueError(f"research did not cover current tickers: {sorted(missing_tickers)}")
+    issuer_tickers = {
+        ticker for claim in research.claims if claim.category == "Issuer" for ticker in claim.affected_tickers
+    }
+    if current_tickers - issuer_tickers:
+        raise ValueError(f"research lacks substantive issuer evidence: {sorted(current_tickers - issuer_tickers)}")
     addition_tickers = {addition.ticker for addition in research.additions}
     duplicates = current_tickers & addition_tickers
     if duplicates:
@@ -1172,6 +2250,10 @@ def _finalize_research_references(
     if not isinstance(research_data, dict):
         raise TypeError("Remapped portfolio review research must be an object")
     research_data["as_of"] = accessed_at
+    for index, claim in enumerate(research_data["claims"], start=1):
+        claim["id"] = f"review-claim-{index:03d}"
+    for index, addition in enumerate(research_data["additions"], start=1):
+        addition["id"] = f"review-addition-{index:03d}"
     research_data["references"] = [reference.model_dump(mode="python") for reference in canonicalized.references]
     return _PortfolioResearch.model_validate(research_data)
 
@@ -1281,12 +2363,19 @@ def _validate_assessment(
             raise ValueError(f"assessment risk contains unknown tickers: {sorted(unknown_tickers)}")
 
     evidence_by_ticker = _research_reference_ids_by_ticker(research)
+    issuer_evidence: dict[str, set[str]] = {}
+    for claim in research.claims:
+        if claim.category == "Issuer":
+            for ticker in claim.affected_tickers:
+                issuer_evidence.setdefault(ticker, set()).update(claim.reference_ids)
     for review in assessment.holding_reviews:
-        unsupported_ids = set(review.reference_ids) - evidence_by_ticker[review.ticker]
+        unsupported_ids = set(review.reference_ids) - evidence_by_ticker.get(review.ticker, set())
         if unsupported_ids:
             raise ValueError(
                 f"holding assessment {review.ticker} contains unsupported reference IDs: {sorted(unsupported_ids)}"
             )
+        if research.audited and not set(review.reference_ids) & issuer_evidence.get(review.ticker, set()):
+            raise ValueError(f"holding assessment {review.ticker} lacks audited issuer support")
         if strategy == "LongTerm" and review.recommendation == "TRIM":
             raise ValueError("LongTerm assessment cannot recommend TRIM")
         if (
@@ -1879,19 +2968,28 @@ def _finalize_review(
     validation_warnings = (
         [f"{unverified_count} cited research source(s) could not be provider-verified."] if unverified_count else []
     )
+    if assessment.overall_data_quality != "High":
+        validation_warnings.append(
+            "Evidence, investor-context or independent-review limitations affect this assessment."
+        )
     inferred_budget_gaps = [f"Action budget assumption: {budget.source_text}"] if budget.is_inferred else []
     data_gaps = list(
         dict.fromkeys(
             [
                 *snapshot.data_gaps,
                 *inferred_budget_gaps,
-                *plan.data_gaps,
+                *target_draft.data_gaps,
                 *research.data_gaps,
                 *assessment.data_gaps,
-                *target_draft.data_gaps,
+                *plan.data_gaps,
             ]
         )
-    )[:20]
+    )
+    if len(data_gaps) > 20:
+        data_gaps = [
+            *data_gaps[:19],
+            f"{len(data_gaps) - 19} additional financial or research limitations are not listed in this bounded summary.",
+        ]
     try:
         return models_review.PortfolioReview(
             as_of=datetime.now(UTC),
@@ -1967,6 +3065,7 @@ def _review_input_json(
     investor_theme: str,
     strategy: models_review.PortfolioReviewStrategy,
     budget: models_portfolio.PortfolioBudget,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence | None = None,
 ) -> str:
     return json.dumps(
         {
@@ -1975,6 +3074,7 @@ def _review_input_json(
             "strategy": strategy,
             "budget": budget.model_dump(mode="json"),
             "snapshot": snapshot.model_dump(mode="json"),
+            "financial_evidence": financial_data.model_dump(mode="json") if financial_data else None,
         },
         sort_keys=True,
     )
@@ -1988,63 +3088,69 @@ def _stage_cache_key(
 ) -> str:
     return cache.generate_hourly_key(
         namespace,
+        _WORKFLOW_VERSION,
         prompt,
         json.dumps(response_model.model_json_schema(), sort_keys=True),
         _task_cache_identity(task_id),
     )
 
 
-def _final_cache_key(
-    *,
+def _review_cache_key(
     snapshot: models_review.PortfolioReviewSnapshot,
     investor_theme: str,
-    strategy: models_review.PortfolioReviewStrategy,
-    rebalance_requested: bool,
-    plan: _PortfolioReviewPlan,
-    research: _PortfolioResearch,
-    assessment: _PortfolioAssessmentDraft,
-    target_draft: _PortfolioTargetDraft,
     budget: models_portfolio.PortfolioBudget,
-    verified_addition_quotes: portfolio_verification.VerifiedSecurityQuotes | None,
-    calculated_actions: _CalculatedActions | None,
+    rebalance_requested: bool,
 ) -> str:
+    """Identify deep results by hourly market inputs and every active role and contract."""
+    hourly_snapshot = snapshot.model_copy(
+        update={
+            "as_of": snapshot.as_of.astimezone(UTC).replace(minute=0, second=0, microsecond=0),
+        }
+    )
+    prompts = (
+        _PLAN_PROMPT,
+        _RESEARCH_PROMPT,
+        _VERIFY_PROMPT,
+        _ASSESS_PROMPT,
+        _TARGET_PROMPT,
+        _CRITIQUE_PROMPT,
+        _DECIDE_PROMPT,
+        _ACTION_PLAN_PROMPT,
+    )
+    tasks = (
+        _PLAN_TASK,
+        _RESEARCH_TASK,
+        _VERIFY_TASK,
+        _ASSESS_TASK,
+        _INDEPENDENT_TASK,
+        _TARGET_TASK,
+        _CRITIQUE_TASK,
+        _DECIDE_TASK,
+        _ACTION_PLAN_TASK,
+    )
+    schemas = (
+        _PortfolioReviewPlan,
+        _ReviewResearchSlice,
+        _EvidenceAudit,
+        _PortfolioAssessmentDraft,
+        _TargetDesign,
+        _TargetCritique,
+        _TargetDecision,
+        _PortfolioActionPlanDraft,
+        portfolio_spotlight_data._PortfolioFinancialEvidence,
+        models_review.PortfolioReview,
+    )
     return cache.generate_hourly_key(
         _FINAL_CACHE_NAMESPACE,
-        json.dumps(
-            {
-                "snapshot": snapshot.model_dump(mode="json"),
-                "investor_theme": investor_theme,
-                "strategy": strategy,
-                "rebalance_requested": rebalance_requested,
-                "plan": plan.model_dump(mode="json"),
-                "research": research.model_dump(mode="json"),
-                "assessment": assessment.model_dump(mode="json"),
-                "target": target_draft.model_dump(mode="json"),
-                "budget": budget.model_dump(mode="json"),
-                "verified_addition_quotes": (
-                    verified_addition_quotes.model_dump(mode="json") if verified_addition_quotes else None
-                ),
-                "calculated_actions": (calculated_actions.model_dump(mode="json") if calculated_actions else None),
-            },
-            sort_keys=True,
-        ),
-        date.today().isoformat(),
-        ai_prompt_utils.load_prompt(_PLAN_PROMPT),
-        ai_prompt_utils.load_prompt(_RESEARCH_PROMPT),
-        ai_prompt_utils.load_prompt(_ASSESS_PROMPT),
-        ai_prompt_utils.load_prompt(_TARGET_PROMPT),
-        ai_prompt_utils.load_prompt(_ACTION_PLAN_PROMPT),
-        json.dumps(_PortfolioReviewPlan.model_json_schema(), sort_keys=True),
-        json.dumps(_PortfolioResearchResponse.model_json_schema(), sort_keys=True),
-        json.dumps(_PortfolioAssessmentDraft.model_json_schema(), sort_keys=True),
-        json.dumps(_PortfolioTargetDraft.model_json_schema(), sort_keys=True),
-        json.dumps(_PortfolioActionPlanDraft.model_json_schema(), sort_keys=True),
-        json.dumps(models_review.PortfolioReview.model_json_schema(), sort_keys=True),
-        _task_cache_identity(_PLAN_TASK),
-        _task_cache_identity(_RESEARCH_TASK),
-        _task_cache_identity(_ASSESS_TASK),
-        _task_cache_identity(_TARGET_TASK),
-        _task_cache_identity(_ACTION_PLAN_TASK),
+        _WORKFLOW_VERSION,
+        portfolio_spotlight_data._CACHE_VERSION,
+        hourly_snapshot.model_dump_json(),
+        investor_theme,
+        budget.model_dump_json(),
+        json.dumps(rebalance_requested),
+        *(ai_prompt_utils.load_prompt(prompt) for prompt in prompts),
+        *(_task_cache_identity(task) for task in tasks),
+        *(json.dumps(schema.model_json_schema(), sort_keys=True) for schema in schemas),
     )
 
 
@@ -2072,17 +3178,6 @@ def _cached_plan(value: object) -> _PortfolioReviewPlan:
         raise RuntimeError("Portfolio review planning cache contains an invalid value") from exc
 
 
-def _cached_research(value: object) -> _PortfolioResearch:
-    try:
-        return (
-            value.model_copy(deep=True)
-            if isinstance(value, _PortfolioResearch)
-            else _PortfolioResearch.model_validate(value)
-        )
-    except (TypeError, ValidationError) as exc:
-        raise RuntimeError("Portfolio review research cache contains an invalid value") from exc
-
-
 def _cached_assessment(value: object) -> _PortfolioAssessmentDraft:
     try:
         return (
@@ -2092,17 +3187,6 @@ def _cached_assessment(value: object) -> _PortfolioAssessmentDraft:
         )
     except (TypeError, ValidationError) as exc:
         raise RuntimeError("Portfolio review assessment cache contains an invalid value") from exc
-
-
-def _cached_target(value: object) -> _PortfolioTargetDraft:
-    try:
-        return (
-            value.model_copy(deep=True)
-            if isinstance(value, _PortfolioTargetDraft)
-            else _PortfolioTargetDraft.model_validate(value)
-        )
-    except (TypeError, ValidationError) as exc:
-        raise RuntimeError("Portfolio review target cache contains an invalid value") from exc
 
 
 def _cached_action_plan(value: object) -> _PortfolioActionPlanDraft:

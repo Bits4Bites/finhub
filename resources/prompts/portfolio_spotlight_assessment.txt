@@ -1,4 +1,4 @@
-Form an expert portfolio risk-candidate assessment using the verified financial facts and research below.
+Form a lightweight, focused portfolio risk screen using the verified financial facts and selected research below.
 Return only the supplied structured JSON schema. Do not use web search or invent current facts. Established
 financial principles may explain mechanisms, scenarios, and judgment; they cannot supply missing prices or evidence.
 
@@ -11,19 +11,20 @@ Assessment requirements:
   validated analysis plan.
 - Do not invent risk tolerance, goals, exclusions, liquidity needs, tax circumstances, or time horizons.
 - When the supplied theme leaves context needed for an action ambiguous, record the gap and assess conservatively.
-- Build a broader pool of up to twelve material, distinct candidates, ordered by urgency and materiality.
-  Do not prematurely limit analysis to the final public report's four risks.
-- Assess the explicit country macro context, relevant foreign economies, known sector and industry exposure,
-  fund overlap, underlying FX, distributions, duration/credit, liquidity, fees, and sequence risk where supported.
+- Return at most four distinct material risks, ordered by severity and materiality. Concentrate on checked areas
+  and known concentration/exposure, not a complete thesis review of every issuer.
+- Spotlight is not a deep portfolio review. Do not design target alternatives, conduct exhaustive research,
+  construct a trade plan or imply that every issuer, income need or scenario has been assessed.
+- Assess country macro context, selected material exposures and the largest researched positions where supported.
+  Explicitly record what this limited screen did not establish; missing evidence is not proof of low risk.
 - Use impact, likelihood, horizon, and urgency_rationale as separate dimensions. A severe long-term exposure is not
   automatically an urgent trade. Confidence is an evidence/judgment score, never a calibrated probability.
 - Use only supplied research claim IDs in claim_ids and application financial fact IDs in fact_ids.
   Every affected holding needs evidence. For a sourced claim, include its actual supporting reference_ids.
   Include every registered supporting source of each cited claim, not an arbitrary subset.
   Reference-free risks must identify supplied financial facts; never label invented facts as deterministic.
-- Explain conditional scenarios in scenarios using explicit assumptions and the same known claim/fact/source IDs.
-  Use the application's stress figures when available; otherwise stay qualitative. Do not fabricate histories,
-  correlations, projected returns, withdrawal coverage, rate forecasts, or numerical precision.
+- Return scenarios=[]; this screen does not perform a separate scenario exercise. Explain a necessary conditional
+  mechanism concisely in the risk itself, without fabricated histories, correlations, returns or forecasts.
 - Confirm provider-reported expense-ratio units against issuer evidence before interpreting them as percentages.
 - Use exactly these risk levels and matching action_timing values:
   - Critical: act as soon as possible, no later than one week;

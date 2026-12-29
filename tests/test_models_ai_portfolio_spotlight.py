@@ -129,3 +129,14 @@ def test_snapshot_rejects_holding_currency_mismatch():
 
     with pytest.raises(pydantic.ValidationError):
         models_spotlight.PortfolioSpotlightSnapshot.model_validate(data)
+
+
+def test_analysis_rejects_risks_outside_documented_severity_order():
+    data = portfolio_spotlight_fixtures.analysis().model_dump(mode="python")
+    data["risks"] = [
+        portfolio_spotlight_fixtures.risk(rank=1, level="Medium").model_dump(mode="python"),
+        portfolio_spotlight_fixtures.risk(rank=2, level="High").model_dump(mode="python"),
+    ]
+
+    with pytest.raises(pydantic.ValidationError):
+        models_spotlight.PortfolioSpotlightAnalysis.model_validate(data)

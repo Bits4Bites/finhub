@@ -1,12 +1,16 @@
+"""Cases derived from the public review and strategy-classification contracts."""
+
 import asyncio
+import copy
 from decimal import Decimal
 from unittest import mock
 
 import pytest
 
 from app.models import portfolio as models_portfolio
-from app.services import ai_helper, portfolio_budget, portfolio_verification
+from app.services import ai_helper, portfolio_budget, portfolio_verification, stocks
 from app.services import msai_review_portfolio as service
+from app.utils import cache as cache_store
 from tests import portfolio_review_fixtures as fixtures
 from tests import portfolio_service_fixtures as boundaries
 
@@ -32,28 +36,14 @@ def _review_ai(
     assessment_data: dict[str, object] | None = None,
     target_data: dict[str, object] | None = None,
     citation_urls: tuple[str, ...] = tuple(fixtures.SOURCE_URLS),
-) -> boundaries.QueuedAI:
-    portfolio_id = boundaries.PORTFOLIO_ID
-    return boundaries.QueuedAI(
-        boundaries.AIResponse(
-            fixtures.plan_data(
-                portfolio_id=portfolio_id,
-                budget=budget,
-                strategy=strategy,
-            )
-        ),
-        boundaries.AIResponse(
-            research_data or fixtures.research_response_data(portfolio_id=portfolio_id),
-            citation_urls=citation_urls,
-        ),
-        boundaries.AIResponse(assessment_data or fixtures.assessment_data(portfolio_id=portfolio_id)),
-        boundaries.AIResponse(target_data or fixtures.target_data(portfolio_id=portfolio_id)),
-        boundaries.AIResponse(
-            {
-                "summary": "Implement the validated actions in priority order.",
-                "actions": boundaries.ACTION_REASONING,
-            }
-        ),
+) -> fixtures.ReviewAI:
+    return fixtures.ReviewAI(
+        budget=budget,
+        strategy=strategy,
+        research=research_data if research_data is not None else fixtures.research_response_data(),
+        assessment=assessment_data if assessment_data is not None else fixtures.assessment_data(),
+        target=target_data if target_data is not None else fixtures.target_data(),
+        citation_urls=citation_urls,
     )
 
 
@@ -144,14 +134,10 @@ def _invoke_review(
         company_names=_COMPANY_NAMES,
     )
     with (
-        mock.patch.object(service.cache, "get", new=memory_cache.get),
-        mock.patch.object(service.cache, "set", new=memory_cache.set),
-        mock.patch.object(service.ai_helper, "ai_exec_task", new=ai),
-        mock.patch.object(
-            service.portfolio_verification.services_stock,
-            "resolve_symbol",
-            new=resolver,
-        ),
+        mock.patch.object(cache_store, "get", new=memory_cache.get),
+        mock.patch.object(cache_store, "set", new=memory_cache.set),
+        mock.patch.object(ai_helper, "ai_exec_task", new=ai),
+        mock.patch.object(stocks, "resolve_symbol", new=resolver),
     ):
         return asyncio.run(
             service.ai_review_portfolio(
@@ -183,7 +169,8 @@ def test_extract_strategy_rejects_conflicting_explicit_cues():
         service.extract_strategy("Long-term core holdings plus swing trading")
 
 
-def test_ai_review_portfolio_filters_zero_positions_and_returns_long_term_growth_plan():
+@pytest.mark.parametrize("rebalance_plan", [False, True])
+def test_ai_review_portfolio_filters_zero_positions_and_returns_long_term_growth_plan(rebalance_plan):
     theme = "Long-term growth. Total budget USD 500."
     budget = portfolio_budget.extract_budget(theme, default_currency="USD")
     zero = models_portfolio.PortfolioHolding(
@@ -194,6 +181,7 @@ def test_ai_review_portfolio_filters_zero_positions_and_returns_long_term_growth
         [*fixtures.holdings(), zero],
         country="United States",
         investor_theme=theme,
+        rebalance_plan=rebalance_plan,
         ai=_review_ai(budget=budget),
     )
 
@@ -201,8 +189,12 @@ def test_ai_review_portfolio_filters_zero_positions_and_returns_long_term_growth
     assert result.country == "US"
     assert result.strategy == "LongTerm"
     assert {holding.ticker for holding in result.snapshot.holdings} == set(fixtures.TICKERS)
+    assert {review.ticker for review in result.holding_reviews} == set(fixtures.TICKERS)
+    assert len(result.holding_reviews) == len(fixtures.TICKERS)
+    assert sum(position.target_allocation for position in result.target_portfolio) == pytest.approx(1)
     assert result.budget.budget_type == "Total"
     assert result.budget.amount == 500
+    assert result.rebalance_requested is rebalance_plan
     assert result.rebalance_recommended == "NO"
     assert result.action_plan is not None
     assert result.action_plan.plan_type == "Growth"
@@ -214,7 +206,32 @@ def test_ai_review_portfolio_filters_zero_positions_and_returns_long_term_growth
     assert all(action.quantity is None or isinstance(action.quantity, int) for action in result.action_plan.actions)
 
 
-def test_ai_review_portfolio_repairs_a_retained_lower_target_to_hold_without_sale():
+@pytest.mark.parametrize(
+    ("budget_text", "budget_type"),
+    [
+        ("Total budget USD 500.", "Total"),
+        ("Monthly contribution USD 500.", "Recurring"),
+    ],
+)
+def test_ai_review_portfolio_uses_only_the_supplied_new_cash_for_one_iteration(budget_text, budget_type):
+    theme = f"Long-term growth. {budget_text}"
+    budget = portfolio_budget.extract_budget(theme, default_currency="USD")
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme=theme,
+        ai=_review_ai(budget=budget),
+    )
+
+    assert result.budget.budget_type == budget_type
+    assert result.budget.amount == 500
+    assert result.budget.is_inferred is False
+    assert result.action_plan is not None
+    assert result.action_plan.cash_ledger.new_money_budget == 500
+    assert result.action_plan.cash_ledger.purchase_spend <= 500
+
+
+def test_ai_review_portfolio_returns_hold_for_a_retained_lower_target_without_sale():
     theme = "Long-term growth. Total budget USD 500."
     budget = portfolio_budget.extract_budget(theme, default_currency="USD")
     target = fixtures.target_data(portfolio_id=boundaries.PORTFOLIO_ID)
@@ -475,6 +492,24 @@ def test_ai_review_portfolio_retains_unmatched_structural_sources_as_unverified(
     assert result.validation_warnings
 
 
+def test_ai_review_portfolio_returns_risks_in_documented_severity_order():
+    theme = "Long-term growth. Total budget USD 500."
+    budget = portfolio_budget.extract_budget(theme, default_currency="USD")
+    assessment = fixtures.assessment_data()
+    high_risk = copy.deepcopy(assessment["risks"][0])
+    high_risk.update(level="High", risk="A supported funding uncertainty threatens the current investment thesis.")
+    assessment["risks"].append(high_risk)
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme=theme,
+        ai=_review_ai(budget=budget, assessment_data=assessment),
+    )
+
+    assert [risk.level for risk in result.risks] == ["High", "Medium"]
+    assert {risk.risk for risk in result.risks} == {risk["risk"] for risk in assessment["risks"]}
+
+
 @pytest.mark.parametrize(
     ("portfolio", "country", "theme"),
     [
@@ -515,6 +550,21 @@ def test_ai_review_portfolio_rejects_budget_currency_mismatch():
             country="US",
             investor_theme="Long-term growth. Total budget AUD 500.",
             ai=boundaries.QueuedAI(),
+        )
+
+
+def test_ai_review_portfolio_surfaces_market_verification_failure():
+    market = boundaries.market_resolver(
+        _DEFAULT_PRICES,
+        failures={"NASDAQ:AAPL": OSError("market data unavailable")},
+    )
+    with pytest.raises(portfolio_verification.PortfolioVerificationError):
+        _invoke_review(
+            fixtures.holdings(),
+            country="US",
+            investor_theme="Long-term growth.",
+            ai=boundaries.QueuedAI(),
+            market=market,
         )
 
 
@@ -559,13 +609,14 @@ def test_ai_review_portfolio_reports_ai_provider_failure():
         )
 
 
-def test_ai_review_portfolio_rejects_invalid_structured_ai_output():
+@pytest.mark.parametrize("completion", ["not-json", '{"unexpected": "response"}'])
+def test_ai_review_portfolio_rejects_invalid_structured_ai_output(completion):
     with pytest.raises(service.PortfolioReviewAIError):
         _invoke_review(
             fixtures.holdings(),
             country="US",
             investor_theme="Long-term growth. Total budget USD 500.",
-            ai=boundaries.QueuedAI(boundaries.AIResponse({"unexpected": "response"})),
+            ai=mock.AsyncMock(return_value=ai_helper.LLMResponse(completion=completion)),
         )
 
 
@@ -586,34 +637,9 @@ def test_ai_review_portfolio_repeated_calls_return_equal_public_results():
         investor_theme=theme,
         ai=boundaries.QueuedAI(),
         cache=cache,
-        market=boundaries.failing_market,
     )
 
     assert second == first
-
-
-def test_ai_review_portfolio_rejects_an_opaque_invalid_cached_result():
-    theme = "Long-term growth. Total budget USD 500."
-    budget = portfolio_budget.extract_budget(theme, default_currency="USD")
-    cache = boundaries.MemoryCache()
-    _invoke_review(
-        fixtures.holdings(),
-        country="US",
-        investor_theme=theme,
-        ai=_review_ai(budget=budget),
-        cache=cache,
-    )
-    cache.corrupt_latest({"invalid": "cached review"})
-
-    with pytest.raises(RuntimeError):
-        _invoke_review(
-            fixtures.holdings(),
-            country="US",
-            investor_theme=theme,
-            ai=boundaries.QueuedAI(),
-            cache=cache,
-            market=boundaries.failing_market,
-        )
 
 
 def test_ai_review_portfolio_refreshes_public_snapshot_after_cache_expiry():

@@ -142,16 +142,34 @@ error codes, incomplete-response reasons, refusal counts, and output/tool types 
 Azure guardrail diagnostics also include bounded recognized filter categories, severity, detection/filter
 flags, source labels, and total/blocked counts. Blocking annotations take priority when truncated.
 Matched text, PII details, offsets, and custom-policy details are omitted from normal diagnostics.
-Portfolio spotlight research and verification request original factual summaries, document locators and
-citations instead of source quotations. Filtered partial responses are not used as evidence.
-Research uses focused issuer, country-macro, material sector/industry and planned-question slices, with
-at most four concurrent requests, six findings and four sources per request. Each request has a
-five-minute execution window, further limited by the remaining shared twenty-minute window for
-initial research and coverage repair.
-Validated slices are merged using canonical source identities. Unavailable slices remain explicit
-coverage gaps, are not blindly retried during repair, and prevent a conclusive high-quality/no-risk
-result. Research still fails when no usable evidence is available. These bounds do not change the
-selected models or Azure content-filter policy and cannot guarantee that filtering will not occur.
+Portfolio Spotlight and Review use separate orchestration, prompts, task roles and final caches.
+Both request original factual summaries, document locators and citations instead of source quotations.
+Filtered partial responses are not used as evidence, and Azure content-filter policy is unchanged.
+
+Spotlight is a lightweight screen: current metadata and concentration, at most four concurrent
+research requests (country macro, the largest known material sector, then the largest issuer positions),
+and one focused synthesis. It does not fetch histories or run AI planning, independent review,
+adjudication or target design. Each research request has a five-minute limit and the complete
+analysis has a ten-minute limit. The default research/synthesis model is `gpt-6.2-sol`.
+Incomplete checked areas remain explicit gaps; a no-risk result is not an exhaustive clearance.
+
+Review is thorough: historical financial enrichment, every issuer plus country and known material
+sector/industry research, independently checked source content, parallel initial and blind independent
+assessments, adjudicated target alternatives, quantitative/whole-share comparisons, independent
+critique and final target selection. Research and source-check requests run at most four concurrently
+with five-minute per-request limits and remaining shared twenty-minute research/fifteen-minute
+verification budgets. The complete review has a fifty-five-minute limit. Deep judgment defaults to
+`gpt-6.3-astra`; source verification, independent assessment and critique use `gpt-6.2-sol`;
+fixed-action explanation retains `gpt-6-luna`. These are configurable defaults, not benchmark claims.
+
+Validated research uses canonical source identities. Unavailable slices are not blindly retried;
+deep review cannot continue without supported issuer, country and known material-exposure coverage.
+Provider attribution verifies source provenance, not factual truth, and unmatched attribution remains
+non-fatal with `is_verified=false`. Target comparisons distinguish aspirational weights from the next
+funded whole-share step; prices, quantities, policy, cash ledgers and rebalance flags remain application-owned.
+Historical target-risk comparisons use common trading dates across current holdings and every alternative;
+fewer than sixty shared daily returns makes those comparative metrics unavailable rather than zero.
+No workflow or model choice guarantees that provider filtering will not occur.
 Failures and explicit refusals are logged at warning level, including refusals in otherwise
 completed responses. Normal diagnostics omit prompts, response text, and search queries.
 

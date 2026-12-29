@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import copy
+import json
+import re
 from datetime import UTC, datetime
 
 from app.models import ai as models_ai
 from app.models import ai_portfolio_review as models_review
 from app.models import portfolio as models_portfolio
-from app.services import portfolio_verification
+from app.services import ai_helper, portfolio_verification
 from app.utils import ai_reference
 
 TICKERS = ["NASDAQ:AAPL", "NASDAQ:MSFT", "NASDAQ:GOOGL"]
@@ -232,6 +235,164 @@ def target_data(*, portfolio_id: str = "portfolio-id") -> dict[str, object]:
         ],
         "data_gaps": [],
     }
+
+
+def _provider_input(prompt: str, tag: str) -> dict[str, object] | list[dict[str, object]]:
+    match = re.search(rf"<{tag}>\s*(.*?)\s*</{tag}>", prompt, re.DOTALL)
+    if match is None:
+        raise AssertionError(f"Missing offline-provider input: {tag}")
+    return json.loads(match.group(1))
+
+
+class ReviewAI:
+    """Offline provider adapter for synthetic research, judgments, and targets."""
+
+    def __init__(
+        self,
+        *,
+        budget: models_portfolio.PortfolioBudget,
+        research: dict[str, object],
+        assessment: dict[str, object],
+        target: dict[str, object],
+        strategy: str = "LongTerm",
+        citation_urls: tuple[str, ...] = tuple(SOURCE_URLS),
+    ):
+        self.budget = budget
+        self.strategy = strategy
+        self.research = copy.deepcopy(research)
+        self.assessment = copy.deepcopy(assessment)
+        self.target = copy.deepcopy(target)
+        self.citation_urls = citation_urls
+
+    async def __call__(self, task_id, prompt, **kwargs):
+        if task_id == "REVIEW_PORTFOLIO_RESEARCH":
+            data = self._research_response(prompt)
+        elif task_id == "REVIEW_PORTFOLIO_VERIFY":
+            research = _provider_input(prompt, "research")
+            data = {
+                "checks": [
+                    {
+                        "evidence_id": item["evidence_id"],
+                        "status": "Supported",
+                        "source_quality": "Primary",
+                        "freshness": "Current",
+                        "reference_ids": item["reference_ids"],
+                        "supporting_summary": "The synthetic source supports the reported fact and reporting period.",
+                        "source_locator": "Reported financial conditions table",
+                        "reason": "The source supports the finding.",
+                    }
+                    for item in research["evidence"]
+                ]
+            }
+        elif task_id == "REVIEW_PORTFOLIO_ACTION_PLAN":
+            actions = _provider_input(prompt, "calculated_actions")["actions"]
+            data = {
+                "summary": "Implement the supported whole-share actions within the available budget.",
+                "actions": [
+                    {
+                        "action_id": action["action_id"],
+                        "priority": index,
+                        "reasoning": "This action advances the researched target within the available cash.",
+                    }
+                    for index, action in enumerate(actions, 1)
+                ],
+            }
+        else:
+            context = _provider_input(prompt, "review_input")
+            portfolio_id = context["portfolio_id"]
+            if task_id == "REVIEW_PORTFOLIO_PLAN":
+                data = plan_data(portfolio_id=portfolio_id, budget=self.budget, strategy=self.strategy)
+                if self.research["additions"]:
+                    data["candidate_addition_queries"] = ["Research a complementary growth security."]
+            elif task_id in {"REVIEW_PORTFOLIO_ASSESS", "REVIEW_PORTFOLIO_INDEPENDENT"}:
+                data = {**copy.deepcopy(self.assessment), "portfolio_id": portfolio_id}
+            elif task_id == "REVIEW_PORTFOLIO_TARGET":
+                data = {
+                    "portfolio_id": portfolio_id,
+                    "assessment": {**copy.deepcopy(self.assessment), "portfolio_id": portfolio_id},
+                    "alternatives": [
+                        {
+                            "name": "Research-supported target",
+                            "target": {**copy.deepcopy(self.target), "portfolio_id": portfolio_id},
+                        }
+                    ],
+                }
+            elif task_id in {"REVIEW_PORTFOLIO_CRITIQUE", "REVIEW_PORTFOLIO_DECIDE"}:
+                option_id = _provider_input(prompt, "options")[0]["option_id"]
+                if task_id == "REVIEW_PORTFOLIO_CRITIQUE":
+                    data = {
+                        "portfolio_id": portfolio_id,
+                        "analysis": "The supported target balances suitability and feasible next steps.",
+                        "preferred_option_id": option_id,
+                        "concerns": ["Trading costs and taxes are not estimated."],
+                    }
+                else:
+                    data = {
+                        "portfolio_id": portfolio_id,
+                        "selected_option_id": option_id,
+                        "summary": "The selected target reflects the supported investment judgment.",
+                        "data_gaps": [],
+                    }
+            else:
+                raise AssertionError(f"Unsupported offline-provider request: {task_id}")
+        return ai_helper.LLMResponse(completion=json.dumps(data), citation_urls=list(self.citation_urls))
+
+    def _research_response(self, prompt):
+        context = _provider_input(prompt, "review_input")
+        scope = _provider_input(prompt, "plan")["scope"]
+        now = datetime.now(UTC).isoformat()
+        claims = []
+        additions = []
+        if scope["candidate_search"]:
+            additions = [
+                {
+                    **copy.deepcopy(item),
+                    "id": None,
+                    "data_as_of": now,
+                    "supporting_summary": "Issuer information establishes the candidate's business exposure.",
+                    "source_locator": "Business and risk factors",
+                }
+                for item in self.research["additions"]
+            ]
+        else:
+            if scope["category"] == "Issuer":
+                selected = [
+                    item
+                    for item in self.research["claims"]
+                    if set(item["affected_tickers"]) & set(scope["affected_tickers"])
+                ]
+            else:
+                selected = [
+                    {
+                        "text": "Dated reported financial conditions inform the identified exposure.",
+                        "reference_ids": [self.research["references"][0]["id"]],
+                    }
+                ]
+            claims = [
+                {
+                    **copy.deepcopy(item),
+                    "id": None,
+                    "category": scope["category"],
+                    "affected_tickers": scope["affected_tickers"],
+                    "country_scope": scope["country_scope"],
+                    "sector": scope["sector"],
+                    "industry": scope["industry"],
+                    "data_as_of": now,
+                    "supporting_summary": "The reported conditions establish the factual baseline.",
+                    "source_locator": "Reported financial conditions table",
+                }
+                for item in selected
+            ]
+        return {
+            "portfolio_id": context["portfolio_id"],
+            "claims": claims,
+            "additions": additions,
+            "data_gaps": copy.deepcopy(self.research["data_gaps"]),
+            "references": [
+                {**copy.deepcopy(source), "published_at": now, "accessed_at": None}
+                for source in self.research["references"]
+            ],
+        }
 
 
 def target_positions() -> list[models_review.PortfolioReviewTargetPosition]:

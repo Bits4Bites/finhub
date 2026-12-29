@@ -3,7 +3,5 @@
 #   git log origin..HEAD | grep "^\s" > .semrelease/this_release
 #!VERSION=0.19.1
 - patch(CodeQL): fix CodeQL warnings
-- feat(ai/spotlight_portfolio): rework spotlight workflow with new OpenAI models
-- feat(ai_helper): support advanced reasoning and per-task request timeouts
-- patch(ai_helper): enforce strict schemas and isolate trusted instructions
-- patch(ai_helper): log sanitized Azure content-filter diagnostics
+- feat(ai/spotlight_portfolio): rework Spotlight workflow with new OpenAI models
+- feat(ai/review_portfolio): rework Review workflow with new OpenAI models

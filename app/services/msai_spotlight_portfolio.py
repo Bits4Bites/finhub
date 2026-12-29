@@ -28,10 +28,11 @@ _REVIEW_CACHE_NAMESPACE = "portfolio-spotlight-review"
 _ADJUDICATION_CACHE_NAMESPACE = "portfolio-spotlight-adjudication"
 _ANALYSIS_CACHE_NAMESPACE = "portfolio-spotlight-analysis"
 _AI_STAGE_CACHE_TTL = 60 * 60
-_ANALYSIS_TIMEOUT_SECONDS = 55 * 60
+_ANALYSIS_TIMEOUT_SECONDS = 10 * 60
 _RESEARCH_TIMEOUT_SECONDS = 20 * 60
 _RESEARCH_SCOPE_TIMEOUT_SECONDS = 5 * 60
 _RESEARCH_CONCURRENCY = 4
+_FOCUSED_RESEARCH_LIMIT = 4
 _RESEARCH_SCOPE_BUDGET = {"max_claims": 6, "max_sources": 4}
 _PLAN_TASK = "SPOTLIGHT_PORTFOLIO_PLAN"
 _RESEARCH_TASK = "SPOTLIGHT_PORTFOLIO_RESEARCH"
@@ -49,7 +50,7 @@ _RESEARCH_SCHEMA_NAME = "portfolio_spotlight_research"
 _ASSESSMENT_SCHEMA_NAME = "portfolio_spotlight_assessment"
 _REVIEW_SCHEMA_NAME = "portfolio_spotlight_review"
 _ADJUDICATION_SCHEMA_NAME = "portfolio_spotlight_adjudication"
-_WORKFLOW_VERSION = "expert-spotlight-v4"
+_WORKFLOW_VERSION = "focused-spotlight-v1"
 _RISK_LEVEL_ORDER = {"Critical": 0, "High": 1, "Medium": 2}
 
 _ResearchCategory = Literal["Issuer", "Sector", "Industry", "Macro", "Portfolio", "Liquidity", "Valuation"]
@@ -78,7 +79,7 @@ class _PortfolioResearchScope(_PortfolioCoverageRequirement):
 
 class _PortfolioAnalysisPlan(models_ai.StrictAIModel):
     portfolio_id: models_types.NonEmptyString = Field(max_length=128)
-    investor_context_summary: models_types.NonEmptyString = Field(max_length=2000)
+    investor_context_summary: models_types.NonEmptyString = Field(max_length=4000)
     research_priorities: list[_ResearchCategory] = Field(min_length=1, max_length=7)
     assessment_focus: list[
         Annotated[
@@ -351,7 +352,7 @@ async def ai_spotlight_portfolio(
             position remains, or portfolio verification rejects the holdings.
         PortfolioVerificationError: If a holding cannot be resolved against
             market data.
-        PortfolioSpotlightAIError: If planning, research, or assessment fails,
+        PortfolioSpotlightAIError: If research or assessment fails,
             remains rate limited, returns invalid structured output, or the final
             analysis fails validation or cannot finish within the analysis window.
         RuntimeError: If a cached stage or final analysis is invalid.
@@ -378,7 +379,7 @@ async def _execute_spotlight_portfolio(
     country: str,
     investor_theme: str,
 ) -> models_spotlight.PortfolioSpotlightAnalysis:
-    """Analyze the verified portfolio with enriched evidence and independent judgment.
+    """Screen the verified portfolio with bounded research and focused judgment.
 
     Args:
         portfolio: Current positions, including optional zero-share entries.
@@ -415,83 +416,25 @@ async def _execute_spotlight_portfolio(
     if cached_analysis is not None:
         return _cached_analysis(cached_analysis)
 
-    financial_data = await portfolio_spotlight_data.enrich_portfolio(snapshot)
+    financial_data = await portfolio_spotlight_data.screen_portfolio(snapshot)
     portfolio_id = cache.generate_hourly_key("portfolio-spotlight-id", snapshot.model_dump_json())
-    plan = await _build_analysis_plan(
-        portfolio_id,
-        snapshot,
-        investor_theme=normalized_theme,
-        financial_data=financial_data,
-    )
-    research_deadline = asyncio.get_running_loop().time() + _RESEARCH_TIMEOUT_SECONDS
-    research = await _research_portfolio(
+    plan = _screening_plan(portfolio_id, snapshot, normalized_theme)
+    research = await _focused_research(
         portfolio_id,
         snapshot,
         plan,
         investor_theme=normalized_theme,
         financial_data=financial_data,
-        deadline=research_deadline,
     )
-    coverage_gaps = _research_coverage(snapshot, research, plan, financial_data)
-    if coverage_gaps:
-        research = await _research_portfolio(
-            portfolio_id,
-            snapshot,
-            plan,
-            investor_theme=normalized_theme,
-            financial_data=financial_data,
-            previous_research=research,
-            coverage_questions=coverage_gaps,
-            deadline=research_deadline,
-        )
-        coverage_gaps = _research_coverage(snapshot, research, plan, financial_data)
-    research.coverage_gaps = coverage_gaps
-    research.data_gaps = list(dict.fromkeys([*coverage_gaps, *research.data_gaps]))[:40]
-    tasks = [
-        asyncio.create_task(
-            _assess_portfolio(
-                portfolio_id,
-                snapshot,
-                research,
-                plan,
-                investor_theme=normalized_theme,
-                financial_data=financial_data,
-            )
-        ),
-        asyncio.create_task(
-            _review_portfolio(
-                portfolio_id,
-                snapshot,
-                research,
-                plan,
-                investor_theme=normalized_theme,
-                financial_data=financial_data,
-            )
-        ),
-    ]
-    try:
-        assessment, review_result = await asyncio.gather(*tasks)
-    except BaseException:
-        for task in tasks:
-            task.cancel()
-        await asyncio.gather(*tasks, return_exceptions=True)
-        raise
-    independent_review = review_result.assessment
-    research = _audit_research(research, independent_review, review_result.citation_urls)
-    research.coverage_gaps = _research_coverage(snapshot, research, plan, financial_data)
-    assessment = _repair_candidate_evidence(assessment, research, financial_data)
-    review = _PortfolioCandidateAssessment.model_validate(independent_review.model_dump(exclude={"claim_checks"}))
-    review = _repair_candidate_evidence(review, research, financial_data)
-    final_assessment = await _adjudicate_portfolio(
+    assessment = await _assess_portfolio(
         portfolio_id,
         snapshot,
         research,
         plan,
-        assessment,
-        review,
         investor_theme=normalized_theme,
         financial_data=financial_data,
     )
+    final_assessment = _finish_screening(assessment, snapshot, research, financial_data)
     analysis = _build_analysis(snapshot, plan, research, final_assessment, financial_data=financial_data)
     await cache.set(
         analysis_cache_key,
@@ -499,6 +442,196 @@ async def _execute_spotlight_portfolio(
         ttl=_AI_STAGE_CACHE_TTL,
     )
     return analysis
+
+
+def _screening_plan(
+    portfolio_id: str,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    investor_theme: str,
+) -> _PortfolioAnalysisPlan:
+    """Describe a limited risk screen without an AI planning request.
+
+    Returns:
+        The supplied investor context, material risk focus and an explicit
+        non-exhaustive scope. No preferences, target weights or trades are inferred.
+    """
+    return _PortfolioAnalysisPlan(
+        portfolio_id=portfolio_id,
+        investor_context_summary=investor_theme,
+        research_priorities=["Issuer", "Macro", "Portfolio"],
+        assessment_focus=["Identify the most material supported risks in the checked portfolio areas."],
+        investor_constraints=[],
+        data_gaps=[
+            f"Spotlight screens {len(snapshot.holdings)} holdings but researches only selected material areas; "
+            "it is not a complete per-holding investment review."
+        ],
+    )
+
+
+async def _focused_research(
+    portfolio_id: str,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    plan: _PortfolioAnalysisPlan,
+    *,
+    investor_theme: str,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> _PortfolioResearch:
+    """Investigate at most four material scopes in one bounded research wave.
+
+    Returns:
+        Country context, the largest known sector exposure when relevant, and
+        the largest remaining issuer positions. Each call retains the 300-second
+        limit. Failed scopes are not retried; successful evidence and explicit
+        gaps are preserved. No exhaustive issuer loop or coverage-repair pass runs.
+
+    Raises:
+        PortfolioSpotlightAIError: If no usable sourced finding remains.
+    """
+    available = _research_scopes(snapshot, plan, financial_data)
+    scopes = [scope for scope in available if scope.category == "Macro"][:1]
+    sectors = [scope for scope in available if scope.category == "Sector"]
+    if sectors:
+        sector_weights = {
+            name.casefold().replace("_", " ").strip(): weight
+            for name, weight in financial_data.sector_exposures.items()
+        }
+        scopes.append(max(sectors, key=lambda scope: sector_weights.get(scope.sector, 0)))
+    by_ticker = {scope.affected_tickers[0]: scope for scope in available if scope.category == "Issuer"}
+    for holding in sorted(snapshot.holdings, key=lambda position: (-position.current_allocation, position.ticker)):
+        if len(scopes) == _FOCUSED_RESEARCH_LIMIT:
+            break
+        scopes.append(by_ticker[holding.ticker])
+    tasks = [
+        asyncio.create_task(
+            _research_portfolio_scope(
+                portfolio_id,
+                snapshot,
+                plan,
+                scope,
+                investor_theme=investor_theme,
+                financial_data=financial_data,
+                timeout_seconds=_RESEARCH_SCOPE_TIMEOUT_SECONDS,
+            )
+        )
+        for scope in scopes
+    ]
+    try:
+        results = await asyncio.gather(*tasks)
+    except BaseException:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        raise
+    research = _merge_research(
+        portfolio_id,
+        snapshot,
+        [result for result in results if result is not None],
+        unavailable_scopes=[
+            gap
+            for scope, result in zip(scopes, results, strict=True)
+            if result is None or not result.claims
+            for gap in scope.coverage_gaps
+        ],
+    )
+    retained = []
+    cutoff = research.as_of
+    sources = {reference.id: reference for reference in research.references}
+    for claim in research.claims:
+        reporting_date = claim.data_as_of
+        if reporting_date is not None and reporting_date.tzinfo is None:
+            reporting_date = reporting_date.replace(tzinfo=UTC)
+        supported = bool(
+            (
+                claim.supporting_summary
+                and claim.supporting_summary.strip()
+                and claim.source_locator
+                and claim.source_locator.strip()
+            )
+            or (claim.supporting_summary is None and claim.source_locator is None and claim.supporting_quote)
+        )
+        if (
+            supported
+            and reporting_date is not None
+            and 0 <= (cutoff - reporting_date).days <= 400
+            and all(
+                sources[source_id].published_at is None or sources[source_id].published_at <= cutoff
+                for source_id in claim.reference_ids
+            )
+        ):
+            retained.append(claim)
+    removed = len(research.claims) - len(retained)
+    if removed:
+        research.unsupported_claim_count += removed
+        research.data_gaps.insert(0, f"Removed {removed} undated, stale or unsupported focused research finding(s).")
+    if not retained:
+        raise PortfolioSpotlightAIError("Portfolio spotlight research produced no usable supported evidence")
+    research.claims = retained
+    researched_issuers = {
+        ticker for claim in retained if claim.category == "Issuer" for ticker in claim.affected_tickers
+    }
+    unchecked_count = len({holding.ticker for holding in snapshot.holdings} - researched_issuers)
+    if unchecked_count:
+        research.coverage_gaps.append(
+            f"{unchecked_count} holding(s) were not individually researched in this limited Spotlight screen."
+        )
+    used_ids = ai_reference_utils.collect_reference_ids(retained)
+    research.references = [reference for reference in research.references if reference.id in used_ids]
+    ai_reference_utils.validate_reference_registry(research.references, research)
+    return research
+
+
+def _finish_screening(
+    assessment: _PortfolioCandidateAssessment,
+    snapshot: models_spotlight.PortfolioSpotlightSnapshot,
+    research: _PortfolioResearch,
+    financial_data: portfolio_spotlight_data._PortfolioFinancialEvidence,
+) -> _PortfolioAssessmentDraft:
+    """Project supported focused judgment without claiming an exhaustive audit.
+
+    Returns:
+        At most four risks and six sources. Unknown evidence links and unsupported
+        urgency are removed, source-attribution limitations cap confidence, and
+        incomplete checked areas prevent a reassuring no-risk conclusion.
+    """
+    repaired = _repair_candidate_evidence(assessment, research, financial_data)
+    risks = []
+    gaps = list(repaired.data_gaps)
+    used_ids: set[str] = set()
+    references = {reference.id: reference for reference in research.references}
+    quality = repaired.overall_data_quality
+    for risk in repaired.risks:
+        if len(risks) == 4 or len(used_ids | set(risk.reference_ids)) > 6:
+            gaps.append("A lower-priority risk exceeded the focused report's risk/source budget.")
+            continue
+        try:
+            validated = _PortfolioFinalRisk.model_validate({**risk.model_dump(), "rank": len(risks) + 1})
+        except ValidationError:
+            gaps.append("An urgent allocation-change recommendation lacked supported near-term justification.")
+            continue
+        data = {name: getattr(validated, name) for name in models_spotlight.PortfolioSpotlightRiskAction.model_fields}
+        data["rank"] = len(risks) + 1
+        if any(not references[source_id].is_verified for source_id in validated.reference_ids):
+            data["confidence"] = min(70, data["confidence"])
+            if quality == "High":
+                quality = "Medium"
+        risks.append(models_spotlight.PortfolioSpotlightRiskAction.model_validate(data))
+        used_ids.update(validated.reference_ids)
+    if research.coverage_gaps or research.unsupported_claim_count or gaps:
+        if quality == "High":
+            quality = "Medium"
+        if not risks:
+            quality = "Insufficient"
+    if not risks:
+        gaps.insert(
+            0, "No supported material risk was found in the checked areas; this is not an exhaustive clearance."
+        )
+    return _PortfolioAssessmentDraft(
+        portfolio_id=assessment.portfolio_id,
+        as_of=assessment.as_of,
+        overall_data_quality=quality,
+        risks=risks,
+        data_gaps=list(dict.fromkeys(gaps))[:40],
+    )
 
 
 def _investor_theme_context(investor_theme: str) -> str:
@@ -1317,25 +1450,21 @@ def _analysis_cache_key(
         _ANALYSIS_CACHE_NAMESPACE,
         _WORKFLOW_VERSION,
         portfolio_spotlight_data._CACHE_VERSION,
-        snapshot.model_dump_json(),
+        snapshot.model_copy(
+            update={
+                "as_of": snapshot.as_of.astimezone(UTC).replace(minute=0, second=0, microsecond=0),
+            }
+        ).model_dump_json(),
         json.dumps({"investor_theme": investor_theme}, sort_keys=True),
-        ai_prompt_utils.load_prompt(_PLAN_PROMPT),
         ai_prompt_utils.load_prompt(_RESEARCH_PROMPT),
         ai_prompt_utils.load_prompt(_ASSESSMENT_PROMPT),
-        ai_prompt_utils.load_prompt(_REVIEW_PROMPT),
-        ai_prompt_utils.load_prompt(_ADJUDICATION_PROMPT),
         json.dumps(_PortfolioAnalysisPlan.model_json_schema(), sort_keys=True),
         json.dumps(_PortfolioResearchDraft.model_json_schema(), sort_keys=True),
         json.dumps(_PortfolioCandidateAssessment.model_json_schema(), sort_keys=True),
-        json.dumps(_PortfolioIndependentAssessment.model_json_schema(), sort_keys=True),
-        json.dumps(_PortfolioAdjudicationDraft.model_json_schema(), sort_keys=True),
         json.dumps(portfolio_spotlight_data._PortfolioFinancialEvidence.model_json_schema(), sort_keys=True),
         json.dumps(models_spotlight.PortfolioSpotlightAnalysis.model_json_schema(), sort_keys=True),
-        _task_cache_identity(_PLAN_TASK),
         _task_cache_identity(_RESEARCH_TASK),
         _task_cache_identity(_ASSESSMENT_TASK),
-        _task_cache_identity(_REVIEW_TASK),
-        _task_cache_identity(_ADJUDICATION_TASK),
     )
 
 
