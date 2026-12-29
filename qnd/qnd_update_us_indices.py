@@ -37,7 +37,7 @@ async def populate_sector_and_market_cap(data_obj: list[dict]) -> list[dict]:
                 if info:
                     row["sector"] = info.get("sector", "")
                     row["market_cap"] = info.get("marketCap", 0)
-        except Exception as e:
+        except Exception:
             print(f"Exception occurred while processing row: {row}")
             raise
 
