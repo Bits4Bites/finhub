@@ -10,6 +10,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 
+import httpx2
 import openai
 from pydantic import BaseModel, Field, ValidationError
 
@@ -465,7 +466,9 @@ async def ai_exec_task(
 
     Notes:
         Task lookup is exact and case-sensitive. Vendor names are interpreted by
-        :func:`ai_exec_prompt`.
+        :func:`ai_exec_prompt`. Retryable OpenAI-compatible rate limits use
+        randomized waits no shorter than provider retry hints, within the
+        configured elapsed-time budget and any shorter caller deadline.
     """
     task_cfg = config.settings_llm_task.tasks.get(task_id)
     if not task_cfg:
@@ -529,6 +532,9 @@ async def ai_exec_prompt(
         but never matched content or custom-policy details. ``LLM_DEBUG_MODE``
         additionally logs bounded raw responses and prints prompts and completions,
         which may contain sensitive user data.
+        Retryable OpenAI-compatible rate limits use randomized waits no shorter
+        than provider retry hints, within the configured elapsed-time budget
+        and any shorter caller deadline.
     """
     used_vendor = task_cfg.vendor.upper()
     match used_vendor:
@@ -735,25 +741,42 @@ def _parse_retry_after(value: str) -> float | None:
 
 def _provider_retry_delay(exc: openai.RateLimitError) -> float | None:
     headers = exc.response.headers
+    delays: list[float] = []
     for header_name in ("retry-after-ms", "x-ms-retry-after-ms"):
         value = headers.get(header_name)
         if value is None:
             continue
         try:
-            return max(0.0, float(value) / 1000)
+            delays.append(max(0.0, float(value) / 1000))
         except ValueError:
             continue
     retry_after = headers.get("retry-after")
-    return _parse_retry_after(retry_after) if retry_after is not None else None
+    if retry_after is not None:
+        delay = _parse_retry_after(retry_after)
+        if delay is not None:
+            delays.append(delay)
+    return max(delays, default=None)
 
 
 def _fallback_retry_delay(retry_count: int) -> float:
+    """Return a randomized wait from the first, second, or subsequent retry band."""
     settings = config.settings_openai_execution
-    delay_cap = min(
+    band = min(retry_count, 2) + 1
+    lower_bound = min(
         settings.rate_limit_max_backoff_seconds,
-        settings.rate_limit_initial_backoff_seconds * (2 ** min(retry_count, 30)),
+        settings.rate_limit_initial_backoff_seconds * band,
     )
-    return random.uniform(0, delay_cap)
+    upper_bound = min(
+        settings.rate_limit_max_backoff_seconds,
+        settings.rate_limit_initial_backoff_seconds * (band + 1),
+    )
+    return random.uniform(lower_bound, upper_bound)
+
+
+async def _defer_sdk_rate_limit_retry(response: httpx2.Response) -> None:
+    """Keep HTTP 429 retry timing in the application without changing other SDK retries."""
+    if response.status_code == 429:
+        response.headers["x-should-retry"] = "false"
 
 
 async def _execute_openai_request(
@@ -765,6 +788,11 @@ async def _execute_openai_request(
 ) -> object:
     started_at = time.monotonic()
     retry_count = 0
+    http_client = getattr(client, "_client", None)
+    if isinstance(http_client, httpx2.AsyncClient):
+        response_hooks = http_client.event_hooks["response"]
+        if _defer_sdk_rate_limit_retry not in response_hooks:
+            response_hooks.append(_defer_sdk_rate_limit_retry)
 
     while True:
         try:
@@ -778,9 +806,10 @@ async def _execute_openai_request(
 
             elapsed = time.monotonic() - started_at
             remaining = config.settings_openai_execution.rate_limit_max_wait_seconds - elapsed
-            delay = _provider_retry_delay(exc)
-            if delay is None:
-                delay = _fallback_retry_delay(retry_count)
+            delay = _fallback_retry_delay(retry_count)
+            provider_delay = _provider_retry_delay(exc)
+            if provider_delay is not None:
+                delay = max(delay, provider_delay)
             if remaining <= 0 or delay > remaining:
                 raise LLMRateLimitError(
                     f"{_openai_provider_name(task_cfg.vendor)} model '{task_cfg.model}' "

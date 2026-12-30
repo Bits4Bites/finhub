@@ -191,12 +191,17 @@ class LLMTaskConfig(BaseSettings):
 
 
 class OpenAIExecutionSettings(BaseSettings):
-    """Runtime controls shared by OpenAI-compatible providers."""
+    """Runtime controls shared by OpenAI-compatible providers.
+
+    The initial backoff sets the delay step: retries use the first, second,
+    and subsequent bands of one-to-two, two-to-three, and three-to-four
+    steps, capped by the maximum backoff. Provider retry delays are minimums.
+    """
 
     max_concurrent_requests: int = Field(default=2, ge=1)
     rate_limit_max_wait_seconds: float = Field(default=10 * 60, ge=0)
-    rate_limit_initial_backoff_seconds: float = Field(default=5, gt=0)
-    rate_limit_max_backoff_seconds: float = Field(default=60, gt=0)
+    rate_limit_initial_backoff_seconds: float = Field(default=10, gt=0)
+    rate_limit_max_backoff_seconds: float = Field(default=40, gt=0)
     model_config = SettingsConfigDict(
         env_file="ai_vendors.env",
         env_file_encoding="utf-8",

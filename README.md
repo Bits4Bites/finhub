@@ -135,6 +135,27 @@ FINHUB_LLM_TASK__ANALYZE_TICKER_RESEARCH__USE_WEB_SEARCH=True
 FINHUB_LLM_TASK__ANALYZE_TICKER_RESEARCH__MAX_TOOL_CALLS=25
 ```
 
+#### AI rate limiting
+
+OpenAI, Azure OpenAI and OpenRouter calls use application-controlled waits for retryable
+HTTP 429 responses. The first retry waits a random 10-20 seconds, the second 20-30 seconds,
+and subsequent retries 30-40 seconds. The longest valid provider retry hint is a minimum
+wait, including when it exceeds 40 seconds. The SDK's separate short 429 retries are bypassed;
+its retry handling for other errors is unchanged. Quota and billing exhaustion remain non-retryable.
+
+These settings in `ai_vendors.env` are also overridable through the process environment:
+
+```env
+FINHUB_OPENAI_EXECUTION_RATE_LIMIT_MAX_WAIT_SECONDS=600
+FINHUB_OPENAI_EXECUTION_RATE_LIMIT_INITIAL_BACKOFF_SECONDS=10
+FINHUB_OPENAI_EXECUTION_RATE_LIMIT_MAX_BACKOFF_SECONDS=40
+```
+
+The initial backoff is the step used to generate the three delay bands; the maximum backoff
+caps generated delays, not provider minimum waits. There is no fixed retry count. The elapsed
+budget includes requests, queueing and waits, and retries stop when the next wait will not fit.
+It is not a hard in-flight request timeout; shorter caller or portfolio-slice deadlines still apply.
+
 #### AI diagnostics
 
 OpenAI-compatible calls log the task/model, available response and request IDs, response status,
