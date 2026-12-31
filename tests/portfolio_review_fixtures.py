@@ -1,14 +1,15 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from app.models import ai as models_ai
 from app.models import ai_portfolio_review as models_review
 from app.models import portfolio as models_portfolio
-from app.services import ai_helper, portfolio_verification
+from app.services import ai_helper, portfolio_review_sources, portfolio_verification
 from app.utils import ai_reference
 
 TICKERS = ["NASDAQ:AAPL", "NASDAQ:MSFT", "NASDAQ:GOOGL"]
@@ -31,6 +32,54 @@ RECOMMENDATIONS: list[models_review.PortfolioReviewHoldingRecommendation] = [
     "HOLD",
     "BUY_MORE",
 ]
+
+
+async def capture_source(
+    url: str,
+    *,
+    as_of: datetime | None = None,
+) -> portfolio_review_sources.SourceCapture:
+    """Provide a stable, dated synthetic source without making a network request."""
+    accessed_at = as_of or datetime.now(UTC) - timedelta(minutes=1)
+    normalized = ai_reference.normalize_url(url)
+    text = (
+        f"Reported financial conditions table as of {accessed_at.date().isoformat()}.\n"
+        f"Source: {normalized}\n"
+        "Issuer results establish financial resilience, business exposure and valuation risks.\n"
+        "Country growth, inflation and monetary policy affect issuer financial conditions.\n"
+        "Sector and industry conditions transmit through earnings, funding and operating risks."
+    )
+    return portfolio_review_sources.SourceCapture(
+        document=portfolio_review_sources.SourceDocument(
+            source_id=ai_reference.generate_source_id(url),
+            url=normalized,
+            final_url=normalized,
+            accessed_at=accessed_at,
+            content_id=hashlib.sha256(text.encode()).hexdigest(),
+            text=text,
+        )
+    )
+
+
+def assert_failed_review(
+    result: models_review.PortfolioReview,
+    *,
+    code: str = "AnalysisUnavailable",
+) -> None:
+    """Assert the public failure contract without permitting partial financial advice."""
+    assert result.review_status == "Failed"
+    assert result.error is not None
+    assert result.error.code == code, f"Expected {code}, got {result.error.code}"
+    assert result.overall_data_quality == "Insufficient"
+    assert not result.strengths
+    assert not result.risks
+    assert not result.holding_reviews
+    assert not result.target_portfolio
+    assert not result.major_rebalance_reasons
+    assert not result.references
+    assert result.action_plan is None
+    assert result.target_turnover is None
+    assert result.rebalance_recommended is None
 
 
 def holdings() -> list[models_portfolio.PortfolioHolding]:
@@ -263,12 +312,14 @@ class ReviewAI:
         self.assessment = copy.deepcopy(assessment)
         self.target = copy.deepcopy(target)
         self.citation_urls = citation_urls
+        self.now = datetime.now(UTC) - timedelta(minutes=1)
 
     async def __call__(self, task_id, prompt, **kwargs):
         if task_id == "REVIEW_PORTFOLIO_RESEARCH":
             data = self._research_response(prompt)
         elif task_id == "REVIEW_PORTFOLIO_VERIFY":
             research = _provider_input(prompt, "research")
+            documents = {document["source_id"]: document for document in research["documents"]}
             data = {
                 "checks": [
                     {
@@ -277,6 +328,9 @@ class ReviewAI:
                         "source_quality": "Primary",
                         "freshness": "Current",
                         "reference_ids": item["reference_ids"],
+                        "passage_ids": [
+                            documents[source_id]["passages"][0]["id"] for source_id in item["reference_ids"]
+                        ],
                         "supporting_summary": "The synthetic source supports the reported fact and reporting period.",
                         "source_locator": "Reported financial conditions table",
                         "reason": "The source supports the finding.",
@@ -340,7 +394,7 @@ class ReviewAI:
     def _research_response(self, prompt):
         context = _provider_input(prompt, "review_input")
         scope = _provider_input(prompt, "plan")["scope"]
-        now = datetime.now(UTC).isoformat()
+        now = self.now.isoformat()
         claims = []
         additions = []
         if scope["candidate_search"]:
@@ -373,7 +427,11 @@ class ReviewAI:
                     **copy.deepcopy(item),
                     "id": None,
                     "category": scope["category"],
-                    "affected_tickers": scope["affected_tickers"],
+                    "affected_tickers": [
+                        ticker
+                        for ticker in item.get("affected_tickers", scope["affected_tickers"])
+                        if ticker in scope["affected_tickers"]
+                    ],
                     "country_scope": scope["country_scope"],
                     "sector": scope["sector"],
                     "industry": scope["industry"],

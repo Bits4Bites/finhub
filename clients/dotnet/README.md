@@ -332,6 +332,17 @@ risks, per-holding recommendations, target portfolio, rebalance decision, option
 metadata, and canonical references. `AnalyzePortfolioRequest.InvestorTheme` is required,
 `CurrentAllocation` defaults to an empty collection, and `RebalancePlan` defaults to `false`.
 
+Unavailable reviews keep HTTP 502 and `result_type="PortfolioReview"` with `review_status="Failed"`.
+The converter returns `PortfolioReviewFailure` for that case; it preserves `AnalysisError`, optional known
+request/snapshot/budget metadata, empty analysis collections, and nullable unavailable financial metrics.
+`AnalyzePortfolioReviewFailureResponse` also supports the typed HTTP 502 envelope directly.
+Async responses preserve the same payload with task state `Failed` (`FAILED` on the wire).
+Check for this failure variant before reading financial recommendations.
+
+The original `PortfolioReview` required properties and getter types remain unchanged for usable reviews.
+The added failure variant avoids changing existing value-type getters such as `TargetTurnover` to nullable
+types, which would break already-compiled consumers. Construction and Spotlight contracts are unchanged.
+
 ## Portfolio spotlight
 
 The portfolio-spotlight contracts cover:

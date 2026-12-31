@@ -14,6 +14,10 @@ public sealed record PortfolioReview : IPortfolioAnalysisResult
     [JsonPropertyName("review_status")]
     public required PortfolioReviewStatus ReviewStatus { get; init; }
 
+    [JsonPropertyName("error")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AnalysisError? Error { get; init; }
+
     [JsonPropertyName("strategy")]
     public required PortfolioReviewStrategy Strategy { get; init; }
 

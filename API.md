@@ -1062,9 +1062,28 @@ curl -X POST 'http://localhost:8000/ai/analyze_portfolio' \
 - `PortfolioConstruction` returns the structured construction object documented under `/ai/build_portfolio`.
 - `PortfolioReview` returns a verified snapshot, `LongTerm` or `Swing` strategy, normalized budget,
   structured strengths and risks, one emoji-prefixed role and review per holding, a validated target portfolio,
-  target turnover, `rebalance_recommended` (`YES` or `NO`), and canonical references.
+  target turnover, `rebalance_recommended` (`YES` or `NO`), and canonical references when a usable review is available.
 
-A review recommends a major rebalance when the target exits a holding, introduces a holding, or has at least 20%
+`review_status` is `Complete`, `CompleteWithWarnings`, or `Failed`. A failed review returns HTTP `502`,
+retains `result_type="PortfolioReview"` and includes `error.code` and a safe `error.message`. It has
+`overall_data_quality="Insufficient"`, empty findings, targets and references, and `action_plan=null`.
+Known request, verified snapshot and budget metadata may remain; unavailable metadata and financial
+metrics are null or omitted. A failed review is not an empty or risk-free portfolio.
+
+`CompleteWithWarnings` may retain provisional findings when supporting information is inconclusive or
+inaccessible. Those findings are not confirmed facts. Affected holdings and topics appear in `data_gaps`
+and `validation_warnings`; data quality is no higher than `Low` and affected strength, risk and holding-review
+confidence is capped at 60. Provisional research alone cannot justify an `EXIT` or a new holding.
+Source `is_verified` describes provider attribution, not confirmation of each cited claim.
+
+| `error.code` | Meaning and caller action |
+|--------------|---------------------------|
+| `Timeout` | The review could not finish within the available time; retry later. |
+| `RateLimited` | Analysis is temporarily rate limited; retry later. |
+| `VerificationUnavailable` | Current holdings could not be verified against available market data; check the symbols and retry later. |
+| `AnalysisUnavailable` | No complete supported review is available; retry when data or service availability improves. |
+
+A usable review recommends a major rebalance when the target exits a holding, introduces a holding, or has at least 20%
 one-way turnover.
 
 | `rebalance_plan` | `rebalance_recommended` | `action_plan`    |
@@ -1081,7 +1100,7 @@ new cash on top of current holdings, a recurring budget funds only the next iter
 inferred at 10% of verified market value, rising to 15% only when that enables a whole-share purchase.
 
 Invalid themes, conflicting strategy cues, budgets, holdings, or currencies return HTTP `422`.
-An unavailable portfolio analysis returns HTTP `502`.
+Unavailable construction results also return HTTP `502`; their existing error response is unchanged.
 
 ### `POST /ai/start_analyze_portfolio_async` and `POST /ai/poll_analyze_portfolio_async`
 
@@ -1121,7 +1140,7 @@ Polling returns:
 | `202`       | `RUNNING`   | The task is still running.                          |
 | `200`       | `COMPLETED` | The standard analyze-portfolio payload in `data`.   |
 | `422`       | `FAILED`    | Request, strategy, budget, or holdings are invalid. |
-| `502`       | `FAILED`    | The portfolio analysis is unavailable.          |
+| `502`       | `FAILED`    | Analysis is unavailable; failed reviews retain their `Failed` result and error details in `data`. |
 | `500`       | `FAILED`    | The background task failed.                         |
 | `404`       | —           | The task ID is unknown or expired.                 |
 

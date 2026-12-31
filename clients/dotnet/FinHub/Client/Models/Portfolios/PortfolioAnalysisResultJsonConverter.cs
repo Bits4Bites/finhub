@@ -35,6 +35,12 @@ public sealed class PortfolioAnalysisResultJsonConverter : JsonConverter<IPortfo
         {
             "PortfolioConstruction" => document.RootElement.Deserialize<PortfolioConstruction>(options)
                 ?? throw new JsonException("Portfolio construction result cannot be null."),
+            "PortfolioReview"
+                when document.RootElement.TryGetProperty("review_status", out var reviewStatus)
+                    && reviewStatus.ValueKind == JsonValueKind.String
+                    && reviewStatus.GetString() == "Failed"
+                => document.RootElement.Deserialize<PortfolioReviewFailure>(options)
+                    ?? throw new JsonException("Failed portfolio review cannot be null."),
             "PortfolioReview" => document.RootElement.Deserialize<PortfolioReview>(options)
                 ?? throw new JsonException("Portfolio review result cannot be null."),
             var resultType => throw new JsonException(
@@ -56,6 +62,9 @@ public sealed class PortfolioAnalysisResultJsonConverter : JsonConverter<IPortfo
                 break;
             case PortfolioReview review:
                 JsonSerializer.Serialize(writer, review, options);
+                break;
+            case PortfolioReviewFailure failure:
+                JsonSerializer.Serialize(writer, failure, options);
                 break;
             default:
                 throw new JsonException(

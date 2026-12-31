@@ -17,7 +17,7 @@ from . import ai as models_ai
 from . import portfolio as models_portfolio
 from . import types as models_types
 
-PortfolioReviewStatus = Literal["Complete", "CompleteWithWarnings"]
+PortfolioReviewStatus = Literal["Complete", "CompleteWithWarnings", "Failed"]
 PortfolioReviewStrategy = Literal["LongTerm", "Swing"]
 PortfolioReviewRebalanceFlag = Literal["YES", "NO"]
 PortfolioReviewRiskLevel = Literal["Critical", "High", "Medium", "Low"]
@@ -536,6 +536,17 @@ class PortfolioReview(models_ai.StrictAIModel):
     and action plans do not use TRIM. Complete results have no validation
     warnings; CompleteWithWarnings results have at least one. An unrequested
     recommended rebalance returns ``"action_plan": null``.
+
+    CompleteWithWarnings can retain explicitly provisional research when
+    supporting information is inconclusive or inaccessible. Such research is
+    not confirmed fact, limits data quality to Low or lower and affected
+    assessment confidence to 60, and cannot alone justify EXIT or a new holding.
+    Evidence gaps identify the affected holdings and topics.
+
+    Failed means no usable review is available. It requires an error and
+    Insufficient data quality, contains no findings, recommendations, target,
+    turnover, action plan, or references, and may retain known request and
+    verified snapshot metadata. Unavailable metadata is null or omitted.
     """
 
     result_type: Literal["PortfolioReview"] = Field(
@@ -544,55 +555,69 @@ class PortfolioReview(models_ai.StrictAIModel):
     )
     as_of: datetime = Field(description="Timezone-aware timestamp when the review was finalized.")
     review_status: PortfolioReviewStatus = Field(
-        description="Completion status, including whether validation warnings were produced."
+        description="Complete, CompleteWithWarnings, or Failed when no usable review is available."
     )
-    strategy: PortfolioReviewStrategy = Field(description="Portfolio strategy reflected in the investor theme.")
-    country: models_types.CountryCode = Field(
-        description=("ISO 3166-1 alpha-2 market country code used for the review; input is trimmed and uppercased."),
+    error: models_ai.AnalysisError | None = Field(
+        default=None,
+        description="Required failure details for Failed; absent for a usable review.",
     )
-    investor_theme: models_types.NonEmptyString = Field(
+    strategy: PortfolioReviewStrategy | None = Field(
+        default=None,
+        description="Portfolio strategy reflected in the theme; may be unavailable only for Failed.",
+    )
+    country: models_types.CountryCode | None = Field(
+        default=None,
+        description="ISO two-letter market country, trimmed and uppercased; may be unavailable only for Failed.",
+    )
+    investor_theme: models_types.NonEmptyString | None = Field(
+        default=None,
         max_length=4000,
-        description="Investor goals, constraints, horizon, and risk context used by the review.",
+        description="Investor goals and constraints used by the review; may be unavailable only for Failed.",
     )
-    snapshot: PortfolioReviewSnapshot = Field(description="Verified current portfolio state.")
-    budget: models_portfolio.PortfolioBudget = Field(
-        description="Supplied or inferred new-money budget for one action-plan iteration."
+    snapshot: PortfolioReviewSnapshot | None = Field(
+        default=None,
+        description="Verified current portfolio state; may be unavailable only for Failed.",
     )
-    summary: models_types.NonEmptyString = Field(
+    budget: models_portfolio.PortfolioBudget | None = Field(
+        default=None,
+        description="Supplied or inferred new-money budget; may be unavailable only for Failed.",
+    )
+    summary: models_types.NonEmptyString | None = Field(
+        default=None,
         max_length=4000,
-        description="Concise overall assessment of portfolio alignment, strengths, and risks.",
+        description="Overall assessment of portfolio alignment, strengths, and risks; unavailable for Failed.",
     )
     strengths: list[PortfolioReviewStrength] = Field(
-        min_length=1,
         max_length=10,
-        description="Research-supported portfolio strengths.",
+        description="Research-supported portfolio strengths; empty only for Failed.",
     )
     risks: list[PortfolioReviewRisk] = Field(
-        min_length=1,
         max_length=10,
-        description="Material portfolio risks ordered from highest to lowest severity.",
+        description="Material portfolio risks ordered by severity; empty only for Failed.",
     )
     holding_reviews: list[PortfolioHoldingReview] = Field(
-        min_length=1,
         max_length=50,
-        description="One in-depth review for every verified current holding.",
+        description="One review for every verified current holding; empty only for Failed.",
     )
     target_portfolio: list[PortfolioReviewTargetPosition] = Field(
-        min_length=1,
         max_length=55,
-        description="Validated aspirational target holdings whose weights sum to one.",
+        description="Validated target holdings whose weights sum to one; empty only for Failed.",
     )
-    target_turnover: float = Field(
+    target_turnover: float | None = Field(
+        default=None,
         ge=0,
         le=1,
         allow_inf_nan=False,
-        description="One-way turnover between verified current and validated target allocations.",
+        description="One-way turnover between current and target allocations; unavailable for Failed.",
     )
     rebalance_requested: bool = Field(
         description="Whether the client requested executable actions for a recommended major rebalance."
     )
-    rebalance_recommended: PortfolioReviewRebalanceFlag = Field(
-        description="YES when EXIT, introduction, or at least 20 percent target turnover requires major rebalancing."
+    rebalance_recommended: PortfolioReviewRebalanceFlag | None = Field(
+        default=None,
+        description=(
+            "YES when EXIT, introduction, or at least 20 percent turnover requires rebalancing; unavailable for Failed."
+        ),
     )
     major_rebalance_reasons: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=10,
@@ -613,12 +638,11 @@ class PortfolioReview(models_ai.StrictAIModel):
     )
     validation_warnings: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
         max_length=20,
-        description="Source-attribution warnings and other caveats affecting the result.",
+        description="Provisional-research limitations, source-attribution warnings, and other caveats affecting the result.",
     )
     references: list[models_ai.ReferenceSource] = Field(
-        min_length=1,
         max_length=100,
-        description="Sources cited by the review.",
+        description="Sources cited by the review; empty only for Failed.",
     )
 
     @model_serializer(mode="wrap")
@@ -641,6 +665,8 @@ class PortfolioReview(models_ai.StrictAIModel):
     @model_validator(mode="after")
     def validate_review(self) -> Self:
         self._validate_metadata()
+        if self.review_status == "Failed":
+            return self
         current = {holding.ticker: holding for holding in self.snapshot.holdings}
         reviews = {review.ticker: review for review in self.holding_reviews}
         targets = {position.ticker: position for position in self.target_portfolio}
@@ -685,6 +711,47 @@ class PortfolioReview(models_ai.StrictAIModel):
     def _validate_metadata(self) -> None:
         if self.as_of.tzinfo is None or self.as_of.utcoffset() is None:
             raise ValueError("review as_of must be timezone-aware")
+        if self.review_status == "Failed":
+            if self.error is None:
+                raise ValueError("Failed review requires an error")
+            if self.overall_data_quality != "Insufficient":
+                raise ValueError("Failed review data quality must be Insufficient")
+            if (
+                self.summary is not None
+                or self.strengths
+                or self.risks
+                or self.holding_reviews
+                or self.target_portfolio
+                or self.target_turnover is not None
+                or self.rebalance_recommended is not None
+                or self.major_rebalance_reasons
+                or self.action_plan is not None
+                or self.references
+            ):
+                raise ValueError("Failed review cannot contain analysis, recommendations, or references")
+            if self.snapshot is not None:
+                if self.country is not None and self.country != self.snapshot.country:
+                    raise ValueError("review country must match snapshot country")
+                if self.budget is not None and self.budget.currency not in {None, self.snapshot.currency}:
+                    raise ValueError("review budget currency must match snapshot currency")
+            return
+        if self.error is not None:
+            raise ValueError("usable review cannot contain an error")
+        required_metadata = (
+            "strategy",
+            "country",
+            "investor_theme",
+            "snapshot",
+            "budget",
+            "summary",
+            "target_turnover",
+            "rebalance_recommended",
+        )
+        missing = [name for name in required_metadata if getattr(self, name) is None]
+        if missing:
+            raise ValueError(f"usable review requires metadata: {', '.join(missing)}")
+        if not all((self.strengths, self.risks, self.holding_reviews, self.target_portfolio, self.references)):
+            raise ValueError("usable review requires strengths, risks, holding reviews, targets, and references")
         if self.country != self.snapshot.country:
             raise ValueError("review country must match snapshot country")
         if self.review_status == "Complete" and self.validation_warnings:
@@ -807,3 +874,53 @@ class PortfolioReview(models_ai.StrictAIModel):
             unknown = set(risk.affected_tickers) - known_tickers
             if unknown:
                 raise ValueError(f"risk contains unknown current tickers: {sorted(unknown)}")
+
+
+class PortfolioReviewFailure(PortfolioReview):
+    """Failed-only Review result with safe error details and no financial advice.
+
+    Known request, snapshot, and budget metadata may be retained. Unknown
+    metadata is null or omitted; the input portfolio is not declared empty.
+    """
+
+    review_status: Literal["Failed"] = Field(default="Failed", description="No usable review is available.")
+    error: models_ai.AnalysisError = Field(description="Caller-facing reason and recovery guidance.")
+    strengths: list[PortfolioReviewStrength] = Field(
+        default_factory=list, max_length=0, description="Always empty because no usable assessment is available."
+    )
+    risks: list[PortfolioReviewRisk] = Field(
+        default_factory=list, max_length=0, description="Always empty because no usable assessment is available."
+    )
+    holding_reviews: list[PortfolioHoldingReview] = Field(
+        default_factory=list,
+        max_length=0,
+        description="Always empty; a failed review does not recommend holding actions.",
+    )
+    target_portfolio: list[PortfolioReviewTargetPosition] = Field(
+        default_factory=list,
+        max_length=0,
+        description="Always empty; a failed review does not propose target holdings.",
+    )
+    major_rebalance_reasons: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
+        default_factory=list,
+        max_length=0,
+        description="Always empty; a failed review does not recommend rebalancing.",
+    )
+    action_plan: PortfolioReviewActionPlan | None = Field(default=None, description="Always null for Failed.")
+    overall_data_quality: models_types.DataQuality = Field(
+        default="Insufficient",
+        description="Always Insufficient because no usable review is available.",
+    )
+    data_gaps: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
+        default_factory=list,
+        max_length=20,
+        description="Known data limitations affecting the unavailable review.",
+    )
+    validation_warnings: list[Annotated[models_types.NonEmptyString, Field(max_length=4000)]] = Field(
+        default_factory=list,
+        max_length=20,
+        description="Caller-visible caveats about the unavailable result.",
+    )
+    references: list[models_ai.ReferenceSource] = Field(
+        default_factory=list, max_length=0, description="Always empty because no review findings are returned."
+    )

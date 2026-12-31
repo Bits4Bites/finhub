@@ -8,7 +8,7 @@ from unittest import mock
 import pytest
 
 from app.models import portfolio as models_portfolio
-from app.services import ai_helper, portfolio_budget, portfolio_verification, stocks
+from app.services import ai_helper, portfolio_budget, portfolio_review_sources, portfolio_verification, stocks
 from app.services import msai_review_portfolio as service
 from app.utils import cache as cache_store
 from tests import portfolio_review_fixtures as fixtures
@@ -137,6 +137,7 @@ def _invoke_review(
         mock.patch.object(cache_store, "get", new=memory_cache.get),
         mock.patch.object(cache_store, "set", new=memory_cache.set),
         mock.patch.object(ai_helper, "ai_exec_task", new=ai),
+        mock.patch.object(portfolio_review_sources, "capture_source", new=fixtures.capture_source),
         mock.patch.object(stocks, "resolve_symbol", new=resolver),
     ):
         return asyncio.run(
@@ -278,16 +279,18 @@ def test_ai_review_portfolio_rejects_unsupported_long_term_sale_intent(
     assessment["holding_reviews"][0]["recommendation"] = recommendation
     assessment["holding_reviews"][0]["exit_reason"] = exit_reason
 
-    with pytest.raises(service.PortfolioReviewAIError):
-        _invoke_review(
-            fixtures.holdings(),
-            country="US",
-            investor_theme=theme,
-            ai=_review_ai(
-                budget=budget,
-                assessment_data=assessment,
-            ),
-        )
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme=theme,
+        ai=_review_ai(
+            budget=budget,
+            assessment_data=assessment,
+        ),
+    )
+
+    fixtures.assert_failed_review(result)
+    assert result.budget.amount == 500
 
 
 @pytest.mark.parametrize(
@@ -558,14 +561,16 @@ def test_ai_review_portfolio_surfaces_market_verification_failure():
         _DEFAULT_PRICES,
         failures={"NASDAQ:AAPL": OSError("market data unavailable")},
     )
-    with pytest.raises(portfolio_verification.PortfolioVerificationError):
-        _invoke_review(
-            fixtures.holdings(),
-            country="US",
-            investor_theme="Long-term growth.",
-            ai=boundaries.QueuedAI(),
-            market=market,
-        )
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme="Long-term growth.",
+        ai=boundaries.QueuedAI(),
+        market=market,
+    )
+
+    fixtures.assert_failed_review(result, code="VerificationUnavailable")
+    assert result.snapshot is None
 
 
 def test_ai_review_portfolio_reports_addition_price_verification_failure():
@@ -573,26 +578,28 @@ def test_ai_review_portfolio_reports_addition_price_verification_failure():
         fixtures.verified_portfolio(),
         rate=Decimal("0.10"),
     )
-    with pytest.raises(service.PortfolioReviewAIError):
-        _invoke_review(
-            fixtures.holdings(),
-            country="US",
-            investor_theme="Long-term durable growth.",
-            rebalance_plan=True,
-            ai=_review_ai(
-                budget=inferred,
-                research_data=_research_with_nvda(),
-                assessment_data=_assessment_with_nvda(),
-                target_data=_target_with_nvda(
-                    (0.45, 0.27, 0.18, 0.10),
-                    retain_google=True,
-                ),
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme="Long-term durable growth.",
+        rebalance_plan=True,
+        ai=_review_ai(
+            budget=inferred,
+            research_data=_research_with_nvda(),
+            assessment_data=_assessment_with_nvda(),
+            target_data=_target_with_nvda(
+                (0.45, 0.27, 0.18, 0.10),
+                retain_google=True,
             ),
-            prices={
-                **_DEFAULT_PRICES,
-                "NASDAQ:NVDA": None,
-            },
-        )
+        ),
+        prices={
+            **_DEFAULT_PRICES,
+            "NASDAQ:NVDA": None,
+        },
+    )
+
+    fixtures.assert_failed_review(result)
+    assert result.snapshot is not None
 
 
 def test_ai_review_portfolio_reports_ai_provider_failure():
@@ -600,24 +607,28 @@ def test_ai_review_portfolio_reports_ai_provider_failure():
         del args, kwargs
         raise ai_helper.LLMRateLimitError("retry budget exhausted")
 
-    with pytest.raises(service.PortfolioReviewAIError):
-        _invoke_review(
-            fixtures.holdings(),
-            country="US",
-            investor_theme="Long-term growth. Total budget USD 500.",
-            ai=rate_limited,
-        )
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme="Long-term growth. Total budget USD 500.",
+        ai=rate_limited,
+    )
+
+    fixtures.assert_failed_review(result, code="RateLimited")
+    assert result.snapshot is not None
+    assert result.budget.amount == 500
 
 
 @pytest.mark.parametrize("completion", ["not-json", '{"unexpected": "response"}'])
 def test_ai_review_portfolio_rejects_invalid_structured_ai_output(completion):
-    with pytest.raises(service.PortfolioReviewAIError):
-        _invoke_review(
-            fixtures.holdings(),
-            country="US",
-            investor_theme="Long-term growth. Total budget USD 500.",
-            ai=mock.AsyncMock(return_value=ai_helper.LLMResponse(completion=completion)),
-        )
+    result = _invoke_review(
+        fixtures.holdings(),
+        country="US",
+        investor_theme="Long-term growth. Total budget USD 500.",
+        ai=mock.AsyncMock(return_value=ai_helper.LLMResponse(completion=completion)),
+    )
+
+    fixtures.assert_failed_review(result)
 
 
 def test_ai_review_portfolio_repeated_calls_return_equal_public_results():

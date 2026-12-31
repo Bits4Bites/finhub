@@ -67,5 +67,14 @@ class AnalyzePortfolioResponse(BaseResponse[AnalyzePortfolioResult]):
     """Response envelope containing a structured review or constructed portfolio."""
 
 
+class AnalyzePortfolioReviewFailureResponse(AnalyzePortfolioResponse):
+    """Response envelope retaining an unavailable Review and its failure details."""
+
+    data: models_review.PortfolioReviewFailure | None = Field(
+        default=None,
+        description="Failed Review with safe error details and no financial advice.",
+    )
+
+
 class AnalyzePortfolioAsyncResponse(async_task.AsyncTaskResponse[AnalyzePortfolioResult]):
     """Background-task response for portfolio review or construction."""

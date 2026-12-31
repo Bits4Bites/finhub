@@ -142,6 +142,9 @@ HTTP 429 responses. The first retry waits a random 10-20 seconds, the second 20-
 and subsequent retries 30-40 seconds. The longest valid provider retry hint is a minimum
 wait, including when it exceeds 40 seconds. The SDK's separate short 429 retries are bypassed;
 its retry handling for other errors is unchanged. Quota and billing exhaustion remain non-retryable.
+Within a worker, new logical calls and application-owned 429 retries sharing a configured provider,
+tier and model honor the same recovery cooldown at admission. A peer's longer cooldown can extend admission
+waiting, but cannot override a shorter caller deadline or force a wait beyond the retry budget.
 
 These settings in `ai_vendors.env` are also overridable through the process environment:
 
@@ -174,25 +177,95 @@ adjudication or target design. Each research request has a five-minute limit and
 analysis has a ten-minute limit. The default research/synthesis model is `gpt-6.2-sol`.
 Incomplete checked areas remain explicit gaps; a no-risk result is not an exhaustive clearance.
 
-Review is thorough: historical financial enrichment, every issuer plus country and known material
-sector/industry research, independently checked source content, parallel initial and blind independent
-assessments, adjudicated target alternatives, quantitative/whole-share comparisons, independent
-critique and final target selection. Research and source-check requests run at most four concurrently
-with five-minute per-request limits and remaining shared twenty-minute research/fifteen-minute
-verification budgets. The complete review has a fifty-five-minute limit. Deep judgment defaults to
-`gpt-6.3-astra`; source verification, independent assessment and critique use `gpt-6.2-sol`;
-fixed-action explanation retains `gpt-6-luna`. These are configurable defaults, not benchmark claims.
+Review is thorough but uses only five AI roles: `PLAN`, `RESEARCH`, `VERIFY`, `TARGET` and `DECIDE`.
+Its hybrid planner starts with deterministic mandatory coverage and optionally adds investor-specific
+questions using `gpt-6-luna` on the LowCost tier. Planning has a sixty-second total deadline, including
+queueing and retries, and falls back to baseline questions without changing the original theme, strategy
+or budget. At most two optional candidate queries share one research request.
+
+Historical financial enrichment remains application-owned. Review builds mandatory issuer, supplied-country
+and known material-exposure assignments before any research. Web-enabled research proposes facts and direct
+source URLs in five-issuer or six-topic packs; its output is provisional, not verified coverage.
+Exposure packs include compact per-holding sector, industry and known sector-weight information. Different
+business models require their own sourced transmission, not a generic finding copied to every holding.
+Only discovery uses web tools, with Medium search context, High reasoning and a twelve-tool allowance.
+`WEB_SEARCH_CONTEXT_SIZE` remains an overridable task default; omitting it preserves the reasoning-based
+default for other flows.
+
+The application captures each proposed document once and reuses successful captures for one hour.
+The Review-only reader accepts public HTTPS HTML, text and text-based PDFs; it checks every DNS address
+and redirect, pins the checked destination while retaining TLS hostname verification, and sends no
+application credentials, cookies or proxy settings. Up to four document captures run concurrently.
+Each capture has a forty-five-second limit, an eight-megabyte download cap, at most sixty PDF pages and
+240,000 extracted characters. The shared Review limit is sixty-four source attempts. Inaccessible,
+encrypted, scanned, oversized or unsupported documents remain unavailable; partial captures are explicit
+limitations. PDF font decoding uses `pypdf[fonts]`.
+
+Independent checks receive only deterministic, location-identified passages from those captured versions,
+not another browser session. Web tools are disabled by application policy for verification, planning,
+target design and final judgment even if a task's environment settings enable them. At most twenty-four
+findings and twelve sources enter a verification pack; its serialized evidence and source context together
+are capped at 48,000 UTF-8 bytes, with up to 8,000 bytes of passages per document. Checks must identify actual
+assigned passages for every source asserted to support a confirmed finding. Packs split rather than squeezing
+necessary supporting context out to accommodate longer proposals. Captured document identity and context participate in cache
+keys, so a verdict cannot be reused for a different captured version.
+
+Coverage is measured **after** independent checking. `Unconfirmed` findings and safe-source retrieval or
+parsing failures (`SourceUnavailable`) remain **provisional**, not independently supported facts.
+Application-owned evidence states accompany the research into both target design and independent final
+judgment; they are separate from provider-attribution flags. Such uncertainty does not trigger focused
+replacement or fail the entire Review. The result is `CompleteWithWarnings`, with affected holdings/topics
+in `data_gaps`, data quality no higher than `Low`, and affected strength/risk/holding confidence capped at 60.
+Neither EXIT nor a new holding can rely on provisional research alone: exits need Supported issuer
+evidence cited for that holding; additions need Supported candidate research. Qualified provisional
+context does not veto an otherwise supported exit.
+Contradictions, unsafe URLs, future-dated sources, unknown identities/references and malformed passage
+proof remain rejected. Unrecognized or unattempted capture failures are not silently treated as safe access failures.
+
+Temporary research failures, missing findings and genuinely rejected evidence share at most two focused
+replacement requests before optional candidates. Supported and provisional findings are retained without
+re-auditing them. Only missing issuer/country/holding-exposure assignments are replaced, with
+application-owned rejection feedback; an unsuccessful focused assignment
+is not repeated. Filtered or invalid provider responses are not reissued to force coverage.
+Discovery, capture, verification and replacements share one twenty-minute evidence window, with
+five-minute AI request limits and at most twelve verification requests in total. The fifty-five-minute
+whole-review limit remains. Exhaustion without usable coverage returns `Failed`, not fabricated support.
+Request counts depend on bounded evidence packs rather than a separate call for every issuer and question.
+
+One `gpt-6.3-astra` judgment produces the assessment and target alternatives. Application calculations
+compare their historical risk, concentration and funded whole-share steps; one independent `gpt-6.2-sol`
+judgment checks the assessment against underlying financial inputs and research, then selects an existing option.
+Source verification also uses
+`gpt-6.2-sol`. Independent review can reject every unsupported option rather than force an approval.
+Final actions and their explanations reuse accepted judgments without another AI call.
+These are configurable model defaults, not benchmark claims. Validated stages remain cached for one hour;
+source checks exclude portfolio weights and budgets so content-equivalent checks can be reused.
+Malformed/incomplete check identities are evicted rather than poisoning later attempts. Stage logs include
+available token counts and duration, plus per-evidence provisional/rejection codes and affected tickers, without printing
+source text or prompts. Protocol failures such as missing/duplicate checks or unknown passages are distinct
+from unconfirmed, stale or contradicted facts.
+
+Terminal Review failures return an application-owned `Failed` analysis instead of raising an operational
+error to service callers. The result contains safe error details, Insufficient data quality, no financial
+advice or action plan, and any known normalized request, verified snapshot and budget metadata.
+Unknown financial metrics remain unavailable rather than zero. Invalid requests and caller cancellation
+still propagate. Existing retries, focused recovery, source checks and successful-result constraints remain.
+Failed analyses never enter the successful hourly result cache. The API retains HTTP 502 and includes the
+failed Review in `data`; asynchronous tasks retain it with `FAILED` state, not `COMPLETED`.
+Spotlight and Construction retain their existing failure behavior.
 
 Validated research uses canonical source identities. Unavailable slices are not blindly retried;
-deep review cannot continue without supported issuer, country and known material-exposure coverage.
+deep review requires usable issuer, country and known material-exposure coverage, including explicitly
+qualified provisional research when independent factual confirmation is unavailable.
 Provider attribution verifies source provenance, not factual truth, and unmatched attribution remains
 non-fatal with `is_verified=false`. Target comparisons distinguish aspirational weights from the next
 funded whole-share step; prices, quantities, policy, cash ledgers and rebalance flags remain application-owned.
 Historical target-risk comparisons use common trading dates across current holdings and every alternative;
 fewer than sixty shared daily returns makes those comparative metrics unavailable rather than zero.
 No workflow or model choice guarantees that provider filtering will not occur.
-Failures and explicit refusals are logged at warning level, including refusals in otherwise
-completed responses. Normal diagnostics omit prompts, response text, and search queries.
+Provider failures and explicit refusals are logged at warning level, including refusals in otherwise
+completed responses. Terminal Review failures log their internal cause without exposing it in the
+returned error details. Normal diagnostics omit prompts, response text, and search queries.
 
 For detailed investigation, set the **process environment variable** `LLM_DEBUG_MODE=true`
 before starting the AI-task server. This additionally logs provider response bodies (up to

@@ -168,6 +168,10 @@ class LLMTaskConfig(BaseSettings):
     An empty value is treated as omitted. XHigh and Max require a native
     OpenAI/Azure Responses model that supports the selected effort.
     ``request_timeout_seconds`` optionally overrides the provider-client timeout.
+    ``web_search_context_size`` accepts case-insensitive ``low``, ``medium`` or
+    ``high`` for native OpenAI/Azure search, independently of reasoning depth.
+    Blank or omitted values retain the reasoning-based search default. Other
+    providers keep their existing search behavior.
     """
 
     task_name: str = ""
@@ -176,6 +180,7 @@ class LLMTaskConfig(BaseSettings):
     model: str = ""
     reasoning_effort: ReasoningEffort | None = None
     use_web_search: bool = False
+    web_search_context_size: typing.Literal["low", "medium", "high"] | None = None
     max_tool_calls: int = 0
     request_timeout_seconds: float | None = Field(default=None, gt=0, allow_inf_nan=False)
 
@@ -188,6 +193,12 @@ class LLMTaskConfig(BaseSettings):
                 normalized.casefold(), normalized.title()
             ) or None
         return v
+
+    @field_validator("web_search_context_size", mode="before")
+    @classmethod
+    def _normalize_web_search_context_size(cls, value: object) -> object:
+        """Normalize the documented native search sizes without changing reasoning."""
+        return value.strip().lower() or None if isinstance(value, str) else value
 
 
 class OpenAIExecutionSettings(BaseSettings):

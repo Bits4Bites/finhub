@@ -7,4 +7,5 @@ public enum PortfolioReviewStatus
 {
     Complete,
     CompleteWithWarnings,
+    Failed,
 }

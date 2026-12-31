@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import math
 import os
 import random
 import time
@@ -432,6 +433,7 @@ async def ai_exec_task(
     country: str = "",
     response_json_schema: Mapping[str, object] | None = None,
     schema_name: str = "json_responses",
+    allow_web_search: bool = True,
 ) -> LLMResponse:
     """Execute a configured AI task and return its normalized provider response.
 
@@ -449,6 +451,9 @@ async def ai_exec_task(
             OpenAI-compatible outputs require all declared properties, preserving
             nullable types. The supplied schema is not modified.
         schema_name: Provider-facing name for ``response_json_schema``.
+        allow_web_search: Set ``False`` for a request that must use supplied
+            evidence only, even when the configured task enables web tools.
+            Does not mutate shared task settings or enable a disabled tool.
 
     Returns:
         An :class:`LLMResponse` containing generated text, provider error state,
@@ -469,10 +474,13 @@ async def ai_exec_task(
         :func:`ai_exec_prompt`. Retryable OpenAI-compatible rate limits use
         randomized waits no shorter than provider retry hints, within the
         configured elapsed-time budget and any shorter caller deadline.
+        A peer request can extend recovery waiting for the same configured model.
     """
     task_cfg = config.settings_llm_task.tasks.get(task_id)
     if not task_cfg:
         raise ValueError(f"LLM task configuration for task_id '{task_id}' not found.")
+    if not allow_web_search:
+        task_cfg = task_cfg.model_copy(update={"use_web_search": False})
     return await ai_exec_prompt(
         task_cfg,
         prompt,
@@ -535,6 +543,7 @@ async def ai_exec_prompt(
         Retryable OpenAI-compatible rate limits use randomized waits no shorter
         than provider retry hints, within the configured elapsed-time budget
         and any shorter caller deadline.
+        A peer request can extend recovery waiting for the same configured model.
     """
     used_vendor = task_cfg.vendor.upper()
     match used_vendor:
@@ -684,6 +693,10 @@ _OPENAI_LIMITERS: weakref.WeakKeyDictionary[
     asyncio.AbstractEventLoop,
     dict[tuple[str, str, str], asyncio.Semaphore],
 ] = weakref.WeakKeyDictionary()
+_OPENAI_COOLDOWNS: weakref.WeakKeyDictionary[
+    asyncio.AbstractEventLoop,
+    dict[tuple[str, str, str], float],
+] = weakref.WeakKeyDictionary()
 
 
 def _openai_provider_name(vendor: str) -> str:
@@ -695,19 +708,58 @@ def _openai_provider_name(vendor: str) -> str:
     return normalized
 
 
+def _openai_execution_key(task_cfg: config.LLMTaskConfig) -> tuple[str, str, str]:
+    """Identify the configured provider, service tier and model sharing admission limits."""
+    return (
+        _openai_provider_name(task_cfg.vendor),
+        task_cfg.tier.strip().upper(),
+        task_cfg.model,
+    )
+
+
 def _openai_limiter(task_cfg: config.LLMTaskConfig) -> asyncio.Semaphore:
     loop = asyncio.get_running_loop()
     loop_limiters = _OPENAI_LIMITERS.setdefault(loop, {})
-    key = (
-        _openai_provider_name(task_cfg.vendor),
-        task_cfg.tier.upper(),
-        task_cfg.model,
-    )
+    key = _openai_execution_key(task_cfg)
     limiter = loop_limiters.get(key)
     if limiter is None:
         limiter = asyncio.Semaphore(config.settings_openai_execution.max_concurrent_requests)
         loop_limiters[key] = limiter
     return limiter
+
+
+async def _wait_for_openai_cooldown(task_cfg: config.LLMTaskConfig, started_at: float) -> None:
+    """Delay admission while a peer's rate-limit recovery window remains active.
+
+    Args:
+        task_cfg: Provider, tier and model of the new or retrying request.
+        started_at: Monotonic start of the logical request, including queueing.
+
+    Raises:
+        LLMRateLimitError: If the shared wait cannot fit the remaining elapsed
+            retry budget, or that budget expired after a group rate limit.
+            A shorter caller deadline can cancel the wait.
+
+    Notes:
+        Peers can extend the window while this request waits. Other configured
+        provider/tier/model groups remain independent, and no provider minimum
+        is shortened to force an HTTP attempt.
+    """
+    cooldowns = _OPENAI_COOLDOWNS.setdefault(asyncio.get_running_loop(), {})
+    key = _openai_execution_key(task_cfg)
+    while True:
+        now = time.monotonic()
+        recovery_deadline = cooldowns.get(key, 0)
+        delay = recovery_deadline - now
+        remaining = config.settings_openai_execution.rate_limit_max_wait_seconds - (now - started_at)
+        if (recovery_deadline > started_at and remaining <= 0) or delay > remaining:
+            raise LLMRateLimitError(
+                f"{_openai_provider_name(task_cfg.vendor)} model '{task_cfg.model}' "
+                "cannot recover from the shared rate limit within its retry window."
+            )
+        if delay <= 0:
+            return
+        await asyncio.sleep(delay)
 
 
 def _rate_limit_error_code(exc: openai.RateLimitError) -> str | None:
@@ -736,7 +788,7 @@ def _parse_retry_after(value: str) -> float | None:
         if retry_at.tzinfo is None:
             retry_at = retry_at.replace(tzinfo=UTC)
         seconds = (retry_at - datetime.now(UTC)).total_seconds()
-    return max(0.0, seconds)
+    return max(0.0, seconds) if math.isfinite(seconds) else None
 
 
 def _provider_retry_delay(exc: openai.RateLimitError) -> float | None:
@@ -747,7 +799,9 @@ def _provider_retry_delay(exc: openai.RateLimitError) -> float | None:
         if value is None:
             continue
         try:
-            delays.append(max(0.0, float(value) / 1000))
+            delay = float(value) / 1000
+            if math.isfinite(delay):
+                delays.append(max(0.0, delay))
         except ValueError:
             continue
     retry_after = headers.get("retry-after")
@@ -797,6 +851,7 @@ async def _execute_openai_request(
     while True:
         try:
             async with _openai_limiter(task_cfg):
+                await _wait_for_openai_cooldown(task_cfg, started_at)
                 if is_openrouter:
                     return await client.chat.completions.create(**request_kwargs)
                 return await client.responses.create(**request_kwargs)
@@ -810,6 +865,9 @@ async def _execute_openai_request(
             provider_delay = _provider_retry_delay(exc)
             if provider_delay is not None:
                 delay = max(delay, provider_delay)
+            cooldowns = _OPENAI_COOLDOWNS.setdefault(asyncio.get_running_loop(), {})
+            key = _openai_execution_key(task_cfg)
+            cooldowns[key] = max(cooldowns.get(key, 0), time.monotonic() + delay)
             if remaining <= 0 or delay > remaining:
                 raise LLMRateLimitError(
                     f"{_openai_provider_name(task_cfg.vendor)} model '{task_cfg.model}' "
@@ -852,15 +910,17 @@ async def _exec_prompt_openai_client(
     max_tool_calls = (
         task_cfg.max_tool_calls if task_cfg.max_tool_calls > 0 else _MAX_TOOL_CALLS_BY_REASONING[reasoning_effort]
     )
+    search_context_size = task_cfg.web_search_context_size or _SEARCH_CONTEXT_SIZE_BY_REASONING[reasoning_effort]
     timer_start = time.perf_counter()
     logging.info(
-        "_exec_prompt_openai_client('%s') - Using {%s - %s - %s} | Web search: %s | Reasoning: %s "
-        "| Max tool calls: %d | Prompt:",
+        "_exec_prompt_openai_client('%s') - Using {%s - %s - %s} | Web search: %s | Search context: %s "
+        "| Reasoning: %s | Max tool calls: %d | Prompt:",
         task_cfg.task_name,
         task_cfg.vendor,
         task_cfg.tier,
         task_cfg.model,
         task_cfg.use_web_search,
+        search_context_size if use_web_search and not is_openrouter else None,
         task_cfg.reasoning_effort,
         max_tool_calls,
     )
@@ -906,7 +966,7 @@ async def _exec_prompt_openai_client(
             request_kwargs["tools"] = [
                 {
                     "type": "web_search",
-                    "search_context_size": _SEARCH_CONTEXT_SIZE_BY_REASONING[reasoning_effort],
+                    "search_context_size": search_context_size,
                     "user_location": {
                         "type": "approximate",
                         "country": country,

@@ -4,12 +4,26 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 ReferenceSourceType = Literal["Regulatory", "Exchange", "Issuer", "MarketData", "Research", "News", "Other"]
+AnalysisErrorCode = Literal["Timeout", "RateLimited", "VerificationUnavailable", "AnalysisUnavailable"]
 
 
 class StrictAIModel(BaseModel):
     """Base model for AI contracts that reject undeclared fields."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+class AnalysisError(StrictAIModel):
+    """Caller-facing reason why no usable analysis is available."""
+
+    code: AnalysisErrorCode = Field(
+        description="Timeout, RateLimited, VerificationUnavailable, or AnalysisUnavailable.",
+    )
+    message: str = Field(
+        min_length=1,
+        max_length=4000,
+        description="Safe explanation of the unavailable result and any useful recovery action.",
+    )
 
 
 class ReferenceSourceMetadata(StrictAIModel):

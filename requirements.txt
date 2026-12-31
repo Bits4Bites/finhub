@@ -13,6 +13,7 @@ xxhash>=4.1.0,<5.0
 httpx2>=2.16.2,<3.0
 requests>=2.34.2,<3.0
 beautifulsoup4>=4.15.0,<5.0
+pypdf[fonts]>=6.21.4,<7.0
 numpy>=2.5.5,<3.0
 pandas>=3.1.2,<4.0
 cloudscraper>=1.2.71,<2.0

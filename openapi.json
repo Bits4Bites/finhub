@@ -863,7 +863,7 @@
           "ai"
         ],
         "summary": "Analyze Portfolio",
-        "description": "Construct a sparse portfolio or review an established portfolio.\n\nArgs:\n    request: Country, investor theme, submitted allocation, and\n        review action-plan preference.\n\nReturns:\n    A discriminated ``PortfolioConstruction`` or ``PortfolioReview``\n    result in ``data``.\n\nNotes:\n    ``result_type`` identifies the returned portfolio result.\n    ``rebalance_plan`` applies only to review results.",
+        "description": "Construct a sparse portfolio or review an established portfolio.\n\nArgs:\n    request: Country, investor theme, submitted allocation, and\n        review action-plan preference.\n\nReturns:\n    A discriminated ``PortfolioConstruction`` or ``PortfolioReview``\n    result in ``data``.\n\nNotes:\n    ``result_type`` identifies the returned portfolio result.\n    ``rebalance_plan`` applies only to review results.\n    Inconclusive or inaccessible supporting information can remain\n    provisional in ``CompleteWithWarnings``, with explicit evidence gaps\n    and reduced confidence. Provisional research alone does not justify\n    an EXIT or new holding.\n    An unavailable review returns HTTP 502 with ``review_status=\"Failed\"``\n    and safe error details in ``data``. It contains no recommendations or\n    action plan; any retained snapshot is context, not an assessment.",
         "operationId": "analyze_portfolio_ai_analyze_portfolio_post",
         "requestBody": {
           "content": {
@@ -932,11 +932,19 @@
             }
           },
           "502": {
-            "description": "The portfolio analysis is unavailable.",
+            "description": "No usable analysis is available; a failed Review remains in data with error details.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/AnalyzePortfolioReviewFailureResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/BaseResponse"
+                    }
+                  ],
+                  "title": "Response 502 Analyze Portfolio Ai Analyze Portfolio Post"
                 }
               }
             }
@@ -955,7 +963,7 @@
           "ai"
         ],
         "summary": "Start Analyze Portfolio Async",
-        "description": "Start or reuse an asynchronous construction-or-review task.\n\nArgs:\n    request: Required country, investor theme, submitted allocation, and\n        optional review action-plan preference.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_analyze_portfolio_async`` with the\n    task ID to retrieve the construction or review result.",
+        "description": "Start or reuse an asynchronous construction-or-review task.\n\nArgs:\n    request: Required country, investor theme, submitted allocation, and\n        optional review action-plan preference.\n\nReturns:\n    A task identifier and state in ``extra``, or the current outcome of an\n    equivalent task. Poll ``/ai/poll_analyze_portfolio_async`` with the\n    task ID to retrieve the construction or review result.\n\nNotes:\n    Provisional research can produce ``CompleteWithWarnings`` with explicit\n    evidence gaps and reduced confidence instead of an unavailable review.\n    An unavailable review has task state ``FAILED`` and retains its\n    ``review_status=\"Failed\"`` result and error details in ``data``.",
         "operationId": "start_analyze_portfolio_async_ai_start_analyze_portfolio_async_post",
         "requestBody": {
           "content": {
@@ -1043,7 +1051,7 @@
             }
           },
           "502": {
-            "description": "The portfolio analysis is unavailable.",
+            "description": "No usable portfolio analysis is available; failed reviews retain their error details.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1191,7 +1199,7 @@
             }
           },
           "502": {
-            "description": "The portfolio analysis is unavailable.",
+            "description": "No usable portfolio analysis is available; failed reviews retain their error details.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3479,8 +3487,8 @@
         ],
         "summary": "Get Index Companies",
         "description": "Return available constituents for a market index.\n\nDeprecated:\n    Clients should migrate to ``GET /market/index/{country}-{index}/members``,\n    for example ``GET /market/index/US-NASDAQ100/members``. This endpoint\n    remains available for existing clients. The replacement retains the\n    member profile fields but reports unsupported, unavailable, or empty\n    indexes with application status 404 and ``data=[]``.\n\nArgs:\n    index: Case-insensitive index identifier; surrounding whitespace is\n        ignored. Supported values include\n        ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,\n        SP500, SP600, VN30, and VN100.\n\nReturns:\n    Companies in ``data``, retaining their published order. A supported\n    index with no constituents and an unknown index both return an empty list.",
-        "deprecated": true,
         "operationId": "get_index_companies_stocks_index__index__companies_get",
+        "deprecated": true,
         "security": [
           {
             "APIKeyHeader": []
@@ -3906,6 +3914,111 @@
         }
       }
     },
+    "/market/index/{index_id}": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Get Market Index",
+        "description": "Return the constituent companies/securities in a market-index snapshot.\n\nDeprecated:\n    Clients should migrate to ``GET /market/index/{country}-{index}/members``,\n    for example ``GET /market/index/AU-ASX20/members``. This endpoint remains\n    available for existing clients. The replacement uses the standard response\n    envelope, names companies with ``name`` instead of ``company``, and does\n    not include the snapshot ``date``. Empty or unavailable membership uses\n    application status 404 with ``data=[]``.\n\nArgs:\n    index_id: Supported market index identifier, matched case-insensitively.\n\nReturns:\n    An ``application/json`` object shaped as ``{\"date\": \"YYYY-MM-DD\", \"data\": [...]}``,\n    returned directly without a FinHub response envelope or ``status``/``message``\n    fields.\n\n    ``date`` is the snapshot date, not a live quote timestamp. ``data`` is a\n    list of constituent objects in published order, not a symbol-keyed mapping.\n    An available snapshot with no constituents has an empty ``data`` list.\n\n    Constituent fields are:\n    - ``symbol``: Published uppercase ``EXCHANGE:CODE`` identifier, for example\n      ``ASX:CBA``, ``NASDAQ:AAPL``, or ``HOSE:VIC``.\n    - ``company``: Company or issuer name.\n    - ``sector``: Sector or industry label, when provided by the snapshot.\n    - ``market_cap``: Integer market capitalization in the reported market\n      currency, when provided. No currency code is included.\n\n    Optional fields vary by index and snapshot. A record may include\n    ``sector``, ``market_cap``, or both. Unavailable optional fields are\n    omitted, not filled with default values. Capitalization values are not\n    converted to a common currency.\n\nNotes:\n    This is constituent membership data, not index prices or performance.\n    Constituents may not reflect real-time changes. Unsupported or unavailable\n    index IDs return HTTP 404.",
+        "operationId": "get_market_index_market_index__index_id__get",
+        "deprecated": true,
+        "parameters": [
+          {
+            "name": "index_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The market index ID to retrieve. Allowed values: ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, VN100.",
+              "title": "Index Id"
+            },
+            "description": "The market index ID to retrieve. Allowed values: ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, VN100."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The requested index is unsupported or unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BaseResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/market/index/{country}-{index}/members": {
+      "get": {
+        "tags": [
+          "market"
+        ],
+        "summary": "Get Index Members",
+        "description": "Return member company profiles for a market index.\n\nArgs:\n    country: Country label, such as ``AU``, ``US``, or ``VN``.\n        This is only a placeholder for now, not used to filter results.\n    index: Case-insensitive index identifier; surrounding whitespace is\n        ignored. Supported values include\n        ASX20, ASX50, ASX100, ASX200, ASX300, NASDAQ100, SP400,\n        SP500, SP600, VN30, VN100, and HNX30.\n\nReturns:\n    Member profiles in ``data`` as a list. Each profile contains:\n    - ``symbol``: Uppercase ``EXCHANGE:CODE`` identifier, for example\n      ``ASX:CBA``, ``NASDAQ:AAPL``, or ``HOSE:VCB``.\n    - ``name``: Company or issuer name; defaults to the member symbol.\n    - ``sector``: Sector or industry label; defaults to the member symbol.\n    - ``market_cap``: Integer market capitalization in the reported market\n      currency, or 0 when unavailable. No currency code is included.\n    - ``country``: The member's country code, such as ``AU``, ``US``, or ``VN``;\n      (Note: it is not copied from the requested country label).\n\n    Unsupported or unavailable indexes produce application status\n    404 and ``data=[]``. No snapshot date is included.\n\nNotes:\n    The constituent membership data is cached and may not reflect real-time changes.\n    Capitalization values (if available) are in the reported market currency\n    (e.g. AUD for ASX300, USD for NASDAQ100, VND for VN100).",
+        "operationId": "get_index_members_market_index__country___index__members_get",
+        "parameters": [
+          {
+            "name": "country",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Country label for the index, such as AU, US, or VN. This is only a placeholder for now, not used to filter results.",
+              "title": "Country"
+            },
+            "description": "Country label for the index, such as AU, US, or VN. This is only a placeholder for now, not used to filter results."
+          },
+          {
+            "name": "index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Case-insensitive market index identifier; surrounding whitespace is ignored. Supported values include ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, and VN100.",
+              "title": "Index"
+            },
+            "description": "Case-insensitive market index identifier; surrounding whitespace is ignored. Supported values include ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, and VN100."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndexCompaniesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/market/index/{country}-{index}/quote": {
       "get": {
         "tags": [
@@ -3945,111 +4058,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StockQuoteResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/market/index/{country}-{index}/members": {
-      "get": {
-        "tags": [
-          "market"
-        ],
-        "summary": "Get Index Members",
-        "description": "Return member company profiles for a market index.\n\nArgs:\n    country: Country label, such as ``AU``, ``US``, or ``VN``. The index\n        identifier determines membership; this label does not filter results.\n    index: Case-insensitive index identifier; surrounding whitespace is\n        ignored. Supported values include\n        ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400,\n        SP500, SP600, VN30, and VN100.\n\nReturns:\n    Member profiles in ``data`` as a list in published order, not a\n    symbol-keyed mapping. Each profile contains:\n    - ``symbol``: Uppercase ``EXCHANGE:CODE`` identifier, for example\n      ``ASX:CBA``, ``NASDAQ:AAPL``, or ``HOSE:VCB``.\n    - ``name``: Company or issuer name; defaults to the member symbol.\n    - ``sector``: Sector or industry label; defaults to the member symbol.\n    - ``market_cap``: Integer market capitalization in the reported market\n      currency, or 0 when unavailable. No currency code is included.\n    - ``country``: The member's country code, such as ``AU``, ``US``, or ``VN``;\n      it is not copied from the requested country label.\n\n    Unsupported, unavailable, or empty indexes produce application status\n    404, message ``not found``, and ``data=[]``. No snapshot date is included.\n\nNotes:\n    Use country labels such as ``AU-ASX20``, ``US-NASDAQ100``, or ``VN-VN30``\n    in the URL. This is constituent membership data, not live index prices;\n    membership and capitalization may not reflect real-time changes.\n    Capitalization values are not converted to a common currency.",
-        "operationId": "get_index_members_market_index__country___index__members_get",
-        "parameters": [
-          {
-            "name": "country",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "Country label for the index, such as AU, US, or VN. The index identifier selects the members; this label does not filter results.",
-              "title": "Country"
-            },
-            "description": "Country label for the index, such as AU, US, or VN. The index identifier selects the members; this label does not filter results."
-          },
-          {
-            "name": "index",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "Case-insensitive market index identifier; surrounding whitespace is ignored. Supported values include ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, and VN100.",
-              "title": "Index"
-            },
-            "description": "Case-insensitive market index identifier; surrounding whitespace is ignored. Supported values include ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, and VN100."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IndexCompaniesResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/market/index/{index_id}": {
-      "get": {
-        "tags": [
-          "market"
-        ],
-        "summary": "Get Market Index",
-        "description": "Return the constituent companies/securities in a market-index snapshot.\n\nDeprecated:\n    Clients should migrate to ``GET /market/index/{country}-{index}/members``,\n    for example ``GET /market/index/AU-ASX20/members``. This endpoint remains\n    available for existing clients. The replacement uses the standard response\n    envelope, names companies with ``name`` instead of ``company``, and does\n    not include the snapshot ``date``. Empty or unavailable membership uses\n    application status 404 with ``data=[]``.\n\nArgs:\n    index_id: Supported market index identifier, matched case-insensitively.\n\nReturns:\n    An ``application/json`` object shaped as ``{\"date\": \"YYYY-MM-DD\", \"data\": [...]}``,\n    returned directly without a FinHub response envelope or ``status``/``message``\n    fields.\n\n    ``date`` is the snapshot date, not a live quote timestamp. ``data`` is a\n    list of constituent objects in published order, not a symbol-keyed mapping.\n    An available snapshot with no constituents has an empty ``data`` list.\n\n    Constituent fields are:\n    - ``symbol``: Published uppercase ``EXCHANGE:CODE`` identifier, for example\n      ``ASX:CBA``, ``NASDAQ:AAPL``, or ``HOSE:VIC``.\n    - ``company``: Company or issuer name.\n    - ``sector``: Sector or industry label, when provided by the snapshot.\n    - ``market_cap``: Integer market capitalization in the reported market\n      currency, when provided. No currency code is included.\n\n    Optional fields vary by index and snapshot. A record may include\n    ``sector``, ``market_cap``, or both. Unavailable optional fields are\n    omitted, not filled with default values. Capitalization values are not\n    converted to a common currency.\n\nNotes:\n    This is constituent membership data, not index prices or performance.\n    Constituents may not reflect real-time changes. Unsupported or unavailable\n    index IDs return HTTP 404.",
-        "deprecated": true,
-        "operationId": "get_market_index_market_index__index_id__get",
-        "parameters": [
-          {
-            "name": "index_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "description": "The market index ID to retrieve. Allowed values: ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, VN100.",
-              "title": "Index Id"
-            },
-            "description": "The market index ID to retrieve. Allowed values: ASX20, ASX50, ASX100, ASX200, ASX300, HNX30, NASDAQ100, SP400, SP500, SP600, VN30, VN100."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response"
-          },
-          "404": {
-            "description": "The requested index is unsupported or unavailable.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BaseResponse"
                 }
               }
             }
@@ -4200,6 +4208,36 @@
         ],
         "title": "AIVendorsResponse",
         "description": "Response envelope containing enabled AI vendors, tiers, and models."
+      },
+      "AnalysisError": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "Timeout",
+              "RateLimited",
+              "VerificationUnavailable",
+              "AnalysisUnavailable"
+            ],
+            "title": "Code",
+            "description": "Timeout, RateLimited, VerificationUnavailable, or AnalysisUnavailable."
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Message",
+            "description": "Safe explanation of the unavailable result and any useful recovery action."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "AnalysisError",
+        "description": "Caller-facing reason why no usable analysis is available."
       },
       "AnalyzeDividendEventAsyncResponse": {
         "properties": {
@@ -4473,6 +4511,48 @@
         ],
         "title": "AnalyzePortfolioResponse",
         "description": "Response envelope containing a structured review or constructed portfolio."
+      },
+      "AnalyzePortfolioReviewFailureResponse": {
+        "properties": {
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Application status code for the response."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Human-readable response summary."
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioReviewFailure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Failed Review with safe error details and no financial advice."
+          },
+          "extra": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Extra",
+            "description": "Optional endpoint-specific metadata; may be omitted when unavailable."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "message"
+        ],
+        "title": "AnalyzePortfolioReviewFailureResponse",
+        "description": "Response envelope retaining an unavailable Review and its failure details."
       },
       "AnalyzeTickerAsyncResponse": {
         "properties": {
@@ -8402,48 +8482,102 @@
             "type": "string",
             "enum": [
               "Complete",
-              "CompleteWithWarnings"
+              "CompleteWithWarnings",
+              "Failed"
             ],
             "title": "Review Status",
-            "description": "Completion status, including whether validation warnings were produced."
+            "description": "Complete, CompleteWithWarnings, or Failed when no usable review is available."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisError"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Required failure details for Failed; absent for a usable review."
           },
           "strategy": {
-            "type": "string",
-            "enum": [
-              "LongTerm",
-              "Swing"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LongTerm",
+                  "Swing"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Strategy",
-            "description": "Portfolio strategy reflected in the investor theme."
+            "description": "Portfolio strategy reflected in the theme; may be unavailable only for Failed."
           },
           "country": {
-            "type": "string",
-            "maxLength": 2,
-            "minLength": 2,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Country",
-            "description": "ISO 3166-1 alpha-2 market country code used for the review; input is trimmed and uppercased."
+            "description": "ISO two-letter market country, trimmed and uppercased; may be unavailable only for Failed."
           },
           "investor_theme": {
-            "type": "string",
-            "maxLength": 4000,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Investor Theme",
-            "description": "Investor goals, constraints, horizon, and risk context used by the review."
+            "description": "Investor goals and constraints used by the review; may be unavailable only for Failed."
           },
           "snapshot": {
-            "$ref": "#/components/schemas/PortfolioReviewSnapshot",
-            "description": "Verified current portfolio state."
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioReviewSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verified current portfolio state; may be unavailable only for Failed."
           },
           "budget": {
-            "$ref": "#/components/schemas/PortfolioBudget",
-            "description": "Supplied or inferred new-money budget for one action-plan iteration."
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioBudget"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Supplied or inferred new-money budget; may be unavailable only for Failed."
           },
           "summary": {
-            "type": "string",
-            "maxLength": 4000,
-            "minLength": 1,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Summary",
-            "description": "Concise overall assessment of portfolio alignment, strengths, and risks."
+            "description": "Overall assessment of portfolio alignment, strengths, and risks; unavailable for Failed."
           },
           "strengths": {
             "items": {
@@ -8451,9 +8585,8 @@
             },
             "type": "array",
             "maxItems": 10,
-            "minItems": 1,
             "title": "Strengths",
-            "description": "Research-supported portfolio strengths."
+            "description": "Research-supported portfolio strengths; empty only for Failed."
           },
           "risks": {
             "items": {
@@ -8461,9 +8594,8 @@
             },
             "type": "array",
             "maxItems": 10,
-            "minItems": 1,
             "title": "Risks",
-            "description": "Material portfolio risks ordered from highest to lowest severity."
+            "description": "Material portfolio risks ordered by severity; empty only for Failed."
           },
           "holding_reviews": {
             "items": {
@@ -8471,9 +8603,8 @@
             },
             "type": "array",
             "maxItems": 50,
-            "minItems": 1,
             "title": "Holding Reviews",
-            "description": "One in-depth review for every verified current holding."
+            "description": "One review for every verified current holding; empty only for Failed."
           },
           "target_portfolio": {
             "items": {
@@ -8481,16 +8612,22 @@
             },
             "type": "array",
             "maxItems": 55,
-            "minItems": 1,
             "title": "Target Portfolio",
-            "description": "Validated aspirational target holdings whose weights sum to one."
+            "description": "Validated target holdings whose weights sum to one; empty only for Failed."
           },
           "target_turnover": {
-            "type": "number",
-            "maximum": 1.0,
-            "minimum": 0.0,
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Target Turnover",
-            "description": "One-way turnover between verified current and validated target allocations."
+            "description": "One-way turnover between current and target allocations; unavailable for Failed."
           },
           "rebalance_requested": {
             "type": "boolean",
@@ -8498,13 +8635,20 @@
             "description": "Whether the client requested executable actions for a recommended major rebalance."
           },
           "rebalance_recommended": {
-            "type": "string",
-            "enum": [
-              "YES",
-              "NO"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "YES",
+                  "NO"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Rebalance Recommended",
-            "description": "YES when EXIT, introduction, or at least 20 percent target turnover requires major rebalancing."
+            "description": "YES when EXIT, introduction, or at least 20 percent turnover requires rebalancing; unavailable for Failed."
           },
           "major_rebalance_reasons": {
             "items": {
@@ -8559,7 +8703,7 @@
             "type": "array",
             "maxItems": 20,
             "title": "Validation Warnings",
-            "description": "Source-attribution warnings and other caveats affecting the result."
+            "description": "Provisional-research limitations, source-attribution warnings, and other caveats affecting the result."
           },
           "references": {
             "items": {
@@ -8567,9 +8711,8 @@
             },
             "type": "array",
             "maxItems": 100,
-            "minItems": 1,
             "title": "References",
-            "description": "Sources cited by the review."
+            "description": "Sources cited by the review; empty only for Failed."
           }
         },
         "additionalProperties": false,
@@ -8577,19 +8720,11 @@
         "required": [
           "as_of",
           "review_status",
-          "strategy",
-          "country",
-          "investor_theme",
-          "snapshot",
-          "budget",
-          "summary",
           "strengths",
           "risks",
           "holding_reviews",
           "target_portfolio",
-          "target_turnover",
           "rebalance_requested",
-          "rebalance_recommended",
           "major_rebalance_reasons",
           "action_plan",
           "overall_data_quality",
@@ -8598,7 +8733,7 @@
           "references"
         ],
         "title": "PortfolioReview",
-        "description": "Structured, research-backed review of a verified existing portfolio.\n\nEvery verified holding is reviewed exactly once, target weights sum to one,\nand cited source IDs match the returned registry. EXIT, introduction, or at\nleast 20 percent one-way turnover recommends rebalancing. An unrequested\nrecommended rebalance has no action plan; otherwise a Growth or Rebalance\nplan matching that recommendation is required. LongTerm holding reviews\nand action plans do not use TRIM. Complete results have no validation\nwarnings; CompleteWithWarnings results have at least one. An unrequested\nrecommended rebalance returns ``\"action_plan\": null``."
+        "description": "Structured, research-backed review of a verified existing portfolio.\n\nEvery verified holding is reviewed exactly once, target weights sum to one,\nand cited source IDs match the returned registry. EXIT, introduction, or at\nleast 20 percent one-way turnover recommends rebalancing. An unrequested\nrecommended rebalance has no action plan; otherwise a Growth or Rebalance\nplan matching that recommendation is required. LongTerm holding reviews\nand action plans do not use TRIM. Complete results have no validation\nwarnings; CompleteWithWarnings results have at least one. An unrequested\nrecommended rebalance returns ``\"action_plan\": null``.\n\nCompleteWithWarnings can retain explicitly provisional research when\nsupporting information is inconclusive or inaccessible. Such research is\nnot confirmed fact, limits data quality to Low or lower and affected\nassessment confidence to 60, and cannot alone justify EXIT or a new holding.\nEvidence gaps identify the affected holdings and topics.\n\nFailed means no usable review is available. It requires an error and\nInsufficient data quality, contains no findings, recommendations, target,\nturnover, action plan, or references, and may retain known request and\nverified snapshot metadata. Unavailable metadata is null or omitted."
       },
       "PortfolioReviewAction": {
         "properties": {
@@ -8823,6 +8958,259 @@
         ],
         "title": "PortfolioReviewCashLedger",
         "description": "Balanced cash sources and uses for one action-plan iteration."
+      },
+      "PortfolioReviewFailure": {
+        "properties": {
+          "result_type": {
+            "type": "string",
+            "const": "PortfolioReview",
+            "title": "Result Type",
+            "description": "Discriminator identifying an existing-portfolio review result.",
+            "default": "PortfolioReview"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date-time",
+            "title": "As Of",
+            "description": "Timezone-aware timestamp when the review was finalized."
+          },
+          "review_status": {
+            "type": "string",
+            "const": "Failed",
+            "title": "Review Status",
+            "description": "No usable review is available.",
+            "default": "Failed"
+          },
+          "error": {
+            "$ref": "#/components/schemas/AnalysisError",
+            "description": "Caller-facing reason and recovery guidance."
+          },
+          "strategy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "LongTerm",
+                  "Swing"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strategy",
+            "description": "Portfolio strategy reflected in the theme; may be unavailable only for Failed."
+          },
+          "country": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country",
+            "description": "ISO two-letter market country, trimmed and uppercased; may be unavailable only for Failed."
+          },
+          "investor_theme": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investor Theme",
+            "description": "Investor goals and constraints used by the review; may be unavailable only for Failed."
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioReviewSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verified current portfolio state; may be unavailable only for Failed."
+          },
+          "budget": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioBudget"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Supplied or inferred new-money budget; may be unavailable only for Failed."
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary",
+            "description": "Overall assessment of portfolio alignment, strengths, and risks; unavailable for Failed."
+          },
+          "strengths": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioReviewStrength"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Strengths",
+            "description": "Always empty because no usable assessment is available."
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioReviewRisk"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Risks",
+            "description": "Always empty because no usable assessment is available."
+          },
+          "holding_reviews": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioHoldingReview"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Holding Reviews",
+            "description": "Always empty; a failed review does not recommend holding actions."
+          },
+          "target_portfolio": {
+            "items": {
+              "$ref": "#/components/schemas/PortfolioReviewTargetPosition"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Target Portfolio",
+            "description": "Always empty; a failed review does not propose target holdings."
+          },
+          "target_turnover": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Turnover",
+            "description": "One-way turnover between current and target allocations; unavailable for Failed."
+          },
+          "rebalance_requested": {
+            "type": "boolean",
+            "title": "Rebalance Requested",
+            "description": "Whether the client requested executable actions for a recommended major rebalance."
+          },
+          "rebalance_recommended": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "YES",
+                  "NO"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rebalance Recommended",
+            "description": "YES when EXIT, introduction, or at least 20 percent turnover requires rebalancing; unavailable for Failed."
+          },
+          "major_rebalance_reasons": {
+            "items": {
+              "type": "string",
+              "maxLength": 4000,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "Major Rebalance Reasons",
+            "description": "Always empty; a failed review does not recommend rebalancing."
+          },
+          "action_plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PortfolioReviewActionPlan"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Always null for Failed."
+          },
+          "overall_data_quality": {
+            "type": "string",
+            "enum": [
+              "High",
+              "Medium",
+              "Low",
+              "Insufficient"
+            ],
+            "title": "Overall Data Quality",
+            "description": "Always Insufficient because no usable review is available.",
+            "default": "Insufficient"
+          },
+          "data_gaps": {
+            "items": {
+              "type": "string",
+              "maxLength": 4000,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Data Gaps",
+            "description": "Known data limitations affecting the unavailable review."
+          },
+          "validation_warnings": {
+            "items": {
+              "type": "string",
+              "maxLength": 4000,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Validation Warnings",
+            "description": "Caller-visible caveats about the unavailable result."
+          },
+          "references": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceSource"
+            },
+            "type": "array",
+            "maxItems": 0,
+            "title": "References",
+            "description": "Always empty because no review findings are returned."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "as_of",
+          "error",
+          "rebalance_requested"
+        ],
+        "title": "PortfolioReviewFailure",
+        "description": "Failed-only Review result with safe error details and no financial advice.\n\nKnown request, snapshot, and budget metadata may be retained. Unknown\nmetadata is null or omitted; the input portfolio is not declared empty."
       },
       "PortfolioReviewRisk": {
         "properties": {

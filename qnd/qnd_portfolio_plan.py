@@ -209,12 +209,26 @@ def print_review_analysis(
         None.
 
     Notes:
-        An omitted action plan is explained explicitly. Financial values retain
-        their currency, allocations are percentages, and result text is shown
-        literally rather than interpreted as formatting markup.
+        Failed reviews display the safe error details without a financial
+        report. For usable reviews, an omitted action plan is explained
+        explicitly. Financial values retain their currency, allocations are
+        percentages, and text is shown literally rather than as formatting markup.
     """
     if console is None:
         console = rich_console.Console()
+
+    if analysis.review_status == "Failed":
+        _print_details(
+            "Portfolio Review - Failed",
+            [
+                ("As of", analysis.as_of.isoformat(sep=" ", timespec="seconds")),
+                ("Error", analysis.error.code),
+                ("Message", analysis.error.message),
+            ],
+            console=console,
+            border_style="red",
+        )
+        return
 
     snapshot = analysis.snapshot
     currency = snapshot.currency

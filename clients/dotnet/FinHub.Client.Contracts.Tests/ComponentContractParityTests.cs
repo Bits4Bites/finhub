@@ -30,6 +30,15 @@ public sealed class ComponentContractParityTests
             ["UpcomingEarningsEvent.company_name"] = (true, false),
             ["DividendEventMetrics.exchange"] = (true, false),
             ["DividendEventMetrics.company_name"] = (true, false),
+            // Failed reviews use a separate DTO without changing existing success getters.
+            ["PortfolioReview.strategy"] = (false, true),
+            ["PortfolioReview.country"] = (false, true),
+            ["PortfolioReview.investor_theme"] = (false, true),
+            ["PortfolioReview.snapshot"] = (false, true),
+            ["PortfolioReview.budget"] = (false, true),
+            ["PortfolioReview.summary"] = (false, true),
+            ["PortfolioReview.target_turnover"] = (false, true),
+            ["PortfolioReview.rebalance_recommended"] = (false, true),
         };
 
     private static readonly IReadOnlyList<string> AnalyzeTickerRootComponents =

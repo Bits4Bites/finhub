@@ -1,8 +1,9 @@
 import logging
 
-from fastapi import APIRouter, BackgroundTasks, Body, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Body, HTTPException, Query, Request, Response, responses, status
 
 from .. import config
+from ..models import ai_portfolio_review as models_review
 from ..schemas import ai_portfolio_review as schemas_review
 from ..schemas import async_task
 from ..schemas.base_req_resp import BaseResponse
@@ -33,7 +34,7 @@ _ASYNC_RESPONSES = {
     },
     502: {
         "model": schemas_review.AnalyzePortfolioAsyncResponse | BaseResponse,
-        "description": "The portfolio analysis is unavailable.",
+        "description": "No usable portfolio analysis is available; failed reviews retain their error details.",
     },
 }
 
@@ -77,6 +78,13 @@ async def _analyze(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=str(exc),
         ) from exc
+    if isinstance(result, models_review.PortfolioReview) and result.review_status == "Failed":
+        failed_review = models_review.PortfolioReviewFailure.model_validate(result.model_dump())
+        return schemas_review.AnalyzePortfolioReviewFailureResponse(
+            status=status.HTTP_502_BAD_GATEWAY,
+            message=failed_review.error.message,
+            data=failed_review,
+        )
     return schemas_review.AnalyzePortfolioResponse(
         status=status.HTTP_200_OK,
         message="ok",
@@ -94,8 +102,8 @@ async def _analyze(
             BaseResponse,
         ),
         502: {
-            "model": BaseResponse,
-            "description": "The portfolio analysis is unavailable.",
+            "model": schemas_review.AnalyzePortfolioReviewFailureResponse | BaseResponse,
+            "description": "No usable analysis is available; a failed Review remains in data with error details.",
         },
     },
 )
@@ -116,6 +124,13 @@ async def analyze_portfolio(
     Notes:
         ``result_type`` identifies the returned portfolio result.
         ``rebalance_plan`` applies only to review results.
+        Inconclusive or inaccessible supporting information can remain
+        provisional in ``CompleteWithWarnings``, with explicit evidence gaps
+        and reduced confidence. Provisional research alone does not justify
+        an EXIT or new holding.
+        An unavailable review returns HTTP 502 with ``review_status="Failed"``
+        and safe error details in ``data``. It contains no recommendations or
+        action plan; any retained snapshot is context, not an assessment.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
@@ -126,7 +141,13 @@ async def analyze_portfolio(
     if proxy_response is not None:
         return proxy_response
 
-    return await _analyze(request)
+    result = await _analyze(request)
+    if isinstance(result, schemas_review.AnalyzePortfolioReviewFailureResponse):
+        return responses.JSONResponse(
+            status_code=result.status,
+            content=result.model_dump(mode="json", exclude_none=True),
+        )
+    return result
 
 
 async def _run_task(
@@ -149,6 +170,16 @@ async def _run_task(
             task_id,
             _TASK_TYPE,
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+        return
+
+    if isinstance(result.data, models_review.PortfolioReview) and result.data.review_status == "Failed":
+        await router_async_task.task_store.fail(
+            task_id,
+            _TASK_TYPE,
+            status_code=result.status,
+            message=result.message,
+            result=result,
         )
         return
 
@@ -178,9 +209,18 @@ async def _poll_task(
     if task_state == async_task.TASK_STATE_FAILED:
         failure_status = task_entry.failure_http_status
         response.status_code = failure_status
+        failure_data = None
+        if task_entry.result is not None:
+            failure_result = schemas_review.AnalyzePortfolioResponse.model_validate(task_entry.result)
+            if (
+                isinstance(failure_result.data, models_review.PortfolioReview)
+                and failure_result.data.review_status == "Failed"
+            ):
+                failure_data = failure_result.data
         return schemas_review.AnalyzePortfolioAsyncResponse(
             status=failure_status,
             message=task_entry.message or "Task failed",
+            data=failure_data,
             extra=task_info,
         )
 
@@ -225,6 +265,12 @@ async def start_analyze_portfolio_async(
         A task identifier and state in ``extra``, or the current outcome of an
         equivalent task. Poll ``/ai/poll_analyze_portfolio_async`` with the
         task ID to retrieve the construction or review result.
+
+    Notes:
+        Provisional research can produce ``CompleteWithWarnings`` with explicit
+        evidence gaps and reduced confidence instead of an unavailable review.
+        An unavailable review has task state ``FAILED`` and retains its
+        ``review_status="Failed"`` result and error details in ``data``.
     """
 
     proxy_response = await proxy_handler.handle_if_proxy(
