@@ -1,125 +1,125 @@
 {
-    "date": "2026-12-26",
+    "date": "2027-01-02",
     "data": [
         {
             "symbol": "ASX:ALL",
             "company": "ARISTOCRAT LEISURE LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 41470107648
+            "market_cap": 41570603008
         },
         {
             "symbol": "ASX:ANZ",
             "company": "ANZ GROUP HOLDINGS LIMITED",
             "sector": "Financial Services",
-            "market_cap": 114629918720
+            "market_cap": 113666392064
         },
         {
             "symbol": "ASX:BHP",
             "company": "BHP GROUP LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 298166059008
+            "market_cap": 299538448384
         },
         {
             "symbol": "ASX:BXB",
             "company": "BRAMBLES LIMITED",
             "sector": "Industrials",
-            "market_cap": 32095389696
+            "market_cap": 32238983168
         },
         {
             "symbol": "ASX:CBA",
             "company": "COMMONWEALTH BANK OF AUSTRALIA",
             "sector": "Financial Services",
-            "market_cap": 269379158016
+            "market_cap": 268526354432
         },
         {
             "symbol": "ASX:COL",
             "company": "COLES GROUP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 32647028736
+            "market_cap": 32862076928
         },
         {
             "symbol": "ASX:CSL",
             "company": "CSL LIMITED",
             "sector": "Healthcare",
-            "market_cap": 95907708928
+            "market_cap": 97217830912
         },
         {
             "symbol": "ASX:FMG",
             "company": "FORTESCUE LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 44337094656
+            "market_cap": 41997082624
         },
         {
             "symbol": "ASX:GMG",
             "company": "GOODMAN GROUP",
             "sector": "Real Estate",
-            "market_cap": 60555456512
+            "market_cap": 59587723264
         },
         {
             "symbol": "ASX:MQG",
             "company": "MACQUARIE GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 89136832512
+            "market_cap": 89453182976
         },
         {
             "symbol": "ASX:NAB",
             "company": "NATIONAL AUSTRALIA BANK LIMITED",
             "sector": "Financial Services",
-            "market_cap": 111600173056
+            "market_cap": 110791254016
         },
         {
             "symbol": "ASX:NST",
             "company": "NORTHERN STAR RESOURCES LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 32785219584
+            "market_cap": 32956274688
         },
         {
             "symbol": "ASX:QBE",
             "company": "QBE INSURANCE GROUP LIMITED",
             "sector": "Financial Services",
-            "market_cap": 43210948608
+            "market_cap": 43554603008
         },
         {
             "symbol": "ASX:RIO",
             "company": "RIO TINTO LIMITED",
             "sector": "Basic Materials",
-            "market_cap": 242673385472
+            "market_cap": 241713758208
         },
         {
             "symbol": "ASX:TCL",
             "company": "TRANSURBAN GROUP LIMITED",
             "sector": "Industrials",
-            "market_cap": 47472164864
+            "market_cap": 46038040576
         },
         {
             "symbol": "ASX:TLS",
             "company": "TELSTRA GROUP LIMITED",
             "sector": "Communication Services",
-            "market_cap": 58433171456
+            "market_cap": 57856299008
         },
         {
             "symbol": "ASX:WBC",
             "company": "WESTPAC BANKING CORPORATION",
             "sector": "Financial Services",
-            "market_cap": 115780829184
+            "market_cap": 114824519680
         },
         {
             "symbol": "ASX:WDS",
             "company": "WOODSIDE ENERGY GROUP LIMITED",
             "sector": "Energy",
-            "market_cap": 62907404288
+            "market_cap": 64048062464
         },
         {
             "symbol": "ASX:WES",
             "company": "WESFARMERS LIMITED",
             "sector": "Consumer Cyclical",
-            "market_cap": 85598167040
+            "market_cap": 85847990272
         },
         {
             "symbol": "ASX:WOW",
             "company": "WOOLWORTHS GROUP LIMITED",
             "sector": "Consumer Defensive",
-            "market_cap": 44710531072
+            "market_cap": 45064794112
         }
     ]
 }

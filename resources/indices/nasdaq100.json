@@ -1,605 +1,605 @@
 {
-    "date": "2026-12-26",
+    "date": "2027-01-02",
     "data": [
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Apple Inc.",
             "sector": "Technology",
-            "market_cap": 5060000000000
+            "market_cap": 4940000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Alphabet Inc.",
             "sector": "Communication Services",
-            "market_cap": 3620000000000
+            "market_cap": 3480000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Alphabet Inc.",
             "sector": "Communication Services",
-            "market_cap": 3580000000000
+            "market_cap": 3430000000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Microsoft Corporation",
             "sector": "Technology",
-            "market_cap": 3470000000000
+            "market_cap": 3410000000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "NVIDIA Corporation",
             "sector": "Technology",
-            "market_cap": 3430000000000
+            "market_cap": 3260000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Amazon.com, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 3000000000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Broadcom Inc.",
-            "sector": "Technology",
-            "market_cap": 1940000000000
+            "market_cap": 2950000000000
         },
         {
             "symbol": "NASDAQ:Corp.",
             "company": "Space Exploration Technologies Corp.",
             "sector": "Industrials",
-            "market_cap": 1940000000000
+            "market_cap": 1900000000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Broadcom Inc.",
+            "sector": "Technology",
+            "market_cap": 1890000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Meta Platforms, Inc.",
             "sector": "Communication Services",
-            "market_cap": 1900000000000
+            "market_cap": 1810000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Tesla, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 1390000000000
+            "market_cap": 1380000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Walmart Inc.",
             "sector": "Consumer Staples",
-            "market_cap": 991690000000
+            "market_cap": 979770000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Micron Technology, Inc.",
             "sector": "Technology",
-            "market_cap": 871180000000
+            "market_cap": 779310000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Advanced Micro Devices, Inc.",
             "sector": "Technology",
-            "market_cap": 799110000000
+            "market_cap": 774640000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Palantir Technologies Inc.",
             "sector": "Technology",
-            "market_cap": 535789999999
+            "market_cap": 541909999999
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Cisco Systems, Inc.",
             "sector": "Technology",
-            "market_cap": 529990000000
+            "market_cap": 534289999999
         },
         {
             "symbol": "NASDAQ:N.V.",
             "company": "ASML Holding N.V.",
             "sector": "Technology",
-            "market_cap": 515630000000
+            "market_cap": 519370000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Costco Wholesale Corporation",
             "sector": "Consumer Staples",
-            "market_cap": 467190000000
+            "market_cap": 466990000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Palo Alto Networks, Inc.",
             "sector": "Technology",
-            "market_cap": 419800000000
+            "market_cap": 430870000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Intel Corporation",
             "sector": "Technology",
-            "market_cap": 302870000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Netflix, Inc.",
-            "sector": "Communication Services",
-            "market_cap": 275160000000
+            "market_cap": 294640000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "CrowdStrike Holdings, Inc.",
             "sector": "Technology",
-            "market_cap": 273190000000
+            "market_cap": 283640000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Netflix, Inc.",
+            "sector": "Communication Services",
+            "market_cap": 261519999999
         },
         {
             "symbol": "NASDAQ:Incorporated",
             "company": "Texas Instruments Incorporated",
             "sector": "Technology",
-            "market_cap": 270490000000
+            "market_cap": 261209999999
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Amgen Inc.",
             "sector": "Healthcare",
-            "market_cap": 260140000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Applied Materials, Inc.",
-            "sector": "Technology",
-            "market_cap": 237420000000
+            "market_cap": 256800000000
         },
         {
             "symbol": "NASDAQ:plc",
             "company": "Linde plc",
             "sector": "Materials",
-            "market_cap": 235070000000
+            "market_cap": 230850000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Applied Materials, Inc.",
+            "sector": "Technology",
+            "market_cap": 228420000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Shopify Inc.",
             "sector": "Technology",
-            "market_cap": 232320000000
+            "market_cap": 222150000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Lam Research Corporation",
             "sector": "Technology",
-            "market_cap": 224850000000
+            "market_cap": 216360000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Gilead Sciences, Inc.",
             "sector": "Healthcare",
-            "market_cap": 204330000000
-        },
-        {
-            "symbol": "NASDAQ:plc",
-            "company": "Arm Holdings plc",
-            "sector": "Technology",
-            "market_cap": 199390000000
+            "market_cap": 204960000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "PepsiCo, Inc.",
             "sector": "Consumer Staples",
-            "market_cap": 194020000000
+            "market_cap": 190370000000
+        },
+        {
+            "symbol": "NASDAQ:plc",
+            "company": "Arm Holdings plc",
+            "sector": "Technology",
+            "market_cap": 185110000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "T-Mobile US, Inc.",
             "sector": "Communication Services",
-            "market_cap": 185270000000
+            "market_cap": 180910000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "KLA Corporation",
             "sector": "Technology",
-            "market_cap": 181710000000
-        },
-        {
-            "symbol": "NASDAQ:Incorporated",
-            "company": "QUALCOMM Incorporated",
-            "sector": "Technology",
-            "market_cap": 176890000000
+            "market_cap": 176000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Analog Devices, Inc.",
             "sector": "Technology",
-            "market_cap": 174650000000
+            "market_cap": 170370000000
+        },
+        {
+            "symbol": "NASDAQ:Incorporated",
+            "company": "QUALCOMM Incorporated",
+            "sector": "Technology",
+            "market_cap": 169830000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "AppLovin Corporation",
             "sector": "Communication Services",
-            "market_cap": 169280000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Intuitive Surgical, Inc.",
-            "sector": "Healthcare",
-            "market_cap": 154100000000
+            "market_cap": 165120000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Fortinet, Inc.",
             "sector": "Technology",
-            "market_cap": 150110000000
+            "market_cap": 158670000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Intuitive Surgical, Inc.",
+            "sector": "Healthcare",
+            "market_cap": 151340000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Marvell Technology, Inc.",
             "sector": "Technology",
-            "market_cap": 148130000000
+            "market_cap": 143450000000
         },
         {
             "symbol": "NASDAQ:plc",
             "company": "Seagate Technology Holdings plc",
             "sector": "Technology",
-            "market_cap": 139440000000
+            "market_cap": 139180000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Western Digital Corporation",
             "sector": "Technology",
-            "market_cap": 138150000000
+            "market_cap": 132880000000
         },
         {
             "symbol": "NASDAQ:Incorporated",
             "company": "Vertex Pharmaceuticals Incorporated",
             "sector": "Healthcare",
-            "market_cap": 134080000000
+            "market_cap": 130789999999
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "PDD Holdings Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 132870000000
+            "market_cap": 127490000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Automatic Data Processing, Inc.",
             "sector": "Technology",
-            "market_cap": 126270000000
+            "market_cap": 126340000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Starbucks Corporation",
             "sector": "Consumer Discretionary",
-            "market_cap": 122080000000
+            "market_cap": 121000000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Booking Holdings Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 115210000000
+            "market_cap": 109430000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Regeneron Pharmaceuticals, Inc.",
             "sector": "Healthcare",
-            "market_cap": 110830000000
+            "market_cap": 108420000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Airbnb, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 110220000000
-        },
-        {
-            "symbol": "NASDAQ:Corporation",
-            "company": "Sandisk Corporation",
-            "sector": "Technology",
-            "market_cap": 107750000000
+            "market_cap": 106330000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Marriott International, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 105380000000
+            "market_cap": 104430000000
         },
         {
             "symbol": "NASDAQ:Corporation",
-            "company": "Constellation Energy Corporation",
-            "sector": "Utilities",
-            "market_cap": 99350000000
+            "company": "Sandisk Corporation",
+            "sector": "Technology",
+            "market_cap": 103200000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Comcast Corporation",
             "sector": "Communication Services",
-            "market_cap": 97460000000
+            "market_cap": 97150000000
+        },
+        {
+            "symbol": "NASDAQ:Corporation",
+            "company": "Constellation Energy Corporation",
+            "sector": "Utilities",
+            "market_cap": 94590000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "CSX Corporation",
             "sector": "Industrials",
-            "market_cap": 91740000000
+            "market_cap": 91070000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Cintas Corporation",
             "sector": "Industrials",
-            "market_cap": 91720000000
+            "market_cap": 90650000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Monster Beverage Corporation",
             "sector": "Consumer Staples",
-            "market_cap": 88150000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Synopsys, Inc.",
-            "sector": "Technology",
-            "market_cap": 81800000000
+            "market_cap": 86830000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Mondelez International, Inc.",
             "sector": "Consumer Staples",
-            "market_cap": 81780000000
+            "market_cap": 80370000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Adobe Inc.",
             "sector": "Technology",
-            "market_cap": 81210000000
+            "market_cap": 78450000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Synopsys, Inc.",
+            "sector": "Technology",
+            "market_cap": 77870000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "DoorDash, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 78090000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "MercadoLibre, Inc.",
-            "sector": "Consumer Discretionary",
-            "market_cap": 77560000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Cadence Design Systems, Inc.",
-            "sector": "Technology",
-            "market_cap": 76970000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Intuit Inc.",
-            "sector": "Technology",
-            "market_cap": 76220000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Honeywell International Inc.",
-            "sector": "Industrials",
-            "market_cap": 74850000000
+            "market_cap": 76300000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Datadog, Inc.",
             "sector": "Technology",
-            "market_cap": 73810000000
+            "market_cap": 75280000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "MercadoLibre, Inc.",
+            "sector": "Consumer Discretionary",
+            "market_cap": 74970000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Cadence Design Systems, Inc.",
+            "sector": "Technology",
+            "market_cap": 73830000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Intuit Inc.",
+            "sector": "Technology",
+            "market_cap": 73700000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Honeywell International Inc.",
+            "sector": "Industrials",
+            "market_cap": 72540000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "O'Reilly Automotive, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 72830000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Monolithic Power Systems, Inc.",
-            "sector": "Technology",
-            "market_cap": 70590000000
+            "market_cap": 72020000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "American Electric Power Company, Inc.",
             "sector": "Utilities",
-            "market_cap": 69710000000
+            "market_cap": 68090000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Monolithic Power Systems, Inc.",
+            "sector": "Technology",
+            "market_cap": 68040000000
         },
         {
             "symbol": "NASDAQ:N.V.",
             "company": "NXP Semiconductors N.V.",
             "sector": "Technology",
-            "market_cap": 67900000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Lumentum Holdings Inc.",
-            "sector": "Technology",
-            "market_cap": 64310000000
+            "market_cap": 66450000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Ross Stores, Inc.",
             "sector": "Consumer Discretionary",
-            "market_cap": 61660000000
+            "market_cap": 62220000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Lumentum Holdings Inc.",
+            "sector": "Technology",
+            "market_cap": 61570000000
         },
         {
             "symbol": "NASDAQ:Company",
             "company": "Fastenal Company",
             "sector": "Industrials",
-            "market_cap": 60300000000
+            "market_cap": 58460000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "IDEXX Laboratories, Inc.",
             "sector": "Healthcare",
-            "market_cap": 57870000000
+            "market_cap": 57060000000
         },
         {
             "symbol": "NASDAQ:Inc",
             "company": "PACCAR Inc",
             "sector": "Industrials",
-            "market_cap": 56740000000
+            "market_cap": 55430000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Honeywell Aerospace Inc.",
             "sector": "Industrials",
-            "market_cap": 55280000000
+            "market_cap": 52990000000
         },
         {
             "symbol": "NASDAQ:PLC",
             "company": "Coca-Cola Europacific Partners PLC",
             "sector": "Consumer Staples",
-            "market_cap": 51880000000
+            "market_cap": 50940000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Xcel Energy Inc.",
             "sector": "Utilities",
-            "market_cap": 50700000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "PayPal Holdings, Inc.",
-            "sector": "Financials",
-            "market_cap": 49050000000
+            "market_cap": 49650000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Diamondback Energy, Inc.",
             "sector": "Energy",
-            "market_cap": 48980000000
+            "market_cap": 48830000000
         },
         {
             "symbol": "NASDAQ:Company",
             "company": "Baker Hughes Company",
             "sector": "Energy",
-            "market_cap": 48720000000
+            "market_cap": 47730000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "PayPal Holdings, Inc.",
+            "sector": "Financials",
+            "market_cap": 46740000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Autodesk, Inc.",
             "sector": "Technology",
-            "market_cap": 45920000000
-        },
-        {
-            "symbol": "NASDAQ:Corporation",
-            "company": "Exelon Corporation",
-            "sector": "Utilities",
-            "market_cap": 45680000000
+            "market_cap": 45870000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Keurig Dr Pepper Inc.",
             "sector": "Consumer Staples",
-            "market_cap": 45640000000
-        },
-        {
-            "symbol": "NASDAQ:N.V.",
-            "company": "Ferrovial N.V.",
-            "sector": "Industrials",
             "market_cap": 45090000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Roper Technologies, Inc.",
             "sector": "Technology",
-            "market_cap": 44940000000
+            "market_cap": 44960000000
+        },
+        {
+            "symbol": "NASDAQ:Corporation",
+            "company": "Exelon Corporation",
+            "sector": "Utilities",
+            "market_cap": 44770000000
         },
         {
             "symbol": "NASDAQ:Corporation",
             "company": "Thomson Reuters Corporation",
             "sector": "Industrials",
-            "market_cap": 44350000000
+            "market_cap": 43900000000
+        },
+        {
+            "symbol": "NASDAQ:N.V.",
+            "company": "Ferrovial N.V.",
+            "sector": "Industrials",
+            "market_cap": 43480000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Workday, Inc.",
             "sector": "Technology",
-            "market_cap": 41080000000
+            "market_cap": 41180000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Paychex, Inc.",
             "sector": "Technology",
-            "market_cap": 40270000000
+            "market_cap": 40610000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Take-Two Interactive Software, Inc.",
             "sector": "Communication Services",
-            "market_cap": 39520000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Astera Labs, Inc.",
-            "sector": "Technology",
-            "market_cap": 38110000000
-        },
-        {
-            "symbol": "NASDAQ:Incorporated",
-            "company": "Microchip Technology Incorporated",
-            "sector": "Technology",
-            "market_cap": 37060000000
-        },
-        {
-            "symbol": "NASDAQ:Inc.",
-            "company": "Axon Enterprise, Inc.",
-            "sector": "Industrials",
-            "market_cap": 36860000000
-        },
-        {
-            "symbol": "NASDAQ:Corporation",
-            "company": "Rocket Lab Corporation",
-            "sector": "Industrials",
-            "market_cap": 36810000000
+            "market_cap": 38330000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "GE HealthCare Technologies Inc.",
             "sector": "Healthcare",
-            "market_cap": 36070000000
+            "market_cap": 35820000000
+        },
+        {
+            "symbol": "NASDAQ:Incorporated",
+            "company": "Microchip Technology Incorporated",
+            "sector": "Technology",
+            "market_cap": 35810000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Astera Labs, Inc.",
+            "sector": "Technology",
+            "market_cap": 35530000000
+        },
+        {
+            "symbol": "NASDAQ:Inc.",
+            "company": "Axon Enterprise, Inc.",
+            "sector": "Industrials",
+            "market_cap": 35400000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Old Dominion Freight Line, Inc.",
             "sector": "Industrials",
-            "market_cap": 35840000000
+            "market_cap": 35090000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Teradyne, Inc.",
             "sector": "Technology",
-            "market_cap": 34710000000
+            "market_cap": 33900000000
         },
         {
-            "symbol": "NASDAQ:Inc.",
-            "company": "CoreWeave, Inc.",
-            "sector": "Technology",
-            "market_cap": 31890000000
+            "symbol": "NASDAQ:Corporation",
+            "company": "Rocket Lab Corporation",
+            "sector": "Industrials",
+            "market_cap": 33890000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Copart, Inc.",
             "sector": "Industrials",
-            "market_cap": 31780000000
+            "market_cap": 31580000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "DexCom, Inc.",
             "sector": "Healthcare",
-            "market_cap": 31300000000
+            "market_cap": 31410000000
         },
         {
-            "symbol": "NASDAQ:N.V.",
-            "company": "Nebius Group N.V.",
-            "sector": "Communication Services",
-            "market_cap": 28360000000
+            "symbol": "NASDAQ:Inc.",
+            "company": "CoreWeave, Inc.",
+            "sector": "Technology",
+            "market_cap": 28830000000
         },
         {
             "symbol": "NASDAQ:Inc",
             "company": "Strategy Inc",
             "sector": "Technology",
-            "market_cap": 28210000000
+            "market_cap": 27440000000
+        },
+        {
+            "symbol": "NASDAQ:N.V.",
+            "company": "Nebius Group N.V.",
+            "sector": "Communication Services",
+            "market_cap": 25610000000
         },
         {
             "symbol": "NASDAQ:Inc.",
             "company": "Alnylam Pharmaceuticals, Inc.",
             "sector": "Healthcare",
-            "market_cap": 23740000000
+            "market_cap": 23550000000
         }
     ]
 }
